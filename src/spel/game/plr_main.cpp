@@ -170,3 +170,8 @@ void SetUnk0x0054cff8(int value)
     g_unk0x0054cff8 = value;
     Clamp(&g_unk0x0054cff8, 0, 100);
 }
+
+void Test()
+{
+    __asm nop
+}
