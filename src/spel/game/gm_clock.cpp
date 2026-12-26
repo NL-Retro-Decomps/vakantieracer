@@ -26,7 +26,7 @@ Timer g_timers[TIMER_COUNT];
 // FUNCTION: SPEL 0x00434be0
 int CheckTimerIndex(int index)
 {
-    if (index < 0 || index >= TIMER_COUNT)
+    if (index < 1 || index >= TIMER_COUNT)
         FatalError("%s (%d) Incorrect timer index: %d", SOURCE, 64, index);
     return index;
 }

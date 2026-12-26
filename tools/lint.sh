@@ -1,4 +1,5 @@
 #!/bin/sh
+echo FORK-SCRIPT-RAN
 # What CI checks without the game or its compiler: no pasted machine code, no game files, no broken links in the docs.
 set -u
 cd "$(dirname "$0")/.."
