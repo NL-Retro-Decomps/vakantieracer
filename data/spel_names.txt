@@ -1,0 +1,367 @@
+# What is known about functions of spel.dat. Written by hand; tools/inventory.py puts it in data/spel.csv.
+# address|name|origin|purpose
+#   origin  game = the program prints this name, in the function or just before it calls it; ours = we made it up from what the function does
+# A purpose comes from docs/reference/, which has the evidence. Check it when you match the function.
+00401080|ai_reset_car_part|ours|resets the car part of an AI record
+00401200|ai_corner_speed|ours|the highest speed for a corner
+00401230|ai_catch_up_speed|ours|adjusts an AI car's speed to its distance to the target
+00401910|ai_speed_control|ours|sets an AI car's throttle and brake for a wanted speed
+00401ad0|ai_steer_to|ours|steers an AI car to a point (-100..100)
+00401c10|ai_drive_to|ours|steers and drives an AI car to a point
+00401c50|ai_vehicle_step|ours|moves an AI car by its steering, throttle and brake
+00401e20|ai_bearing|ours|the direction of a point seen from an object, 0..4095
+00402450|cop_hold_over|ours|switches the siren off after 4 seconds
+00402c00|racer_wants_behaviour|ours|picks a racer's behaviour: irritating, aggressive or pushing
+00402e40|racer_keeps_behaviour|ours|1 while that behaviour goes on
+00403370|cop_handler|ours|the object handler of a police car
+004034a0|cops_parse_step|ours|reads one step of a police tactic from COPS.INI
+00403710|cops_find_types|ours|finds the police cars in the car configuration
+00403910|cop_type_of|ours|the police type of an object, or -1
+00403950|cop_pick_tactic|ours|picks a tactic: 75% one of the type's own, else a default one
+00403a30|cops_make_spares|ours|creates the two spare police cars for road blocks
+00403d40|cops_load_ini|ours|reads COPS.INI
+00404280|chunk_difference|ours|the signed distance between two chunks, across the start line
+004042f0|cop_follow|ours|a police car follows its target
+00404440|cop_catch_up|ours|a police car catches up with its target
+004045b0|cop_hold_back|ours|a police car stays behind its target
+004046a0|cop_step_front|ours|tactic step FRONT: drive in front of the target
+00404760|cop_step_beside|ours|tactic step BESIDE: drive next to the target
+004048a0|cop_step_sign|ours|tactic step SIGN
+004048e0|cop_step_megaphone|ours|tactic step MEGAPHONE
+00404940|cop_step_status|ours|tactic step STATUS
+00404980|cop_step_into|ours|tactic step INTO: drive into the target
+00404a90|cops_place_spare|ours|puts a spare police car on a waypoint
+00404f20|cops_place_road_block|ours|finds an empty chunk ahead of the player for a road block
+00404fc0|cop_step_road_block|ours|tactic step ROAD_BLOCK
+00405030|cop_step_handbrake|ours|tactic step HANDBRAKE: turn the car across the road ahead of the target
+00405170|cop_step_pushing|ours|tactic step PUSHING
+004052d0|cop_run_tactic|ours|runs the current step and goes to the next one when its time is over
+00405410|cop_state_gave_up|ours|police state 15: the chase is given up
+00405430|cop_state_drive_off|ours|the police car drives away, at most 16 m/s
+00405520|cop_state_free|ours|frees the record of a police car that is done
+004055c0|cop_has_caught|ours|the target is slow and close
+00405680|cop_state_road_block|ours|stands across the road until the player is far past it
+00405780|cop_state_catch|ours|police state: the target is caught
+00406000|ai_reset_record|ours|resets the state, target and timers of an AI record
+004060a0|ai_transitions|ours|walks the table of state changes for an AI record
+00406210|cop_road_block_record|ours|gets a free AI record for a road block
+004062a0|cop_start_chase|ours|starts a chase of a given object
+004066b0|ai_free_record|ours|frees an AI record
+00406720|ai_record_of|ours|the AI record of an object, or -1
+00408e30|moved_forward|ours|whether a move went forward along the road
+00409780|ai_speed_trigger|ours|finds the last speed limit the car passed
+00409f80|is_behind|ours|whether a point is behind the object along its road
+0040a0e0|racer_trigger|ours|handles one trigger for a racer
+0040a2b0|cop_trigger|ours|handles one trigger for a police car
+0040a2f0|racer_check_triggers|ours|checks the triggers of a racer's chunk
+0040a390|cop_check_triggers|ours|checks the triggers of a police car's chunk
+0040a450|HandleAIObject|game|runs the state of an AI record
+0040a650|ai_rank_cars|ours|works out the positions in the race
+0040abe0|cop_chase_test|ours|looks for a racer or player who drives too fast near a police car
+0040b1f0|traffic_keyword|ours|the flag of a keyword in TRAFFIC.INI
+0040b320|traffic_load_ini|ours|reads TRAFFIC.INI
+0040b600|traffic_pick_type|ours|picks the type of the next traffic car
+0040b6f0|traffic_wanted_speed|ours|the speed for a speed trigger, by the type's keywords
+0040b810|traffic_make_record|ours|fills a traffic car's record
+0040b920|traffic_free_record|ours|frees a traffic car's record
+0040ba60|traffic_search_path|ours|looks two waypoints ahead for a free way
+0040bc40|traffic_bearing|ours|the direction of a point seen from a traffic car
+0040be30|traffic_speed_ahead|ours|the speed of the slowest car close ahead in the same lane
+0040bf40|traffic_speed|ours|sets a traffic car's speed
+0040c230|traffic_steer|ours|steers a traffic car
+0040c720|traffic_drive|ours|one step of a driving traffic car
+0040c800|traffic_horn_sound|ours|plays a traffic car's horn
+0040ca70|traffic_act_drive|ours|traffic states 9 and 10: drive
+0040ca80|traffic_act_make_way|ours|traffic states 7 and 8: make way
+0040cab0|traffic_act_red_light|ours|traffic state 1: stop at a red light
+0040cb30|traffic_act_trigger44|ours|traffic state 2: after trigger 44
+0040cb70|traffic_act_hit|ours|traffic state 3: just hit
+0040cc10|traffic_act_path9|ours|traffic state 4: follows a path of type 9
+0040cda0|traffic_act_path10|ours|traffic state 5: follows a path of type 10
+0040cf60|traffic_act_branch|ours|traffic state 6: follows a branch
+0040d430|traffic_find_side_lane|ours|a lane to make way in: right, else left
+0040d4c0|traffic_decide_drive|ours|chooses the next state of a driving traffic car
+0040d710|traffic_decide_red_light|ours|drives on when the light is no longer red
+0040d730|traffic_decide_hit|ours|chooses the next state after a hit
+0040d7b0|traffic_decide_path9|ours|removes the car at the end of its path
+0040d8a0|traffic_decide_path10|ours|joins the traffic at the end of the path
+0040d9b0|traffic_decide_make_way|ours|chooses the next state while making way
+0040d9f0|traffic_decide_change_lane|ours|chooses the next state in states 9 and 10
+0040da50|traffic_decide|ours|calls the decide function of the car's state
+0040db10|traffic_act|ours|calls the act function of the car's state
+0040df70|ai_track_chunk|ours|keeps an AI record's current and previous chunk
+0040e170|ai_start_waypoint|ours|picks the waypoint a path search starts from
+0040e220|ai_reset_paths|ours|clears the candidate paths
+0040e3a0|ai_build_paths|ours|builds the five candidate paths and the slowest car on each
+0040e6e0|ai_fallback_path|ours|picks a way out when no path is usable
+0040e830|ai_pick_path|ours|chooses the best path for the lane preference
+0040e990|ai_choose_path|ours|builds the paths and picks one
+0040e9c0|ai_look_ahead|ours|follows six waypoints ahead
+0040f280|racer_state_finished|ours|a racer after the finish: engine off
+0040f5a0|racer_state_turn|ours|a racer turns with the engine off
+0040f9e0|racer_handler|ours|the object handler of an opponent
+0040fcc0|racer_parameter|ours|the flag of a parameter in OPPONENT.INI
+0040fe50|racer_target_positions|ours|reads the wanted race positions of an opponent
+0040fe90|racers_load_ini|ours|reads OPPONENT.INI
+00410250|racer_state_drive|ours|a racer drives
+004102d0|racer_state_unstick|ours|a racer that is stuck gets free
+004104e0|racer_push_offset|ours|how far beside its lane a pushing racer drives
+004105f0|racer_state_push|ours|a racer pushes the player
+004106c0|object_at_position|ours|the object at a position in the race
+00410740|racer_target_mode|ours|boosts or slows a racer to reach its wanted position
+00410930|racer_state_held|ours|a racer waits before the start
+00410d80|cop_radio_set_location|ours|sets the place that the police radio names
+00412230|cop_radio_event|ours|plays a police radio message for an event
+00412d50|traffic_recycle|ours|moves traffic cars that are out of sight
+00412e60|traffic_move_to|ours|puts a traffic car somewhere else
+00413130|is_side_busy|ours|whether a car drives on one side of a chunk
+004131d0|is_side_busy_not_racer|ours|the same, without counting the racers
+004132c0|is_spot_free|ours|whether a place on the road is free
+004134a0|traffic_handler|ours|the object handler of a traffic car
+004140e0|lane_index|ours|the lane of a waypoint in its chunk
+00414140|slowest_car_on|ours|the slowest car on a waypoint
+00414220|can_go_straight|ours|whether the waypoint ahead is free enough
+00414360|is_waypoint_empty|ours|whether no moving car is on the waypoint
+004143b0|can_go_sideways|ours|whether the lane next to the car is free
+00414400|next_waypoint|ours|the next waypoint for a car
+004144d0|player_horns_behind|ours|whether the player drives behind the car and uses the horn
+004146e0|waypoint_link|ours|follows one of the four links of a waypoint
+00414990|slowest_traffic_on|ours|the slowest traffic car on a waypoint
+00414a20|lane_toward_target|ours|the side on which the target's lane lies
+00414aa0|is_chunk_occupied|ours|whether any car is on the chunk's waypoints
+00414b50|is_horn_pressed|ours|whether the player presses the horn
+00414db0|set_siren|ours|switches a police car's siren on or off
+00414e60|make_cop|ours|turns an object into a police car
+00416460|traffic_spawn|ours|creates one traffic car
+004166d0|traffic_init|ours|creates the traffic at the start of a race
+00416a00|ai_body_roll|ours|leans an AI car in a corner (only visible)
+00416b10|ai_body_pitch|ours|tips an AI car when it brakes (only visible)
+00416d50|ai_put_on_ground|ours|puts an AI car on the road surface
+004169a0|ai_gear_acceleration|ours|the acceleration in the current gear
+00417b50|player_physics|ours|the physics of the player's car, from steering, throttle and brake
+00417d70|ai_bearing_from|ours|the direction of a point, from a given position
+00417e70|ai_longitudinal|ours|the speed and the gears of an AI car
+00418150|ai_steering|ours|turns an AI car by its steering
+00418800|car_low_speed|ours|the car's steering below 10 m/s
+00418980|car_slip_angles|ours|the slip angles of the front and rear tyres
+00418a50|car_axle_load|ours|the weight on an axle
+00418ac0|car_tyre_force|ours|the sideways force of one axle
+00418bd0|car_add_axle_forces|ours|adds the forces of both axles to the body
+00418cb0|car_tyres|ours|the tyre model above 10 m/s
+00418d50|car_engine_torque|ours|the torque of the engine
+00418d90|car_drive_force|ours|the force of the engine on the road
+00418e80|car_resistance|ours|rolling, air and slope resistance
+00419010|car_longitudinal|ours|the forward forces of the car
+00419190|car_gearbox|ours|the automatic gearbox
+004192d0|car_check_skid|ours|whether the car brakes or turns its wheels against its direction
+00419360|car_forces|ours|all forces on the player's car
+00419560|car_extra_force|ours|the extra force of the turbo and of the bonus script
+004198c0|init_game_cars|game|creates all cars
+00419900|make_car|ours|creates a car: name, chunk, lane, side, handlers
+00419cb0|get_free_car_list_entry|game|a free place in the list of cars
+0041ba00|car_suspension|ours|the four wheels on springs, and the pitch and roll that follow
+0041c960|car_wheels_on_ground|ours|how many wheels touch the ground
+0041c9b0|put_on_ground|ours|drops the four corners of an object on the ground
+0041d330|grid_places|ours|gives the opponents their starting places
+0041d530|racer_clocks_create|ours|creates the opponents' timers
+0041d5a0|racer_clocks_start|ours|starts the opponents' timers
+0041d5e0|racer_clock_stop|ours|stops an opponent's timer at the finish
+0041ef00|trailer_handler|ours|the object handler of a trailer
+0041f720|trailer_snap|ours|puts a trailer back on its hitch
+0041fa10|trailer_unghost|ours|makes a transparent trailer solid again when there is room
+0041fa80|trailer_pull|ours|the force of the car on the trailer
+0041faf0|trailer_hitch_force|ours|the spring and damper of the hitch
+00420070|trailer_fade|ours|fades a trailer in or out
+004204b0|trailer_make|ours|creates the trailer for a car
+00420a30|trailer_rk4_force|ours|the trailer's force at a trial position, for the integrator
+00421ad0|tweak_settings_menu|ours|the debug menu "Tweak settings menu"
+00422b00|save_physics_data|ours|writes the physics of the cars back to PhysN.dat
+00422df0|trailer_init_wheels|ours|sets up a trailer's wheels and lights
+00422e20|trailer_turn_wheels|ours|turns a trailer's wheels (only visible)
+00423e10|traffic_turn_wheels|ours|turns a traffic car's wheels (only visible)
+00426000|init_any_camera|game|creates a camera of any type
+00426120|init_temp_camera|game|sets up the temporary camera
+00426220|init_ai_cockpit_camera|game|sets up the camera in an opponent's car
+004262c0|init_topview_camera|game|sets up the camera above the car
+00426430|change_active_camera|game|switches to another camera
+00428740|action_arrest_init|ours|the start of an arrest: counts it and starts the camera
+004287b0|action_arrest_update|ours|an arrest; the third one ends the race
+00428920|action_finish_init|ours|the start of the finish sequence
+00428a30|action_finish_update|ours|the finish sequence
+00428af0|action_finish_end|ours|the end of the finish sequence
+00429800|action_game_over_init|ours|the start of the game over sequence
+00429930|action_game_over_update|ours|the game over sequence
+00429a30|action_game_over_end|ours|the end of the game over sequence
+00429c80|start_action|ours|starts one of the 13 game actions with its three functions
+00429dc0|handle_game_actions|game|runs all active game actions
+00429e30|action_engines_init|ours|START_ENGINES: waits for the starting lights
+00429e60|action_engines_update|ours|START_ENGINES: until the lights are green
+00429e90|action_engines_end|ours|the race starts
+00429ee0|action_intro_init|ours|starts the camera flight before the start, if the track has one
+00429f20|find_intro_path|ours|looks for the track's camera path
+0042c660|draw_dashboard|game|draws the dashboard
+0042cae0|show_results|ours|shows the results overlay
+0042da10|draw_2d_item|game|draws a picture on the screen
+0042dd10|draw_2d_translucent_item|game|draws a transparent picture on the screen
+00432000|init_moving_sky|game|sets up the moving sky
+00433900|init_clouds|game|sets up the clouds
+00433d30|skelet2d_set_resolution|game|stores the resolution
+00433d80|skelet2d_set_program_name|game|stores the name of the program
+00433dd0|skelet2d_set_image_filename|game|stores the name of the image file
+00433e90|skelet2d_set_mouse_type|game|stores the type of the mouse
+00433f00|skelet2d_set_sound|game|stores whether there is sound
+00433f50|skelet2d_set_sound_buffers|game|stores the number of sound buffers
+00434000|skelet2d_set_palette_filename|game|stores the name of the palette
+00434060|skelet2d_set_show_palette|game|stores whether to show the palette
+004340d0|skelet2d_set_debug|game|stores the debug setting
+00434140|skelet2d_set_windowed|game|stores whether to run in a window
+004341b0|skelet2d_set_renderfocus|game|stores the renderer to use
+00434400|skelet2d_init_2d_lib|game|starts the 2D library
+00434480|check_cd_file|ours|compares the size of a file on the CD with RASER.INI
+004345e0|init_fileio|game|finds the CD and opens the game's archive
+004347b0|load_palette_info|game|reads a palette
+00434c10|timer_reset|ours|starts one of the 18 timers at zero
+00434c80|timer_pause|ours|pauses a timer
+00434cf0|timer_resume|ours|lets a paused timer go on
+00434dc0|timer_read|ours|the time of a timer, up to its limit or counting down
+00434ec0|timer_set_limit|ours|gives a timer a new limit
+00434f60|timer_create|ours|sets up a timer
+00434ff0|timer_is_expired|ours|whether a timer reached its limit
+00435240|config_register|ours|registers an INI file by a description
+00435530|config_find|ours|finds an INI file by its description
+004355a0|config_dump|ours|writes the list of INI files to CfgFiles.INI
+004364d0|load_nr_laps|ours|reads the number of laps from GAME.INI
+00436550|load_records|ours|reads the lap and race records
+004368e0|load_racer_info|game|reads the opponents from the INI files
+00436c90|load_start_chunk|ours|reads STARTCHUNK from GAME.INI
+00436ce0|load_visible_chunks|ours|reads VISIBLECHUNKS, at least 10
+00436d40|load_track_info|game|reads the track from RASER.INI
+00437050|load_player_info|game|reads the player from GAME.INI
+004372e0|load_etappe_info|game|reads the stage and its direction from GAME.INI
+00437370|load_music_info|game|reads the music settings
+004374b0|write_best_times|ours|writes the records
+004375f0|write_results|ours|writes everything the menu needs after a race
+00437600|write_racers|ours|writes the opponents' results
+004377a0|write_player_info|game|writes the player's results to GAME.INI
+00438820|init_game|game|sets up everything for a race
+00438e80|check_player_damage|game|ends the race when the car is broken
+00438f10|ask_to_quit|ours|asks whether to stop; J or Y stops
+00438fa0|handle_pause|ours|the pause, which also stops the timers
+00439050|adapt_view_distance|ours|lowers the view distance when the game is slow
+004390a0|handle_game|game|one frame of the race
+00439280|set_game_state|ours|sets the game's state and starts its action
+00439440|start_race|ours|the start of the race
+00439fa0|init_player_car|game|creates the player's car
+0043aaa0|player_handler|ours|the object handler of the player's car
+0043c070|clamp_int|ours|keeps a number between two others
+0043c260|player_set_position|ours|stores the finishing position, 0..30
+0043c290|player_set_time_bonus|ours|stores the money for the race time, up to 999,999
+0043c2e0|player_set_money|ours|sets the money, up to 999,999
+0043c300|player_add_money|ours|adds money
+0043c330|player_subtract_money|ours|takes money away
+0043ddf0|object_flyup_check_collision|game|a hit object flies away (0x43e240 prints the same name)
+0043e240|object_flyup_check_collision|game|a hit object flies away (0x43ddf0 prints the same name)
+0043f1c0|start_light_handler|ours|the object handler of the starting lights
+0043fc30|init_ot_start_anim|game|sets up the starting lights
+0043fed0|traffic_light_handler|ours|the object handler of a traffic light
+0043ff90|traffic_light_state|ours|the colour of the traffic lights
+00440500|lap_done|ours|counts a lap
+004405d0|store_race_time|ours|takes the race time from its timer
+004405f0|trigger_finish|ours|trigger 14: the finish
+004406c0|trigger_finish_valid|ours|trigger 15: the next finish counts
+004406d0|trigger_find_start_position|game|finds the finish trigger to work out the grid
+00440790|trigger_fog_on|ours|trigger 16: sets the fog
+004407e0|trigger_fog_off|ours|trigger 17: sets the fog render state
+004411f0|init_all_triggers|game|registers the 58 trigger functions
+00441240|trigger_nothing|ours|triggers 3 and 48
+00441250|trigger_speed_camera|ours|trigger 1: the speed camera
+004412f0|trigger_7|ours|trigger 7
+00441470|trigger_start_line|ours|trigger 13: starts the timers, once
+00441540|trigger_repair|ours|trigger 2: the repair shop
+004415d0|lap_time_difference|ours|the difference with the record lap
+00441650|checkpoint_extra_time|ours|gives extra time at a checkpoint
+00441680|is_checkpoint_near|ours|whether a chunk is next to a checkpoint
+004416d0|trigger_checkpoint|ours|trigger 45: the checkpoint
+004417e0|trigger_zero_chunk|ours|trigger 9
+00441970|init_main|game|sets up the program
+00441b00|game_main|ours|the main loop: window messages, the race and the clock
+0044c0d0|camera_path_start|ours|starts the camera path before the race
+0044d1c0|path_spline|ours|a point on a path's curve
+0044d970|start_path|ours|starts a path when the player gets near it
+0044e550|traffic_path_init|ours|path type 6: set up
+0044e730|traffic_path_free|ours|path type 6: free
+0044e750|traffic_path_start|ours|path type 6: start
+0044e7d0|traffic_path_end|ours|path type 6: end
+0044e820|traffic_path_update|ours|path type 6: move the car
+0044ec30|traffic_join_path_init|ours|path types 9 and 10: set up
+0044eea0|traffic_path9_start|ours|path type 9: start
+0044efb0|traffic_path10_start|ours|path type 10: start
+00451060|start_light_step|ours|the next frame of the starting lights
+00456400|input_throttle|ours|the throttle, which grows while the key is held
+00456440|input_brake|ours|the brake, which grows while the key is held
+004566c0|input_keyboard|ours|steering, throttle and brake from the keyboard
+00456b60|input_analog|ours|steering, throttle and brake from a joystick or wheel
+00473120|object_create|ours|creates an object in the engine
+00473370|object_set_body|ours|gives an object its mass and bounce
+00474520|object_mesh|ours|the mesh of an object
+004749e0|object_integrate|ours|moves an object by its speed for one step
+00474cf0|object_add_force|ours|adds a force at a point of the object
+00474d50|objects_handle|ours|calls the handler of every object near the player
+00475540|objects_step|ours|moves all objects and handles their collisions
+00476120|object_rk4_derive|ours|the change of an object's state, for the integrator
+004762b0|object_integrate_rk4|ours|moves an object with a fourth-order Runge-Kutta step
+00476b00|set_player_object|ours|tells the engine which object is the player
+00476b30|rceng_load_etappe|game|loads the stage
+00476c80|register_trigger|ours|stores the function of one trigger
+00476db0|lane_waypoint|ours|the waypoint of a lane in a chunk
+00476ec0|chunk_heading|ours|the direction of the road in a chunk
+00477260|dispatch_triggers|ours|calls the functions of the triggers an object passes
+004773a0|wrap_chunk|ours|puts a chunk number back into the track, one lap at most
+004773c0|chunk_distance|ours|the distance between two chunks, by the shorter way round
+004777f0|frame_time|ours|the time of a frame, at most 0.1 second
+00477a50|waypoints_read_links|ours|stores the four links of each waypoint
+00477ca0|nearest_waypoint|ours|the waypoint in a chunk that is nearest to an object
+00478c00|chunk_compute_normals|ours|the direction of each triangle of the road
+00479b90|is_inside_triangle|ours|whether a point is inside a triangle
+00479cb0|ground_in_chunk|ours|the height of the road at a point of a chunk
+0047a3c0|ground_height|ours|the height of the road at a point, also looking in the next chunks
+0047a6c0|collide_cars|ours|the impulse of two cars that hit each other
+0047af10|collide_rail|ours|the impulse of a car that hits a rail
+0047b1e0|collide|ours|calls the function for the kind of collision
+0047b230|collision_record|ours|stores a corner that entered another object
+0047caf0|calc_start_and_end_chunk|game|works out which chunks to draw
+0047cb70|is_chunk_near_player|ours|whether a chunk is close enough to handle its objects
+0047cf30|object_make_box|ours|makes the box of an object for collisions
+0047d0d0|rail_make_box|ours|makes the box of a rail for collisions
+0047d4a0|box_sweep_all|ours|how far an object can move before it hits something
+0047d990|box_sweep|ours|moves the corners of one box into another
+0047db80|box_overlap|ours|whether a corner of one box is inside another
+0047df10|clip_step|ours|one step of clipping a line to a box
+0047dfb0|clip_line|ours|clips a line to a box
+0047e440|box_edge_normal|ours|the outward direction of an edge
+0047e540|object_is_clear|ours|whether an object touches nothing
+0047e5d0|box_has_corner|ours|whether a corner of one box is in another, edges included
+0047e740|box_crosses_edge|ours|whether an edge of one box enters another
+00481050|road_vertex_init|ours|gives a road vertex its default colour
+00481070|road_vertex_read|ours|reads a vertex of the road
+00481460|rail_read|ours|reads a rail
+00482bf0|matrix_from_angles|ours|makes a rotation matrix
+00485c90|mesh_bounds|ours|works out the size of a mesh
+00486e10|vector_to_world|ours|turns a vector by a matrix
+00486e80|vector_to_local|ours|turns a vector back by a matrix
+0048bac0|mesh_read_d3d|ours|reads a .d3d mesh
+00492d50|set_ini_filename|game|chooses the INI file for the functions below
+00492e20|write_ini_string_setting|game|writes a text to the INI file
+00492e60|write_ini_value_setting|game|writes a number to the INI file
+00492ec0|read_ini_value_setting|game|reads a number from the INI file
+00492f00|read_ini_string_setting|game|reads a text from the INI file
+00492f50|get_ini_arguments_online|game|splits a line of an INI file at its commas
+004930b0|get_ini_argument_value|game|a number from the split line (0x493100 prints the same name)
+00493100|get_ini_argument_value|game|a number from the split line (0x4930b0 prints the same name)
+0049a220|find_cdrom_drives|ours|walks the CD-ROM drives
+0049abd0|find_program_cdrom|ours|finds the drive with the game's CD
+0049acc0|resolve_path|ours|finds a file: first here, then in the other places
+004a17c0|dso_read_symbols|ours|Davi-Script: reads the symbols of a .dso file
+004a4300|dso_load|ours|Davi-Script: loads a .dso file
+004a5030|dso_read_list|ours|Davi-Script: reads a list of a .dso file
+004adf90|dso_make_instruction|ours|Davi-Script: creates an instruction from its code

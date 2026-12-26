@@ -4,7 +4,12 @@
 
 ## The function lists
 
-`data/spel.csv` and `data/vracer.csv` list every function: address, size, region, and the original source file where a path in the program gives it away. Only region `game` counts. `tools/research/inventory.py` writes them.
+`data/spel.csv` and `data/vracer.csv` list every function: address, size, region, and the original source file where a path in the program gives it away. Only region `game` counts. `tools/inventory.py` writes them. For the game's functions there is more:
+
+- `near`: without a source file, the known files before and after the function. The linker kept each file together, so it is in one of the two or in a file between them.
+- `calls`: how many other functions of the game it calls.
+- `twin`: an earlier function with the same code, apart from addresses. Match one and the others follow. The groups of a hundred and more are small functions that the compiler made to set up global variables; they come along when those variables are written.
+- `suggested` and `purpose`: from `data/spel_names.txt`, which is written by hand. The purpose comes from our research in `docs/reference/`. A name with origin `game` is printed by the program, the others are ours. When you learn what a function does, add it there.
 
 The lists come from following the code. If you find a function that is missing or has the wrong size, fix the tool, not the list.
 
@@ -25,6 +30,7 @@ int ChunkDistance(int a, int b)
 ```
 
 - The targets are `SPEL` and `VRACER`.
+- `FatalError` gets the path and the line of the original source. Write both out, as `gm_clock.cpp` does: `__LINE__` would change with every edit.
 - Define a variable instead of declaring it `extern`: `reccmp` only knows variables that exist in our build.
 - Unknown members are called `m_unk0x<offset>` and unknown globals `g_unk0x<address>`. Add a comment when a name is a guess.
 
