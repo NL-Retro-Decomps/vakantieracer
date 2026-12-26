@@ -1,6 +1,6 @@
 # The AI racers (session 8)
 
-Static reading of spel.dat (Ghidra 12.1.4 headless plus `tools/adis.py`),
+Static reading of spel.dat (Ghidra 12.1.4 headless plus `tools/research/adis.py`),
 kept outside this repository. Everything is CONFIRMED (static) unless marked
 otherwise. Addresses are spel.dat virtual addresses.
 
@@ -385,7 +385,7 @@ Not ported, besides the items in ai.h:
 
 ## Runtime check (session 8)
 
-`tools/probe-ai.py <out> <plan>` runs spel.dat under Wine like
+`tools/research/probe-ai.py <out> <plan>` runs spel.dat under Wine like
 probe-race.py and logs, every 50 ms, the player and each racer:
 - the record state, chunk, progress, place and finished;
 - v_fwd / v_lat / yaw, x / z / heading;

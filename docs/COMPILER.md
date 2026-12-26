@@ -3,7 +3,7 @@
 | Program | Compiler | Status |
 |---|---|---|
 | `spel.dat`, `VRacer.exe` | Visual C++ 6.0 with Service Pack 3 | CONFIRMED: functions match |
-| `Menu.exe` | Borland Delphi 5, without the update pack | STRONGLY SUPPORTED: Borland's units are the same; none of the game's own code has been compiled yet |
+| `Menu.exe` | Borland Delphi 5, without the update pack | CONFIRMED: functions match, and Borland's units are the same |
 
 None of them is included here.
 
@@ -52,6 +52,24 @@ A program that uses the same Borland units was compiled with Delphi 5 and its fu
 | Update Pack 1, `Lib\Debug` | 1,996 of 2,006 |
 
 So Davilex linked Borland's debug units, and had not installed the update. The one function that is missing, `System.@VarFromWStr`, differs in every version we tried: OPEN.
+
+### Options
+
+`dcc32 -$O- -$W+ -$R+ -$Q+ -$C+`: no optimizer, stack frames, and checks of ranges, overflow and assertions.
+
+CONFIRMED for `DisplayModeUtils` (0x47ad6c, 0x47ae10, 0x47aeb4), which matches with them. Its code has the calls to `@BoundErr`, `@IntOver` and `@Assert`, and keeps every variable in memory. For the other units it is LIKELY: they come from the same project, but a unit can set its own options.
+
+The source was in `D:\aVak\source`: assertions store the path. `tools/delphi/dcc.sh` gives the compiler the same path.
+
+### The borders of the units
+
+The program starts with a table that has two routines for each of its 129 units, initialization and finalization. Delphi puts them last in the unit, so each function belongs to exactly one unit (`Image.units` in `tools/delphi/image.py`).
+
+### DelphiX
+
+`DIB` is a unit of DelphiX, a free DirectX library by Hiroyuki Hori: CONFIRMED. `DIB.pas` from [a later version](https://github.com/danielmarschall/unDelphiX) (commit 59642d1), compiled with `-$O- -$W+`, has 42 functions, 4,749 bytes, that are in the unit in `Menu.exe` byte for byte apart from addresses. That is half of the 84 that were compared; the others changed in later versions. The version of 2000 has not been found.
+
+`DXClass`, `DXSounds`, `DXTypes`, `DXUtils`, `DXConsts` and `Wave` are LIKELY from it too, by name. Hardly any of their code is in the program.
 
 ### Set-up
 

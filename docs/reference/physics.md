@@ -176,7 +176,7 @@ picks the PhysN ratio `[0x517828 + (gear + 6*(g + 10*r))*4]`.
 
 ## Runtime check (session 5)
 
-`tools/probe-physics.py` runs spel.dat under Wine and reads the player's state
+`tools/research/probe-physics.py` runs spel.dat under Wine and reads the player's state
 each frame from `/proc/<pid>/mem`. Under Xvfb the game draws about 5.5 frames a
 second, so every frame's dt is clamped to 0.1 s; the port replayed the same
 inputs at dt = 0.1 (`VR_DT=0.1 VR_TIERS=1,1,1,1 vr_dump drive …`). Logs are in
@@ -531,7 +531,7 @@ corners dropped onto the ground, no springs.
 
 ## Runtime check: contact and ground (session 6)
 
-`tools/probe-physics.py` now also logs the car's y, matrix +0x34 and +0x14,
+`tools/research/probe-physics.py` now also logs the car's y, matrix +0x34 and +0x14,
 v_y, wheels on ground, the four compressions and body+0x60. The logs are
 in `data/captures/collision/`. The port was started from the original's state:
 `VR_START=x,z,heading[,v_lat,v_fwd,yaw]`, with `VR_DT=0.1` and `VR_LOG=1`

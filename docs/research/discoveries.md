@@ -57,7 +57,7 @@ Source: `tools/research/peinfo.py`.
 
 ## VRacer.exe is the shell, and the menu answers through Menu.ini (session 2)
 
-Disassembly of `data/VRacer.exe` (`tools/adis.py`); strings resolved at the addresses given.
+Disassembly of `data/VRacer.exe` (`tools/research/adis.py`); strings resolved at the addresses given.
 
 - CONFIRMED: WinMain registers window class `MOTOR` (0x407034) and creates an invisible window (CreateWindowExA at 0x401334, title = the empty buffer 0x407f40). The loop at 0x40136d pumps messages with PeekMessageA and, when idle, runs the cycle below.
 - CONFIRMED: the cycle (0x4013ab..0x401422):
@@ -124,12 +124,12 @@ All INI access goes through `C:\libraries\dxdraw\Inifile.cpp`: select 0x492d50 (
 
 ## spel.dat's link map (session 3)
 
-- CONFIRMED: `tools/annotate.py` finds 5,378 functions; 613 reference a source path, which places 148 source-file ranges (`data/spel_source_files.txt`). The order is game modules (in alphabetical runs), sound_lib, engine, dx3d, dxdraw, the Davi-Script runtime, InputLib, then the MSVC C++ library and CRT. Table in `docs/reference/spel-architecture.md` "Link map".
+- CONFIRMED: `tools/research/annotate.py` finds 5,378 functions; 613 reference a source path, which places 148 source-file ranges (`data/spel_source_files.txt`). The order is game modules (in alphabetical runs), sound_lib, engine, dx3d, dxdraw, the Davi-Script runtime, InputLib, then the MSVC C++ library and CRT. Table in `docs/reference/spel-architecture.md` "Link map".
 - CONFIRMED: the Davi-Script runtime is a separate library linked at 0x49c710–0x4b0a40 (479 functions, no source paths); `script.cpp` (0x45b6e0..) only loads `bonus.dso` and fires `CBonus` events: `OnInit`, `OnPickup_%s`, `OnFadeout_%s`, `OnTurnoff_%s`, `OnFramecall_` (0x45bc70–0x45c3d0).
 
 ## Track files decoded (session 3)
 
-- CONFIRMED: `.pmp`, `.cmp`, `.dmp` and `.omp` keep A2 Racer II's layouts exactly; all six stages parse byte-exactly (`tools/trackparse.py`), and the `.pmp` rail and waypoint indices partition `.cmp` and `.dmp` on every stage.
+- CONFIRMED: `.pmp`, `.cmp`, `.dmp` and `.omp` keep A2 Racer II's layouts exactly; all six stages parse byte-exactly (`tools/research/trackparse.py`), and the `.pmp` rail and waypoint indices partition `.cmp` and `.dmp` on every stage.
 - CONFIRMED: `.rmp` changed in two ways: a leading `0xffffffff` before A2's two header dwords, and a 120-byte plane whose four vertices each carry a `0x00RRGGBB` colour after x, y, z, u, v. With that, all six parse byte-exactly and agree with `.pmp`'s chunk counts (510, 595, 699, 392, 327, 609). Tables in `docs/reference/file-formats.md` "Track layouts".
 - CONFIRMED: the `.pmp` chunk trigger values are 0, 9, 13, 14, 15 and 44. (Corrected session 4: an earlier version said the numbering changed. It did not; see "Chunk triggers keep A2's numbering".)
 
@@ -155,7 +155,7 @@ All INI access goes through `C:\libraries\dxdraw\Inifile.cpp`: select 0x492d50 (
 
 ## Davi-Script and the pickups decoded (session 4)
 
-- CONFIRMED: the `.dso` format: header (version 11, compile time), three symbol lists (classes, globals, global functions), tagged symbols with typed paths, and an 8-opcode stack bytecode. The grammar is from the runtime's loader (0x4a4300) and instruction factory (0x4adf90); `tools/dso.py` consumes Bonus.dso byte-exactly. Format in `docs/reference/file-formats.md` "Script: Bonus.dso".
+- CONFIRMED: the `.dso` format: header (version 11, compile time), three symbol lists (classes, globals, global functions), tagged symbols with typed paths, and an 8-opcode stack bytecode. The grammar is from the runtime's loader (0x4a4300) and instruction factory (0x4adf90); `tools/research/dso.py` consumes Bonus.dso byte-exactly. Format in `docs/reference/file-formats.md` "Script: Bonus.dso".
 - CONFIRMED: Bonus.dso was compiled 2000-03-17 11:01:11 UTC (header time_t), the same day as the file's date on the disc.
 - CONFIRMED: there are ten pickups, each an `.omp` object of type 25 whose animation name `pw_<x>_ANIM` selects its `On<Event>_pw_<x>_ANIM` handlers. Their effects: repair 10/30, turbo 10/50, sunnies (money) 1/5/10, fast forward, freeze racers 6 s, invulnerability 20 s. Each effect matches its on-screen text in language.ini (e.g. damage -= 30 with "+30% REPARATIE"). 679 are placed across the six stages.
 
@@ -167,7 +167,7 @@ All INI access goes through `C:\libraries\dxdraw\Inifile.cpp`: select 0x492d50 (
 
 ## The installed layout (session 4)
 
-From the install script inside the CD's Wise installer (`setup.exe`, raw-deflate stream 3, extracted with `tools/wiseinflate.py`; read as strings, not as parsed Wise records, hence STRONGLY SUPPORTED rather than CONFIRMED):
+From the install script inside the CD's Wise installer (`setup.exe`, raw-deflate stream 3, extracted with `tools/research/wiseinflate.py`; read as strings, not as parsed Wise records, hence STRONGLY SUPPORTED rather than CONFIRMED):
 
 - `MAINDIR` = `%PROGRAM_FILES%\Davilex\%SHORTNAME%` (SHORTNAME "Vakantie Racer"), and `TOURDIR` = `%MAINDIR%`. VRacer.exe goes to MAINDIR; every other installed file, from `data\` and from `data\MenuData\` alike, goes to TOURDIR. So the install is **one flat directory**, the layout `.work/play` reproduces.
 - The shortcuts (Start menu group, desktop) target `%MAINDIR%\VRacer.exe` with `%MAINDIR%` as working directory. The script also registers `App Paths\VRacer.exe`.
@@ -177,7 +177,7 @@ From the install script inside the CD's Wise installer (`setup.exe`, raw-deflate
 
 ## Menu.exe forms and handlers (session 4)
 
-- CONFIRMED: Menu.exe's 30 Delphi forms decode byte-exactly to text (`tools/dfm.py`, output in `.work/menu_forms/`), and all 191 event bindings resolve to code addresses through the class VMTs (`handlers.tsv`). Details in `docs/reference/menu.md` "Forms and handlers".
+- CONFIRMED: Menu.exe's 30 Delphi forms decode byte-exactly to text (`tools/research/dfm.py`, output in `.work/menu_forms/`), and all 191 event bindings resolve to code addresses through the class VMTs (`handlers.tsv`). Details in `docs/reference/menu.md` "Forms and handlers".
 
 ## Vertex colours: planes BGR, meshes RGBA, all pre-lit (session 5)
 
@@ -293,7 +293,7 @@ Details in docs/reference/ai.md.
   All are re-ranked by time around the player's place and written to
   `[RACERS]` as `i=car,place,ms`. STRONGLY SUPPORTED. This agrees with the
   Wine run's `n=n,0,0`.
-- CONFIRMED (runtime, `tools/probe-ai.py`): the racers' kinematic car
+- CONFIRMED (runtime, `tools/research/probe-ai.py`): the racers' kinematic car
   matches the original:
   - the same speeds to 0.01 from the start lights until two cars touch;
   - one racer followed for 40 s with the original player replayed into the
@@ -354,7 +354,7 @@ Details in docs/reference/traffic.md.
   is more than VISIBLECHUNKS − 1 chunks from the player (0x40d4c0). The
   freed objects keep their waypoints and block the recycling, so the
   traffic dies out. CONFIRMED at runtime (`data/captures/traffic/e1_idle.txt`).
-- CONFIRMED at runtime (`tools/probe-traffic.py`, traffic.md "Runtime
+- CONFIRMED at runtime (`tools/research/probe-traffic.py`, traffic.md "Runtime
   check"):
   - the spawn chunks and waypoints, and the 17.5 m/s cruise;
   - a side-0 car on etappe0 stops dead on chunk 52, where its side is
@@ -408,3 +408,11 @@ docs/reference/cops.md; data/captures/cops.
   taking racers, and a roadblock. One difference: the chasing cop on
   etappe0 pushes the parked cop ahead of it along, where the original gets
   free after about 27 s (cops.md "The port").
+
+## Compilers and the start of the matching decompilation (session 12)
+
+- CONFIRMED: `spel.dat` and `VRacer.exe` were built with Visual C++ 6.0 SP3, `Menu.exe` with the first release of Delphi 5 and Borland's debug units. Evidence and options: [COMPILER.md](../COMPILER.md).
+- CONFIRMED: `VRacer.exe` has six functions of its own (0x401000–0x4014df), all matched. `ReadMenuExitCode` (0x4010c0) calls `sprintf` without its first argument, and 856 bytes at 0x407ab8 are never used.
+- CONFIRMED: `Menu.exe` has 129 units with exact borders, from the table that its entry point (0x493168) passes on. `DIB` is DelphiX's.
+- CONFIRMED: Davilex compiled `DisplayModeUtils` without the optimizer and with range, overflow and assertion checks.
+- CONFIRMED (0x494fbc): the display settings screen uses a table of ten modes, six of them with a size: 640x480, 800x600, 320x200, 1024x768, 1280x1024 and 1600x1200, all with 16 bits per pixel. The other four are zero.

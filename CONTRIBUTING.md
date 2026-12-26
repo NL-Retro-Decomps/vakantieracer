@@ -11,7 +11,7 @@ This needs the game, Wine and Visual C++ 6.0 with Service Pack 3 ([README, Setup
 3. Write it in the file it belongs to, with its address above it ([docs/MATCHING.md](docs/MATCHING.md)).
 4. Run `tools/check.sh`. When it reports your function as `NEW`, run `tools/check.sh --update` and commit the result with your change.
 
-Delphi programmers: nothing in `Menu.exe` has been matched yet. [docs/PLAN.md](docs/PLAN.md#menuexe) says what is needed first.
+Delphi programmers: the menu needs you. `Menu.exe` has 739 functions to write, the compiler's settings are known and the first unit matches: see [docs/MATCHING.md](docs/MATCHING.md#menuexe).
 
 ## Research
 

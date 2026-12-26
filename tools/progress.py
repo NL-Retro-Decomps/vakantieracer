@@ -36,8 +36,6 @@ def load_functions(name):
 
 def load_report(name):
     path = ROOT / 'build' / f'{name}.json'
-    if name == 'menu':
-        return {}  # Delphi: nothing compares it yet (docs/PLAN.md)
     if not path.exists():
         sys.exit(f'{path.relative_to(ROOT)} is missing: run tools/check.sh')
     return {int(e['address'], 16): e for e in json.loads(path.read_text())['data']

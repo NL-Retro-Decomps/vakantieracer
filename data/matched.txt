@@ -1,4 +1,7 @@
 # Functions that match, written by tools/check.sh --update. Do not edit by hand.
+menu 0x0047ad6c DisplayModeUtils.FindDisplayMode
+menu 0x0047ae10 DisplayModeUtils.GetDisplayMode
+menu 0x0047aeb4 DisplayModeUtils.IsHighColor
 spel 0x004773c0 ChunkDistance
 spel 0x004777f0 Timing::GetUnk0x0c
 spel 0x0047b9f0 Road::GetRecord

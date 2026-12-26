@@ -8,7 +8,7 @@ player's physics state from /proc/<pid>/mem (docs/reference/physics.md).
 Wine runs spel.dat as an ordinary Linux process with the exe at its own
 addresses, so the globals can be read directly.  With yama ptrace_scope = 1
 only a descendant's memory is readable, hence the script starts Wine itself.
-spel.dat runs from .work/game (tools/play-original.sh sets it up) on the
+spel.dat runs from .work/game (tools/research/play-original.sh sets it up) on the
 640x480 Xvfb :97.  One row per 50 ms sample; the `frames` column (0x563dd0,
 counted by the object step 0x475540) tells frames apart, and `simt`
 (0x563dd4) is the engine's clock, the sum of the clamped dt.

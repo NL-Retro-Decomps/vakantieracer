@@ -21,7 +21,7 @@ Both are built (session 4); see "Forms and handlers" below.
 
 ## Forms and handlers (session 4)
 
-- CONFIRMED: `tools/dfm.py` converts all 30 `TPF0` forms in RCDATA to Delphi's
+- CONFIRMED: `tools/research/dfm.py` converts all 30 `TPF0` forms in RCDATA to Delphi's
   text layout, each consumed byte-exactly. Output in
   `.work/menu_forms/<FORM>.txt`; embedded bitmaps are summarised by size.
 - CONFIRMED: the 191 event bindings in the forms (152 distinct form/handler

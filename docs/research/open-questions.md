@@ -29,7 +29,7 @@
 14. `rcs.CHK`: what are the 8 bytes per entry?
 15. **RESOLVED (session 4):** carsN.dat is A2's 31-float block A, 20 records, no block B; PhysN.dat is a new 60-float physical model with three upgrade tiers, not A2's 0x484B18 table. See discoveries "carsN.dat and PhysN.dat decoded". Session 5: the stuur_model=0 path is decoded (docs/reference/physics.md; A/B/C are a quadratic torque curve). Session 5 (runtime): the port follows the original frame by frame (physics.md "Runtime check"). Open: the stuur_model=1 path. Session 6: ground following and rail contact are decoded and checked at runtime (physics.md "Collision", "Ground and suspension"). The tiers come from game.ini `[PLAYER] motor`, `banden`, `versnellingsbak` (0x4367c0, session 4).
 16. **PARTLY RESOLVED (session 3).** All 31 `.fnt` are byte-identical to A2's, so A2's decoder applies. Open: which ones the new HUD uses.
-17. **RESOLVED (session 4):** the `.dso` format and bytecode are decoded (`tools/dso.py`), and Bonus.dso is the only script spel.dat loads (the only `.dso` on the disc). Open: how the runtime binds the native methods and members (`ChangeFOV`, `CPlayer.damage`, ...) to engine code in `script.cpp`, and what JP/RET's three byte fields mean (no branch occurs in Bonus.dso).
+17. **RESOLVED (session 4):** the `.dso` format and bytecode are decoded (`tools/research/dso.py`), and Bonus.dso is the only script spel.dat loads (the only `.dso` on the disc). Open: how the runtime binds the native methods and members (`ChangeFOV`, `CPlayer.damage`, ...) to engine code in `script.cpp`, and what JP/RET's three byte fields mean (no branch occurs in Bonus.dso).
 18. Menu.exe's 5.5 MB of resources: Delphi forms (DFM) only, or also images and sounds? Do the forms give the screen layouts directly?
 
 ## Gameplay
@@ -52,8 +52,8 @@
 28. **RESOLVED (sessions 4, 7):** see runtime-wine.md section F. `checkpoint_money` is what is left of the 50 s countdown at the finish ÷ 50; that run never started the countdown, so 50 000 ÷ 50 = 1000 (race.md "checkpoint_money", CONFIRMED at runtime with 971 and 602). `position` is zero-based, STRONGLY SUPPORTED: the start position is the opponent count (the last of opponents + 1 cars, `0x437114`), and the finish caps it at that count; with opponents off the lone player writes 0.
 29. **RESOLVED (session 4):** the clock starts when the player crosses the start line (trigger 13); see runtime-wine.md section F.
 
-25. **PARTLY RESOLVED (session 3).** `tools/annotate.py` maps functions to source files and address ranges (spel-architecture.md "Link map"). Open: naming beyond the 54 functions with name strings, and a call graph.
-26. **PARTLY RESOLVED (session 4):** forms extracted and handlers mapped to addresses (`tools/dfm.py`, `.work/menu_forms/`). Open: decompiling the handlers (no IDR-style tool yet), where captions come from. spel.dat's side is settled: `[PLAYER] motor/banden/versnellingsbak` set the PhysN.dat tiers (0x4367c0).
+25. **PARTLY RESOLVED (session 3).** `tools/research/annotate.py` maps functions to source files and address ranges (spel-architecture.md "Link map"). Open: naming beyond the 54 functions with name strings, and a call graph.
+26. **PARTLY RESOLVED (session 4):** forms extracted and handlers mapped to addresses (`tools/research/dfm.py`, `.work/menu_forms/`). Open: decompiling the handlers (no IDR-style tool yet), where captions come from. spel.dat's side is settled: `[PLAYER] motor/banden/versnellingsbak` set the PhysN.dat tiers (0x4367c0).
 
 ## Race loop (session 7)
 

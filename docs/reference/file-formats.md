@@ -53,7 +53,7 @@ struct { float x, y, z, nx, ny, nz, u, v, r, g, b, a; u8 pad; } vtx[nv];  // 49 
 struct { u16 a, b, c; u8 pad[3]; }                              tri[nt];  //  9 B
 ```
 
-- `tools/rcs.py d3d`: all 1,369 non-empty `.d3d` entries parse byte-exactly
+- `tools/research/rcs.py d3d`: all 1,369 non-empty `.d3d` entries parse byte-exactly
   with no index out of range: 1,296 v2 and 73 v1; 65,874 vertices and 64,033
   triangles. `e00_arc.d3d` and `e02_arc.d3d` are zero-length entries.
 - The colour floats are multiples of 1/255; (1, 1, 1, 1) is the most common,
@@ -97,7 +97,7 @@ Session 3 decoded all of them; see "Track layouts (session 3)" below.
 
 ### Track layouts (session 3, CONFIRMED)
 
-`tools/trackparse.py` parses all six stages **byte-exactly** with these
+`tools/research/trackparse.py` parses all six stages **byte-exactly** with these
 layouts, and A2's cross-checks hold on every stage: the `.pmp` rail indices
 partition `.cmp` exactly, the `.pmp` waypoint indices partition `.dmp`
 exactly, and `.rmp` and `.pmp` agree on the chunk count.
@@ -295,7 +295,7 @@ labels, not verified behaviour).
 
 ## Script: Bonus.dso (session 4, CONFIRMED)
 
-A Davi-Script compiled unit. `tools/dso.py` reads all 8,091 bytes with no
+A Davi-Script compiled unit. `tools/research/dso.py` reads all 8,091 bytes with no
 remainder and disassembles it. The grammar comes from spel.dat's runtime:
 loader 0x4a4300, list reader 0x4a5030, symbol reader 0x4a17c0, instruction
 factory 0x4adf90; the runtime also carries its own debug printer (opcode and

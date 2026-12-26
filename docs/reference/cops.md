@@ -1,6 +1,6 @@
 # The police (session 11)
 
-Static reading of spel.dat (Ghidra 12.1.4 headless, `tools/fdis.py`), kept
+Static reading of spel.dat (Ghidra 12.1.4 headless, `tools/research/fdis.py`), kept
 outside this repository. Code facts are CONFIRMED (static) unless marked
 otherwise; what a state *does in play* is marked where it is an inference.
 Addresses are spel.dat virtual addresses. Sources: ai_cops.cpp
@@ -313,7 +313,7 @@ A count [0x516df4] of cops with the siren on, [0x516dec] = count ≠ 0;
 
 ## Runtime check (Wine, session 11)
 
-`tools/probe-cops.py` (data/captures/cops/README.md), etappe0 from chunk 310
+`tools/research/probe-cops.py` (data/captures/cops/README.md), etappe0 from chunk 310
 with full throttle past the cops on chunks 320–321. CONFIRMED:
 
 - The parked cops chase. With the four racers on, the three cops on

@@ -3,7 +3,7 @@
 <!-- status -->
 | Matching | Port | Progress |
 |---|---|---|
-| 10 of 5,130 functions, 0.2% of the bytes | Not started | [The functions that match](data/matched.txt) |
+| 13 of 4,803 functions, 0.2% of the bytes | Not started | [The functions that match](data/matched.txt) |
 <!-- /status -->
 
 **The game is not included.** You need your own copy of the Vakantie Racer CD. Nothing here changes or redistributes the original files.
@@ -38,7 +38,7 @@ tools/reccmp.sh spel --nolib                 # the score of every function in sr
 tools/reccmp.sh spel --verbose 0x4773c0      # where one function differs
 ```
 
-`VRacer.exe` is finished. `Menu.exe` can be compiled, but nothing compares it with the original yet. The code of Microsoft and Borland inside the programs does not count.
+`VRacer.exe` is finished. `Menu.exe` has its own comparison, `tools/delphi/compare.py`. Code of Microsoft and Borland inside the programs does not count, and neither does the DelphiX library.
 
 ## Setup
 

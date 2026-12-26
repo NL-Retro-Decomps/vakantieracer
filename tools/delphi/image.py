@@ -15,10 +15,39 @@ class Image:
         self.code = sec.get_data()[:sec.Misc_VirtualSize]
         self.end = self.start + len(self.code)
         base = pe.OPTIONAL_HEADER.ImageBase
+        # Sections with contents: code, typed constants. Plain variables have none.
+        self.contents = [(base + s.VirtualAddress, s.get_data()[:s.Misc_VirtualSize])
+                         for s in pe.sections if s.SizeOfRawData and s.Name.startswith((b'CODE', b'DATA'))]
         self.entry = base + pe.OPTIONAL_HEADER.AddressOfEntryPoint
         # Every absolute address in the program: Delphi keeps the relocations.
         self.relocs = sorted(base + e.rva for block in pe.DIRECTORY_ENTRY_BASERELOC for e in block.entries if e.type == 3)
         self.pointers = {a: pe.get_dword_at_rva(a - base) for a in self.relocs}
+
+    def any_bytes(self, addr, size):
+        """Bytes of the code or of a typed constant, or None for a variable without a value."""
+        for start, data in self.contents:
+            if start <= addr < start + len(data):
+                return data[addr - start:addr - start + size]
+        return None
+
+    def dword(self, addr):
+        return int.from_bytes(self.bytes(addr, 4), 'little')
+
+    def units(self):
+        """[(start, end, initialization, finalization)] of every unit, in the order of the code.
+
+        The program starts with `mov eax, table`: how many units there are, and a pointer to a pair of
+        addresses for each. Delphi puts those two routines last in a unit, initialization at the end,
+        so they give the exact borders. The main program has no initialization."""
+        table = next(self.pointers[a] for a in self.relocs if a >= self.entry)
+        first = self.dword(table + 4)
+        pairs = [(self.dword(first + 8 * i), self.dword(first + 8 * i + 4)) for i in range(self.dword(table))]
+        out, at = [], self.start
+        for init, final in sorted(p for p in pairs if p[0]):
+            end = (init + self.bytes(init, 4096).index(b'\xc3') + 4 - self.start) // 4 * 4 + self.start
+            out.append((at, end, init, final))
+            at = end
+        return [*out, (at, self.end, 0, 0)]
 
     def bytes(self, addr, size):
         return self.code[addr - self.start:addr - self.start + size]
@@ -38,3 +67,11 @@ def read_map(path, image):
         for a, nxt in zip(inside, [*inside[1:], off + size]):
             out.append((image.start + a, image.start + nxt, unit, names[a]))
     return out
+
+
+def read_data_symbols(path, image):
+    """[(address, end)] of every typed constant in a detailed map."""
+    data = image.contents[1]
+    found = {int(m[1], 16) for m in re.finditer(r'^\s+0002:([0-9A-F]{8})\s+\S+\s*$', open(path, errors='replace').read(), re.M)}
+    starts = sorted(data[0] + a for a in found if a < len(data[1]))
+    return list(zip(starts, [*starts[1:], data[0] + len(data[1])]))

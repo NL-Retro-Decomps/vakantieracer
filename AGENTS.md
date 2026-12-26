@@ -43,6 +43,7 @@ tools/setup.sh                                  # what is missing on this comput
 tools/check.sh                                  # build, compare, progress
 tools/lint.sh                                   # what CI checks
 tools/reccmp.sh spel --verbose 0x4773c0         # how one function differs
+.venv/bin/python -I tools/delphi/compare.py 0x47ae10    # the same for Menu.exe
 .venv/bin/python -I tools/analysis/disasm.py orig/spel.dat 0x4773c0
 ```
 

@@ -1,6 +1,6 @@
 # Traffic (session 10)
 
-Static reading of spel.dat (Ghidra 12.1.4 headless plus `tools/adis.py`),
+Static reading of spel.dat (Ghidra 12.1.4 headless plus `tools/research/adis.py`),
 kept outside this repository. CONFIRMED (static) unless marked otherwise.
 Addresses are spel.dat virtual addresses.
 
@@ -430,7 +430,7 @@ leaving state 3, and 0 in states 2 and 3. Its reader is not found.
 
 ## Runtime check (Wine, session 10)
 
-`tools/probe-traffic.py` samples the records and their objects
+`tools/research/probe-traffic.py` samples the records and their objects
 (data/captures/traffic/README.md). CONFIRMED:
 
 - The spawn: 8 cars on etappe0, side 0 on chunk 481 waypoint 2301, side 1

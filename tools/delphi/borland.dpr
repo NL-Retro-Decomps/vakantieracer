@@ -8,6 +8,34 @@ uses
   Menus, ImgList, MultiMon, ShlObj, ComObj, ToolWin, DsgnIntf, RichEdit, UrlMon, WinInet, MMSystem,
   Consts, ComConst, ComStrs;
 
+{ Davilex compiled with these checks on, so its code calls the routines behind them. }
+{$R+,Q+,C+,I+}
+procedure Checks(I: Integer; const S: string; Item: TObject);
+var
+  A: array[0..9] of Integer;
+  T: string;
+  F: TextFile;
+begin
+  A[I] := I + 1;
+  Assert(I in [0..9]);
+  Assert(I > 0, 'text');
+  T := S + IntToStr(A[I]) + '.';
+  SetLength(T, I);
+  T[I] := 'x';
+  if T = S then
+    T := Copy(T, 1, I) + Format('%d', [Pos(S, T)]);
+  Delete(T, 1, I);
+  Insert(S, T, I);
+  (Item as TIniFile).Free;
+  AssignFile(F, T);
+  Rewrite(F);
+  Writeln(F, T);
+  CloseFile(F);
+  I := Round(Random * Random(I));
+  if I > 5 then
+    raise Exception.Create(T);
+end;
+
 var
   Ini: TIniFile;
   Reg: TRegistry;
@@ -31,5 +59,6 @@ begin
   MessageDlg('', mtError, [mbOK], 0);
   Clipboard.Clear;
   Printer.BeginDoc;
+  Checks(ParamCount, ParamStr(0), Ini);
   Application.Run;
 end.

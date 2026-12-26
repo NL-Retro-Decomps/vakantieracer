@@ -1,7 +1,7 @@
 # Executable analysis (initial, session 1)
 
-Headers, imports and hashes come from `tools/peinfo.py`; source paths from
-`tools/inventory.py srcpaths` (output in `data/`). Confidence levels per
+Headers, imports and hashes come from `tools/research/peinfo.py`; source paths from
+`tools/research/inventory.py srcpaths` (output in `data/`). Confidence levels per
 AGENTS.md.
 
 ## data/spel.dat — game engine (renamed PE)
@@ -17,7 +17,7 @@ AGENTS.md.
 ## data/MenuData/Menu.exe — front end (Delphi)
 
 - Size 6,444,544; timestamp 0x2A425E19 (the constant Delphi linkers wrote, so no build date); MD5 `51b6519500c405d487ee6123430cd683`.
-- Borland Delphi (linker 2.25; `Portions Copyright (c) 1983,99 Borland`, so Delphi 4 or 5). Sections CODE (VA 0x1000, 0x9272C), DATA, BSS, .idata, .tls, .rdata, .reloc, `.rsrc` (VA 0xA7000, 0x584E00 = 5.5 MB).
+- Borland Delphi (linker 2.25; `Portions Copyright (c) 1983,99 Borland`, so Delphi 5: see [COMPILER.md](../COMPILER.md)). Sections CODE (VA 0x1000, 0x9272C), DATA, BSS, .idata, .tls, .rdata, .reloc, `.rsrc` (VA 0xA7000, 0x584E00 = 5.5 MB).
 - Imports: kernel32, user32 (157 functions: a full VCL application), gdi32, advapi32 (registry), ole32 (CoInitialize), oleaut32, comctl32, winmm (sndPlaySoundA, mciSendCommandA), DSound (DirectSoundCreate), DDraw (DirectDrawCreate, DirectDrawEnumerateA).
 - Forms seen in strings: `TfrmNoCd` / `FormNoCd` (the no-CD popup, art `POP_NOCD.bmp`). Strings `game.ini`, `raser.ini`, `EXITCODE`.
 - Not MSVC, so none of A2's menu.dat analysis (winlib, Forms.cpp, Menuanim.cpp) applies. Delphi RTTI and DFM resources should give form, control and event-handler names.

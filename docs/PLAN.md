@@ -6,7 +6,7 @@ Where the project stands and what is next. History is in git.
 
 - **`VRacer.exe`:** finished. Its six functions and its variables match.
 - **`spel.dat`:** the build and the comparison work, and the first functions match. `data/matched.txt` lists them.
-- **`Menu.exe`:** the compiler is known and the functions are listed. There is no comparison yet.
+- **`Menu.exe`:** the compiler and its settings are known, the functions are listed by unit, and the first unit, `DisplayModeUtils`, matches.
 - **Port:** not started.
 - **Research:** the driving, the race, the AI racers, the police, the traffic, the trailers and the file formats are described in `docs/reference/`, so much of `spel.dat` can be named while it is being matched.
 
@@ -20,15 +20,20 @@ Where the project stands and what is next. History is in git.
 
 ## Menu.exe
 
-`data/menu.csv` has the functions that are not Borland's. The list is a first version: it still includes third-party units, and a function that nothing refers to is missing.
+`data/menu.csv` has 739 functions to write, in 74 units. What helps:
 
-1. Tell Davilex's units from third-party ones. The unit names suggest that `DIB`, `DXClass`, `DXSounds`, `DXUtils`, `DXConsts`, `DXTypes`, `Wave`, `DirectX` and `DirectSound` come from a DirectX package for Delphi (LIKELY, by name only). Third-party units whose source we can get do not count.
-2. Give every function its unit. Delphi links units one after another, and the program lists their names.
-3. Write the comparison: compile a unit, read the addresses from the `.map` file, and compare with the original. `tools/delphi/inventory.py` already compares Borland's functions that way.
-4. Find the compiler options with a few small functions. Davilex linked Borland's debug units, so the optimizer may have been off for their own code too (SPECULATIVE).
+- The optimizer was off, so the code follows the source line by line.
+- The forms are in the program. `tools/research/dfm.py` writes them as text, and `data/menu_handlers.tsv` has the address of every event handler.
+- Assertions keep the name and the line number of the source file.
+
+What is open:
+
+1. Nineteen of those units have no name in the list yet and are called `unit_<address>`. Their names are among those in the program's unit list; the strings in them give good hints.
+2. Most units use other units of Davilex. Those have to exist, at least their interface, before such a unit compiles. Starting at the bottom works best: units that only use Borland's.
+3. A few small functions in nameless units may still be Borland's or DelphiX's.
 
 ## Decisions
 
 - All three programs count towards 100%, weighted by bytes.
-- Code of Microsoft, Borland and third parties whose source is available does not count. Davilex's script engine and input library do.
+- Code of Microsoft, Borland and third parties whose source is available does not count. Davilex's script engine and input library do. `DIB` in `Menu.exe` is DelphiX's, so it does not.
 - The port is built from `src/`, not from a separate engine.

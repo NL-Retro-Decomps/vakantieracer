@@ -1,10 +1,10 @@
 # Matching a function
 
-[How matching works](https://github.com/NL-Retro-Decomps/.github/blob/main/docs/HOW-MATCHING-WORKS.md) explains the idea. This page is about the C++ programs; for `Menu.exe` see [PLAN.md](PLAN.md#menuexe).
+[How matching works](https://github.com/NL-Retro-Decomps/.github/blob/main/docs/HOW-MATCHING-WORKS.md) explains the idea. Most of this page is about the C++ programs; [Menu.exe](#menuexe) is at the end.
 
 ## The function lists
 
-`data/spel.csv` and `data/vracer.csv` list every function: address, size, region, and the original source file where a path in the program gives it away. Only region `game` counts. `tools/inventory.py` writes them.
+`data/spel.csv` and `data/vracer.csv` list every function: address, size, region, and the original source file where a path in the program gives it away. Only region `game` counts. `tools/research/inventory.py` writes them.
 
 The lists come from following the code. If you find a function that is missing or has the wrong size, fix the tool, not the list.
 
@@ -44,6 +44,25 @@ A line with `-` is the original, a line with `+` is ours. Our build links with `
 ## Finish
 
 `tools/check.sh` prints `NEW` for each new match and fails with `LOST` when an old one broke. `tools/check.sh --update` records the new ones in `data/matched.txt` and the README.
+
+## Menu.exe
+
+One file per unit in `src/menu`, with the unit's own name. `data/menu.csv` has the unit of each function. Files have Windows line endings.
+
+```pascal
+// FUNCTION: MENU 0x0047ae10
+function GetDisplayMode(Index: Integer): TDisplayModeInfo;
+```
+
+```sh
+.venv/bin/python -I tools/delphi/compare.py              # the score of every function
+.venv/bin/python -I tools/delphi/compare.py 0x47ae10     # where one differs
+```
+
+- Everything has to be equal: the instructions, which routine is called, the text of strings and all bytes of a typed constant. A variable without a value cannot be checked, and the tool says so.
+- `call unknown 0x...` is a routine without a name in `data/menu.csv`. If it is Borland's, add a call to it to `tools/delphi/borland.dpr` and run `tools/delphi/inventory.py`.
+- An assertion stores its line number, so it has to be on the same line as in the original.
+- The tool takes the address of every annotated routine, because Delphi leaves out what nothing uses. It can only do that for routines that are visible outside the unit; for others, something visible has to call them.
 
 ## Bugs of the original
 

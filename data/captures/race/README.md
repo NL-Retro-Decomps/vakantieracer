@@ -1,7 +1,7 @@
 # Race captures (session 7)
 
 Samples of spel.dat's race globals under Wine, taken with
-`tools/probe-race.py` (columns are listed in its docstring). The game ran
+`tools/research/probe-race.py` (columns are listed in its docstring). The game ran
 from `.work/game`; edits to that copy are noted per file and were undone
 afterwards.
 

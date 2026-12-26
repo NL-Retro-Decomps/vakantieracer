@@ -3,7 +3,7 @@
 Session 2 result: **the shell, the Delphi menu and spel.dat all run under
 wine-9.0 with no real CD, render correctly and take keyboard input; spel.dat
 writes its full debug trace.** A Quick Race was started from the menu and
-driven. Launcher: `tools/play-original.sh`.
+driven. Launcher: `tools/research/play-original.sh`.
 
 Confidence levels per AGENTS.md.
 
@@ -84,7 +84,7 @@ Sound plays through PulseAudio (CSndEngine picks the secondary driver).
 CONFIRMED: under Wine spel.dat is an ordinary Linux process with the exe
 mapped at its own addresses (image base 0x400000), so its globals can be read
 from `/proc/<pid>/mem`. This host has yama `ptrace_scope` = 1, so only a
-descendant's memory is readable; `tools/probe-physics.py` therefore starts
+descendant's memory is readable; `tools/research/probe-physics.py` therefore starts
 `wine ./spel.dat` itself, finds the process whose cmdline names spel.dat,
 drives keys with xdotool and samples every 50 ms. The software-rendered race
 runs at about 5.5 fps on Xvfb, so the game's dt is clamped to 0.1 s every
@@ -172,7 +172,7 @@ buffers, and per-frame AI and waypoint logging.
 
 ## G. The race loop (session 7)
 
-`tools/probe-race.py <out> <plan>` starts spel.dat like probe-physics.py,
+`tools/research/probe-race.py <out> <plan>` starts spel.dat like probe-physics.py,
 samples from process start (10 ms for the first 20 s, then 50 ms), clicks
 the window at 20 s and then runs the key plan. It logs the game state, the
 start-light wait and animation, the player's chunk, the start-line and
@@ -194,7 +194,7 @@ Captures and their set-ups: `data/captures/race/README.md`; results in race.md.
 
 ## H. The AI racers (session 8)
 
-`tools/probe-ai.py <out> <plan>` (same plan syntax as probe-race.py) logs
+`tools/research/probe-ai.py <out> <plan>` (same plan syntax as probe-race.py) logs
 the player and every racer each 50 ms; columns in its docstring, results in
 ai.md "Runtime check".
 
@@ -205,7 +205,7 @@ ai.md "Runtime check".
 
 ## I. Road traffic (session 10)
 
-`tools/probe-traffic.py <out> <plan>` logs the player and every live
+`tools/research/probe-traffic.py <out> <plan>` logs the player and every live
 traffic record with its object, one sample per engine frame; columns in
 its docstring, results in traffic.md "Runtime check" and
 data/captures/traffic/README.md.
@@ -222,7 +222,7 @@ data/captures/traffic/README.md.
 
 ## J. The police (session 11)
 
-`tools/probe-cops.py <out> <plan>` logs the player (game state,
+`tools/research/probe-cops.py <out> <plan>` logs the player (game state,
 `g_times_caught`) and every cop record 6–29 with its tactic step; results
 in cops.md "Runtime check" and data/captures/cops/README.md.
 

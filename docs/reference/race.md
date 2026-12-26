@@ -3,8 +3,8 @@
 How spel.dat runs a race around the player: the start lights, the start
 line, laps, the finish, the end-of-race screens and the game.ini
 write-back. Static reading of spel.dat (Ghidra output kept in
-not published, disassembly with `tools/adis.py`), checked
-against the running game with `tools/probe-race.py` (captures in
+not published, disassembly with `tools/research/adis.py`), checked
+against the running game with `tools/research/probe-race.py` (captures in
 `data/captures/race/`). Everything below is CONFIRMED (static) unless marked
 otherwise. The port's version is the earlier port's `race.c`.
 

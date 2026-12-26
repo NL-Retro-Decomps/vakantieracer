@@ -49,7 +49,7 @@ Rd_main, rd_rail, tmg_main. All but Ifc_main and obj_mstx exist in A2.
 
 ## Link map (session 3)
 
-From `tools/annotate.py` (5,378 functions; 613 reference a source path):
+From `tools/research/annotate.py` (5,378 functions; 613 reference a source path):
 `data/spel_source_files.txt` gives the address range of every source file
 that logs its path, `data/spel_dat_funcs.tsv` every function with its
 strings and name candidates. CONFIRMED for the ranges listed in the srcmap
