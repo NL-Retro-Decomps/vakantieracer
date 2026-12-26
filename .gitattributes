@@ -1,0 +1,4 @@
+# Delphi 5 reads a file with Unix line endings as one line.
+*.dpr text eol=crlf
+*.pas text eol=crlf
+*.sh text eol=lf

@@ -1,0 +1,58 @@
+# The compilers
+
+| Program | Compiler | Status |
+|---|---|---|
+| `spel.dat`, `VRacer.exe` | Visual C++ 6.0 with Service Pack 3 | CONFIRMED: functions match |
+| `Menu.exe` | Borland Delphi 5, without the update pack | STRONGLY SUPPORTED: Borland's units are the same; none of the game's own code has been compiled yet |
+
+None of them is included here.
+
+## Visual C++ 6.0 SP3
+
+The Rich header of a program lists the build number of the compiler behind each object. In both programs the game's C++ has 8447, the runtime 8168, the assembler 7299 and the linker 8034. A test program built with SP3 has the same four numbers. The release version gives 8168 for C++, and Service Pack 4 gives 8799.
+
+### Set-up
+
+You need the Visual C++ 6.0 Professional or Enterprise CD (the Standard edition cannot optimize) and the Visual Studio 6.0 Service Pack 3 CD, the English one. No installation is needed:
+
+1. Copy `VC98` and `COMMON` from the Visual C++ CD to `toolchain/vs6sp3/`.
+2. Copy the service pack's `VC98` over it: `python3 -I tools/build/overlay.py <SP3>/enu/vc98 toolchain/vs6sp3/VC98`.
+3. Copy the service pack's `enu/os/system/msvcep.dll` to `toolchain/vs6sp3/VC98/BIN/C2.DLL`. That is the optimizing back end.
+
+`tools/setup.sh` checks the result. `tools/build/msvc.sh CL ...` runs the compiler under Wine.
+
+### Options
+
+`cl /O2 /ML /GX /GR`
+
+| Option | Evidence |
+|---|---|
+| `/O2` | CONFIRMED for the functions that match. `/O1`, `/Od` and `/O2 /Oy-` give other code for them; `/Ox` gives the same, so it is not ruled out |
+| no `/G6` | CONFIRMED: `/G6` breaks `ChunkDistance` (`spel.dat` 0x4773c0) and `Road::GetRecord` (0x47b9f0) |
+| `/ML` | CONFIRMED: 342 blocks of `LIBC.LIB` are in `spel.dat` and 90 in `VRacer.exe`; of the multithreaded `LIBCMT.LIB` 253 and 59 |
+| `/GX`, `/GR` | LIKELY: `spel.dat` has exception handling code and run-time type information. No function that needs them matches yet |
+
+### What we learned about its output
+
+- **The order of globals.** Globals that are explicitly set to zero lie in memory in the order of the source. Without the initializer the compiler picks another order. `VRacer.exe` has the order of the source, including 856 bytes that nothing uses (`src/vracer/main.cpp`).
+- **`return` in an `else`.** `if (x) { ... } else return 0;` followed by other `return 0;` lines makes them share one exit. With `if (!x) return 0;` at the top each gets its own (`WinMain`, `VRacer.exe` 0x401250).
+- **`break` or `return 0` in a `switch`.** When every case ends in `break` and `return 0` follows the `switch`, the zero is loaded after the registers are restored (`WndProc`, 0x401440).
+- **Packed classes.** `Road::GetRecord` reads 4-byte members at 0x8a and 0x8e, so part of the engine was compiled with a packing of 2 or 1.
+
+## Delphi 5
+
+`Menu.exe` contains the text `Portions Copyright (c) 1983,99 Borland` and lists 129 units by name. `Contnrs` is among them, which Delphi 4 does not have, and `DsgnIntf`, which Delphi 6 replaced.
+
+A program that uses the same Borland units was compiled with Delphi 5 and its functions were looked up in `Menu.exe`, with every address left open:
+
+| Units | Found |
+|---|---|
+| Release version, `Lib` | 291 of 1,644 |
+| **Release version, `Lib\Debug`** | **2,003 of 2,004** |
+| Update Pack 1, `Lib\Debug` | 1,996 of 2,006 |
+
+So Davilex linked Borland's debug units, and had not installed the update. The one function that is missing, `System.@VarFromWStr`, differs in every version we tried: OPEN.
+
+### Set-up
+
+Copy `Runimage/Delphi50` from the Delphi 5 Professional or Enterprise CD to `toolchain/delphi5/`. `tools/delphi/dcc.sh` runs the compiler under Wine. It needs source files with Windows line endings; `.gitattributes` takes care of that.

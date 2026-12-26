@@ -1,0 +1,11 @@
+# Functions that match, written by tools/check.sh --update. Do not edit by hand.
+spel 0x004773c0 ChunkDistance
+spel 0x004777f0 Timing::GetUnk0x0c
+spel 0x0047b9f0 Road::GetRecord
+spel 0x0047f360 Camera::ClearUnk0xb8
+vracer 0x00401000 ReadIniInt
+vracer 0x00401020 SetIniPath
+vracer 0x004010c0 ReadMenuExitCode
+vracer 0x00401130 RunProgram
+vracer 0x00401250 WinMain
+vracer 0x00401440 WndProc

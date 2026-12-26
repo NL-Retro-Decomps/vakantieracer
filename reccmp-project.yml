@@ -1,0 +1,15 @@
+targets:
+  SPEL:
+    filename: spel.dat
+    source_root: src/spel
+    hash:
+      sha256: 6c4a3a196fa8ee3d2a2bf7b437adbc9da5be3be0708eec15d0fce2d4eb99c939
+    data_sources:
+      - data/spel.csv
+  VRACER:
+    filename: VRacer.exe
+    source_root: src/vracer
+    hash:
+      sha256: 5acf7e2c1513134ea1969e84ce5c22b607d63f20999450ea699176ca2acb2203
+    data_sources:
+      - data/vracer.csv

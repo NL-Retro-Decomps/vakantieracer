@@ -1,0 +1,81 @@
+# Vakantie Racer
+
+<!-- status -->
+| Matching | Port | Progress |
+|---|---|---|
+| 10 of 5,130 functions, 0.2% of the bytes | Not started | [The functions that match](data/matched.txt) |
+<!-- /status -->
+
+**The game is not included.** You need your own copy of the Vakantie Racer CD. Nothing here changes or redistributes the original files.
+
+<img src="docs/media/cover.jpg" align="right" width="200" alt="Box cover of Vakantie Racer: six cartoon holidaymakers behind a camper van, with the Eiffel Tower on the left and a palm beach on the right">
+
+A matching decompilation of **Vakantie Racer** (Davilex, 2000, Windows): its source code, written again until it compiles to exactly the same machine code as the programs on the CD.
+
+In the game you race campers, caravans and cars from Maastricht to the Côte d'Azur, by way of Paris, Lyon and Marseille. It runs on a later version of the engine of [A2 Racer II](https://github.com/NL-Retro-Decomps/a2racer2).
+
+It consists of three programs, and all three count:
+
+| Program | What it does | Written in |
+|---|---|---|
+| `VRacer.exe` | Starts the menu, then the race, then the menu again | Visual C++ 6.0 |
+| `spel.dat` | The race. It is an ordinary program under another name | Visual C++ 6.0 |
+| `Menu.exe` | Everything around the race: characters, garage, wheel of fortune, results | Delphi 5 |
+
+## Play
+
+There is no port yet. It will be built from the decompiled source, for Linux and the browser: see [the plan](docs/PLAN.md).
+
+The original runs under Wine: [docs/reference/runtime-wine.md](docs/reference/runtime-wine.md).
+
+## Matching decompilation
+
+Each function is compiled with the original compiler and compared with the original, instruction by instruction. It counts when nothing differs. [How matching works](https://github.com/NL-Retro-Decomps/.github/blob/main/docs/HOW-MATCHING-WORKS.md) explains the idea, [docs/MATCHING.md](docs/MATCHING.md) the workflow here and [docs/COMPILER.md](docs/COMPILER.md) the compilers.
+
+```sh
+tools/check.sh                               # build, compare, print the progress
+tools/reccmp.sh spel --nolib                 # the score of every function in src/spel
+tools/reccmp.sh spel --verbose 0x4773c0      # where one function differs
+```
+
+`VRacer.exe` is finished. `Menu.exe` can be compiled, but nothing compares it with the original yet. The code of Microsoft and Borland inside the programs does not count.
+
+## Setup
+
+You need Linux, Wine with its 32-bit part, Python 3.10 or newer, the CD and the compilers. The compilers are not included: [docs/COMPILER.md](docs/COMPILER.md) says which ones and where they go.
+
+```sh
+mkdir -p orig
+cp "<CD>/data/spel.dat" "<CD>/data/VRacer.exe" "<CD>/data/MenuData/Menu.exe" orig/
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/reccmp-project detect --search-path orig
+tools/setup.sh      # says what is still missing, and checks that your version of the game is ours
+```
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/spel/`, `src/vracer/` | The decompiled C++ of `spel.dat` and `VRacer.exe` |
+| `src/menu/` | The decompiled Delphi of `Menu.exe` |
+| `tools/` | Setup and checks; `build/` compiles, `analysis/` reads the programs, `delphi/` is for `Menu.exe`, `research/` holds the older research scripts |
+| `data/` | The function lists, the functions that match, checksums; `captures/` has recordings of the running original |
+| `docs/` | [The plan](docs/PLAN.md), [matching](docs/MATCHING.md), [the compilers](docs/COMPILER.md) |
+| `docs/research/` | [What has been established](docs/research/README.md) about the game, and what is open |
+| `docs/reference/` | File formats, physics, AI, police, traffic, the menu, running the original |
+| `port/` | Nothing yet |
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to help, and [docs/PLAN.md](docs/PLAN.md) what is next.
+
+## Credits
+
+- The game and its box cover: Davilex, 2000. The cover shown is that of the later "The Ultimate Race Collection" edition.
+- [reccmp](https://github.com/isledecomp/reccmp), from the LEGO Island decompilation, compares our build with the original. We use [our fork](https://github.com/NL-Retro-Decomps/reccmp).
+- The build, the function finder and the library matching come from [Grachten Racer](https://github.com/NL-Retro-Decomps/grachtenracer) and [A2 Racer II](https://github.com/NL-Retro-Decomps/a2racer2).
+- [Capstone](https://www.capstone-engine.org) disassembles, and [Wine](https://www.winehq.org) runs the compilers of 1999.
+
+## License
+
+Our code and notes are under the [MIT license](LICENSE). It does not cover the game: Vakantie Racer, its data and its box cover are the property of their rights holders. This repository contains no game data and is meant for people who own the game. It is a fan project, not affiliated with Davilex or its successors.

@@ -1,0 +1,18 @@
+# The game and the compilers are copyrighted. Never commit them.
+/orig
+/toolchain
+*.iso
+*.exe
+*.dll
+*.dcu
+
+# Build output, derived files and local tooling
+/build/
+/.work/
+/.venv
+__pycache__/
+*.obj
+*.pdb
+reccmp-user.yml
+reccmp-build.yml
+.claude/settings.local.json
