@@ -64,7 +64,7 @@ void SubtractUnk0x0054d00c(int value)
 void SetFinishPosition(int value)
 {
     g_finishPosition = value;
-    Clamp(&g_finishPosition, 0, 30);
+    Clamp(&g_finishPosition, 0, 31);
 }
 
 // FUNCTION: SPEL 0x0043c280
@@ -169,9 +169,4 @@ void SetUnk0x0054cff8(int value)
 {
     g_unk0x0054cff8 = value;
     Clamp(&g_unk0x0054cff8, 0, 100);
-}
-
-void Test()
-{
-    __asm nop
 }
