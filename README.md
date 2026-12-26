@@ -3,7 +3,7 @@
 <!-- status -->
 | Matching | Port | Progress |
 |---|---|---|
-| 13 of 4,799 functions, 0.2% of the bytes | Not started | [The functions that match](data/matched.txt) |
+| 36 of 4,773 functions, 0.7% of the bytes | Not started | [The functions that match](data/matched.txt) |
 <!-- /status -->
 
 **The game is not included.** You need your own copy of the Vakantie Racer CD. Nothing here changes or redistributes the original files.

@@ -28,9 +28,14 @@ begin
   Insert(S, T, I);
   (Item as TIniFile).Free;
   AssignFile(F, T);
+  if FileExists(T) then
+    Append(F);
   Rewrite(F);
   Writeln(F, T);
   CloseFile(F);
+  T := DateTimeToStr(Now) + TimeToStr(Time) + DateToStr(Date) + FormatDateTime('hh', Now);
+  if TIniFile(Item).SectionExists(T) and TIniFile(Item).ValueExists(T, T) then
+    TIniFile(Item).WriteInteger(T, T, TIniFile(Item).ReadInteger(T, T, 0));
   I := Round(Random * Random(I));
   if I > 5 then
     raise Exception.Create(T);

@@ -5,6 +5,7 @@
 *.exe
 *.dll
 *.dcu
+*.drc
 
 # Build output, derived files and local tooling
 /build/

@@ -3,6 +3,8 @@ import re
 
 import pefile
 
+from routine import walk
+
 # The end of a procedure that Delphi aligns to 4 bytes: padding is `mov eax, eax` or `lea eax, [eax]`.
 PADDING = (b'\x8b\xc0', b'\x8d\x40\x00', b'\x90')
 
@@ -19,9 +21,16 @@ class Image:
         self.contents = [(base + s.VirtualAddress, s.get_data()[:s.Misc_VirtualSize])
                          for s in pe.sections if s.SizeOfRawData and s.Name.startswith((b'CODE', b'DATA'))]
         self.entry = base + pe.OPTIONAL_HEADER.AddressOfEntryPoint
+        # Where the address of each Windows function is kept
+        self.imports = {i.address: i.name.decode() if i.name else f'{d.dll.decode()}#{i.ordinal}'
+                        for d in pe.DIRECTORY_ENTRY_IMPORT for i in d.imports}
         # Every absolute address in the program: Delphi keeps the relocations.
         self.relocs = sorted(base + e.rva for block in pe.DIRECTORY_ENTRY_BASERELOC for e in block.entries if e.type == 3)
         self.pointers = {a: pe.get_dword_at_rva(a - base) for a in self.relocs}
+
+    def import_stub(self, addr):
+        """The Windows function that the routine at `addr` jumps to, if that is all it does."""
+        return self.imports.get(self.pointers.get(addr + 2)) if self.bytes(addr, 2) == b'\xff\x25' else None
 
     def any_bytes(self, addr, size):
         """Bytes of the code or of a typed constant, or None for a variable without a value."""
@@ -44,7 +53,7 @@ class Image:
         pairs = [(self.dword(first + 8 * i), self.dword(first + 8 * i + 4)) for i in range(self.dword(table))]
         out, at = [], self.start
         for init, final in sorted(p for p in pairs if p[0]):
-            end = (init + self.bytes(init, 4096).index(b'\xc3') + 4 - self.start) // 4 * 4 + self.start
+            end = (walk(self, init, self.end)[0] + 3) // 4 * 4
             out.append((at, end, init, final))
             at = end
         return [*out, (at, self.end, 0, 0)]

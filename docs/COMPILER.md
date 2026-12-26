@@ -57,7 +57,7 @@ So Davilex linked Borland's debug units, and had not installed the update. The o
 
 `dcc32 -$O- -$W+ -$R+ -$Q+ -$C+`: no optimizer, stack frames, and checks of ranges, overflow and assertions.
 
-CONFIRMED for `DisplayModeUtils` (0x47ad6c, 0x47ae10, 0x47aeb4), which matches with them. Its code has the calls to `@BoundErr`, `@IntOver` and `@Assert`, and keeps every variable in memory. For the other units it is LIKELY: they come from the same project, but a unit can set its own options.
+CONFIRMED for the five units in `src/menu` that match with them, such as `DisplayModeUtils` (0x47ad6c). Its code has the calls to `@BoundErr`, `@IntOver` and `@Assert`, and keeps every variable in memory. For the other units it is STRONGLY SUPPORTED: they come from the same project, and their code looks the same, but a unit can set its own options.
 
 The source was in `D:\aVak\source`: assertions store the path. `tools/delphi/dcc.sh` gives the compiler the same path.
 
@@ -72,9 +72,10 @@ DelphiX is a free DirectX library by Hiroyuki Hori. Version 2000.07.17, his own 
 | Unit in `Menu.exe` | Result |
 |---|---|
 | `DIB` | CONFIRMED: 49 of 82 functions, 6,200 bytes, are the same apart from addresses |
-| `unit_00465114` | CONFIRMED: `FreeLibList` (0x465e8c) and `InitCosinTable` (0x465e38) are the same as in `DXClass.pas`. The unit also has 110 names of DirectDraw errors. It is LIKELY called `DXUtils`, which this version no longer has |
+| `DXClass` | CONFIRMED: `FreeLibList` (0x465e8c) and `InitCosinTable` (0x465e38) are the same. The unit also has 110 names of DirectDraw errors, which 2000.07.17 keeps in `DXETable` |
+| `DXSounds` | STRONGLY SUPPORTED: only its end is in the program (0x465f78), which frees two objects as `DXSounds.pas` does |
 
-So both units do not count. No code of `Wave` or `DXSounds` was found: the functions that are equal are so small that other units have the same ones.
+So these units do not count. No code of `Wave` was found. The names of `DXClass` and `DXSounds` follow from the order in which the program starts its units.
 
 **The game has another version of `DIB`.** `TDIB` is 8 bytes larger, `TDIB.Create` sets a member at 0x84 to 0x20000000, and functions such as 0x45ea24, 0x45eaf8, 0x45ec9c and 0x45ef40 have no counterpart. `Menu.exe` is dated 30 March 2000, so it is an earlier release, or Davilex changed it: OPEN. An older DelphiX would tell. If Davilex wrote those functions, they should count.
 

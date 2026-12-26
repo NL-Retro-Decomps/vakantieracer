@@ -10,7 +10,7 @@ python3 -I tools/lint_sources.py src/spel || fail=1; python3 -I tools/lint_sourc
 inline=$(git grep -niE '^[^{]*\basm\b|^\s*asm\b' -- 'src/menu/*.pas' 'src/menu/*.dpr')
 [ -z "$inline" ] || bad "inline assembly in src/: $inline"
 
-game=$(git ls-files | grep -iE "\.(exe|dll|iso|bin|cue|img|ind|dat|obj|lib|dcu|dfm|dso|d3d|avi|mpg|hlp|[cdopr]mp|pth)$")
+game=$(git ls-files | grep -iE "\.(exe|dll|iso|bin|cue|img|ind|dat|obj|lib|dcu|drc|dfm|dso|d3d|avi|mpg|hlp|[cdopr]mp|pth)$")
 [ -z "$game" ] || bad "game or compiler files: $game"
 big=$(git ls-files -z -- ':!docs/media' | xargs -0 du -k | awk '$1 > 4096 { print $2 }')
 [ -z "$big" ] || bad "files over 4 MB: $big"

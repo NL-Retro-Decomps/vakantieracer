@@ -413,6 +413,9 @@ docs/reference/cops.md; data/captures/cops.
 
 - CONFIRMED: `spel.dat` and `VRacer.exe` were built with Visual C++ 6.0 SP3, `Menu.exe` with the first release of Delphi 5 and Borland's debug units. Evidence and options: [COMPILER.md](../COMPILER.md).
 - CONFIRMED: `VRacer.exe` has six functions of its own (0x401000–0x4014df), all matched. `ReadMenuExitCode` (0x4010c0) calls `sprintf` without its first argument, and 856 bytes at 0x407ab8 are never used.
-- CONFIRMED: `Menu.exe` has 129 units with exact borders, from the table that its entry point (0x493168) passes on. `DIB` and `unit_00465114` are DelphiX's.
+- CONFIRMED: `Menu.exe` has 129 units with exact borders, from the table that its entry point (0x493168) passes on. `DIB` and `DXClass` are DelphiX's.
+- CONFIRMED (matched): `CoolBug` is the menu's debug log. `TDebug` writes the time, an indent per call level and the text to the file in `DebugFileName`, and switches itself off when that fails.
+- CONFIRMED (matched): `IniStuff` reads the INI files and logs every section or key that is missing. A missing file or section raises an exception.
+- CONFIRMED (matched): `DIBUtils` replaces `(IMAGEBASE)` in the names of pictures by the environment variable `IMAGEBASE`.
 - CONFIRMED: Davilex compiled `DisplayModeUtils` without the optimizer and with range, overflow and assertion checks.
 - CONFIRMED (0x494fbc): the display settings screen uses a table of ten modes, six of them with a size: 640x480, 800x600, 320x200, 1024x768, 1280x1024 and 1600x1200, all with 16 bits per pixel. The other four are zero.

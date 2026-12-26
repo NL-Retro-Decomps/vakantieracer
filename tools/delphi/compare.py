@@ -5,11 +5,13 @@ Usage: .venv/bin/python -I tools/delphi/compare.py [ADDRESS]
     with one, such as 0x47ae10: where that function differs
 
 A function has its address in the line above its implementation: // FUNCTION: MENU 0x0047ae10
+Another line there, // KEEP: statement, gives a statement that uses it, for a routine that is overloaded
+or not visible outside its unit. Lines that start with // are not compiled and do not count as lines.
 Instructions have to be equal. What an address in them stands for is compared too:
   a call or a jump to a routine    the routine: one of ours by its annotation, one of Borland's by its name
   a string constant                its text
   a typed constant                 all of its bytes, but not the addresses in it
-  a variable without a value       only that both are variables; a note says so
+  a variable without a value       that it is the same one everywhere in src/menu
 """
 import difflib
 import json
@@ -19,42 +21,56 @@ import sys
 from bisect import bisect_right
 from pathlib import Path
 
-import capstone
-
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from image import Image, read_data_symbols, read_map  # noqa: E402
+from routine import walk  # noqa: E402
 
 SOURCE = ROOT / 'src' / 'menu'
 BUILD = ROOT / 'build' / 'menu'
+COPY = BUILD / 'source'  # tools/delphi/dcc.sh shows it to the compiler as D:\aVak\source
 # Davilex's settings: no optimizer, stack frames, and checks of ranges, overflow and assertions.
 OPTIONS = ['-$O-', '-$W+', '-$R+', '-$Q+', '-$C+']
-HEADER = re.compile(r'\s*(?:class\s+)?(?:function|procedure|constructor|destructor)\s+([\w.]+)', re.I)
+HEADER = re.compile(r'\s*(?:class\s+)?(?:function|procedure|constructor|destructor)\s+([\w.]+)|\s*(?:initialization|finalization)\s*$', re.I)
 
 
-def annotations():
-    """{address: (unit, name)} and the routines that the test program has to keep."""
+def read_sources():
+    """{address: (unit, name, statement or None)} from the annotations, and a copy of the units to compile.
+
+    The copy leaves out every line that starts with //. Those are ours, and an assertion stores its line."""
     out = {}
+    COPY.mkdir(parents=True, exist_ok=True)
+    for old in COPY.glob('*'):
+        old.unlink()
     for path in sorted(SOURCE.glob('*.pas')):
         lines = path.read_text(encoding='latin-1').splitlines()
+        code = [line for line in lines if not line.lstrip().startswith('//')]
+        (COPY / path.name).write_bytes('\r\n'.join(code).encode('latin-1') + b'\r\n')
+        address = keep = None
         for i, line in enumerate(lines):
             if m := re.match(r'\s*// FUNCTION: MENU (0x[0-9a-f]{8})\s*$', line):
-                name = HEADER.match(lines[i + 1]) if i + 1 < len(lines) else None
+                address = int(m[1], 16)
+                if address in out:
+                    sys.exit(f'{path.name}:{i + 1}: {m[1]} is annotated twice')
+            elif m := re.match(r'\s*// KEEP: (.+)', line):
+                keep = m[1].strip()
+            elif address and not line.lstrip().startswith('//'):
+                name = HEADER.match(line)
                 if not name:
                     sys.exit(f'{path.name}:{i + 1}: no routine below the annotation')
-                addr = int(m[1], 16)
-                if addr in out:
-                    sys.exit(f'{path.name}:{i + 1}: {m[1]} is annotated twice')
-                out[addr] = path.stem, name[1]
+                # In a .map, the initialization of a unit has the name of the unit.
+                name = {'initialization': path.stem, 'finalization': 'Finalization'}.get(name[0].strip().lower(), name[1])
+                out[address] = path.stem, name, keep
+                address = keep = None
     return out
 
 
 def compile_units(wanted):
-    """Build a program that takes the address of every routine: Delphi leaves out what nothing uses."""
-    BUILD.mkdir(parents=True, exist_ok=True)
-    units = sorted({u for u, _ in wanted.values()})
+    """Build a program that uses every routine: Delphi leaves out what nothing uses."""
+    units = sorted({u for u, _, _ in wanted.values()})
     text = ['program menu;', f'uses {", ".join(units)};', 'var P: Pointer;', 'begin',
-            *(f'  P := @{u}.{n};' for u, n in wanted.values()), 'end.']
+            *(f'  {keep}' if keep else f'  P := @{u}.{n};' for u, n, keep in wanted.values()
+              if n not in (u, 'Finalization')), 'end.']
     (BUILD / 'menu.dpr').write_bytes('\r\n'.join(text).encode() + b'\r\n')
     for old in ('menu.exe', 'menu.map'):
         (BUILD / old).unlink(missing_ok=True)
@@ -69,32 +85,52 @@ class Side:
 
     def __init__(self, image, names):
         self.image, self.names = image, names
-        self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 
-    def lines(self, start, size):
-        out, notes, data = [], set(), []
-        for ins in self.md.disasm(self.image.bytes(start, size), start):
+    def lines(self, start, limit):
+        """The code of a routine as text, and the variables and the typed constants in it."""
+        routine = walk(self.image, start, limit)
+        if routine is None:
+            sys.exit(f'{start:#x}: cannot follow the code')
+        end, instructions, tables, _ = routine
+        out, variables, data = [], [], []
+        for ins in instructions:
             ops = ins.op_str
             if (ins.mnemonic == 'call' or ins.mnemonic[0] == 'j') and re.fullmatch(r'0x[0-9a-f]+', ops):
                 t = int(ops, 16)
-                ops = f'+{t - start:#x}' if start <= t < start + size else self.names.get(t, f'unknown {t:#x}')
-            i = bisect_right(self.image.relocs, ins.address - 1)
-            while i < len(self.image.relocs) and self.image.relocs[i] < ins.address + ins.size:
-                t = self.image.pointers[self.image.relocs[i]]
-                label = self.describe(t, start, size, notes, data)
-                ops = ops.replace(f'{t:#x}', f'<{label}>')
-                i += 1
+                ops = f'+{t - start:#x}' if start <= t < end else self.name(t)
+            for at, t in self.addresses(ins.address, ins.address + ins.size):
+                ops = ops.replace(f'{t:#x}', f'<{self.describe(t, start, end, variables, data)}>')
             out.append(f'{ins.mnemonic} {ops}'.strip())
-        return out, notes, data
+        for begin, stop in tables:
+            pointers = dict(self.addresses(begin, stop))
+            at = begin
+            while at < stop:
+                if at in pointers:
+                    out.append(f'table <{self.describe(pointers[at], start, end, variables, data)}>')
+                    at += 4
+                else:
+                    out.append(f'table {self.image.bytes(at, 1).hex()}')
+                    at += 1
+        return out, variables, data
 
-    def describe(self, t, start, size, notes, constants):
-        if start <= t < start + size:
+    def name(self, t):
+        if stub := self.image.import_stub(t):
+            return f'Windows {stub}'
+        return self.names.get(t, f'unknown {t:#x}')
+
+    def addresses(self, start, end):
+        relocs = self.image.relocs
+        return [(a, self.image.pointers[a])
+                for a in relocs[bisect_right(relocs, start - 1):bisect_right(relocs, end - 1)]]
+
+    def describe(self, t, start, end, variables, constants):
+        if start <= t < end:
             return f'+{t - start:#x}'
         if t in self.names:
             return self.names[t]
         data = self.image.any_bytes(t, 64)
         if data is None:
-            notes.add(f'a variable at {t:#x} is not checked')
+            variables.append(t)
             return 'variable'
         if self.image.any_bytes(t - 8, 4) == b'\xff\xff\xff\xff':  # a string constant: -1, length, text
             n = int.from_bytes(self.image.any_bytes(t - 4, 4), 'little')
@@ -117,7 +153,7 @@ def same_constant(original, there, ours, here, symbols):
 
 
 def main():
-    wanted = annotations()
+    wanted = read_sources()
     if not wanted:
         sys.exit('nothing in src/menu is annotated')
     compile_units(wanted)
@@ -129,51 +165,49 @@ def main():
             listed[int(addr, 16)] = int(size)
             if symbol:
                 names[int(addr, 16)] = f'{unit}.{symbol}'.lower()
-    names |= {a: f'{u}.{n}'.lower() for a, (u, n) in wanted.items()}
-    built = {f'{unit}.{name}'.lower(): (start, end) for start, end, unit, name in read_map(BUILD / 'menu.map', ours)}
+    # Overloaded routines share a name: both sides have them in the order of the source.
+    counts, keys = {}, {}
+    for addr, (unit, name, _) in sorted(wanted.items()):
+        key = f'{unit}.{name}'.lower()
+        counts[key] = counts.get(key, 0) + 1
+        keys[addr] = f'{key}#{counts[key]}'
+    names |= keys
+    built, counts = {}, {}
+    for start, end, unit, name in read_map(BUILD / 'menu.map', ours):
+        key = f'{unit}.{name}'.lower()
+        counts[key] = counts.get(key, 0) + 1
+        built[f'{key}#{counts[key]}'] = start, end
     symbols = read_data_symbols(BUILD / 'menu.map', ours)
     left = Side(original, names)
-    right = Side(ours, {start: name for name, (start, _) in built.items()})
+    right = Side(ours, {start: name if name in keys.values() else name.split('#')[0] for name, (start, _) in built.items()})
 
     show = int(sys.argv[1], 16) if len(sys.argv) > 1 else None
     if show is not None and show not in wanted:
         sys.exit(f'{show:#x} is not annotated in src/menu')
-    report = []
-    for addr, (unit, name) in sorted(wanted.items()):
+    report, pairs, pairs_back = [], {}, {}
+    for addr, (unit, name, _) in sorted(wanted.items()):
         if show not in (None, addr):
             continue
         if addr not in listed:
             sys.exit(f'{addr:#x} is not a function in data/menu.csv')
-        key = f'{unit}.{name}'.lower()
+        key = keys[addr]
         if key not in built:
             sys.exit(f'{unit}.{name} is not in the program that was built')
-        a, notes, data = left.lines(addr, listed[addr])
-        b, _, our_data = right.lines(built[key][0], code_size(ours, *built[key]))
+        a, variables, data = left.lines(addr, addr + listed[addr])
+        b, our_variables, our_data = right.lines(*built[key])
         wrong = [f'the constant at {x:#x} has other contents' for x, y in zip(data, our_data)
                  if a == b and not same_constant(original, x, ours, y, symbols)]
-        notes |= set(wrong)
+        if a == b:
+            for x, y in zip(variables, our_variables):
+                if pairs.setdefault(x, y) != y or pairs_back.setdefault(y, x) != x:
+                    wrong.append(f'the variable at {x:#x} is not the one it is elsewhere')
         ratio = 1.0 if a == b and not wrong else min(difflib.SequenceMatcher(None, a, b, autojunk=False).ratio(), 0.9999)
         report.append({'address': f'{addr:#x}', 'name': f'{unit}.{name}', 'matching': ratio, 'type': 1})
-        print(f'{addr:#x} {unit}.{name}: {100 * ratio:.2f}%' + ''.join(f'\n    note: {n}' for n in sorted(notes)))
+        print(f'{addr:#x} {unit}.{name}: {100 * ratio:.2f}%' + ''.join(f'\n    note: {n}' for n in sorted(set(wrong))))
         if show is not None and a != b:
             print('\n'.join(difflib.unified_diff(a, b, 'original', 'ours', lineterm='', n=3)))
     if show is None:
         (ROOT / 'build' / 'menu.json').write_text(json.dumps({'data': report}, indent=1))
-
-
-def code_size(image, start, end):
-    """The size of a routine without the constants and the padding behind it."""
-    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
-    reach = start
-    for ins in md.disasm(image.bytes(start, end - start), start):
-        after = ins.address + ins.size
-        if ins.mnemonic[0] == 'j' and re.fullmatch(r'0x[0-9a-f]+', ins.op_str):
-            t = int(ins.op_str, 16)
-            if start <= t < end:
-                reach = max(reach, t)
-        if ins.mnemonic in ('ret', 'jmp') and after > reach:
-            return after - start
-    return end - start
 
 
 if __name__ == '__main__':

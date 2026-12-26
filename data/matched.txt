@@ -1,4 +1,27 @@
 # Functions that match, written by tools/check.sh --update. Do not edit by hand.
+menu 0x0045f238 DIBUtils.GetEnvironment
+menu 0x0045f27c DIBUtils.ReplaceText
+menu 0x0045f3c4 DIBUtils.ExpandImagePath
+menu 0x0045f4e0 DIBUtils.CollapseImagePath
+menu 0x0045f598 DIBUtils.Finalization
+menu 0x00464068 CoolBug.Debug
+menu 0x004640fc CoolBug.TDebug.Create
+menu 0x00464238 CoolBug.TDebug.Deactivate
+menu 0x0046424c CoolBug.TDebug.WriteString
+menu 0x00464438 CoolBug.MakeStr
+menu 0x00464684 CoolBug.TDebug.InProc
+menu 0x004647e4 CoolBug.TDebug.InProc
+menu 0x004648d0 CoolBug.TDebug.ExitProc
+menu 0x0046497c CoolBug.TDebug.ClearFile
+menu 0x00464a34 CoolBug.Finalization
+menu 0x00464a80 CoolBug.CoolBug
+menu 0x00464bd0 IniStuff.TSafeIniFile.CheckExists
+menu 0x00464e48 IniStuff.TSafeIniFile.ReadInteger
+menu 0x00464e84 IniStuff.TSafeIniFile.ReadString
+menu 0x00464ec0 IniStuff.TSafeIniFile.ReadList
+menu 0x00464fc4 IniStuff.TIniObject.LoadFromFile
+menu 0x00465050 IniStuff.TIniObject.SaveToFile
+menu 0x004664c8 DataRankResults.TRankResults.Create
 menu 0x0047ad6c DisplayModeUtils.FindDisplayMode
 menu 0x0047ae10 DisplayModeUtils.GetDisplayMode
 menu 0x0047aeb4 DisplayModeUtils.IsHighColor

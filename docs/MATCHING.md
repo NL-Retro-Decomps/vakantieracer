@@ -55,14 +55,25 @@ function GetDisplayMode(Index: Integer): TDisplayModeInfo;
 ```
 
 ```sh
+.venv/bin/python -I tools/delphi/disasm.py IniStuff      # read a unit, with the names that are known
 .venv/bin/python -I tools/delphi/compare.py              # the score of every function
 .venv/bin/python -I tools/delphi/compare.py 0x47ae10     # where one differs
 ```
 
-- Everything has to be equal: the instructions, which routine is called, the text of strings and all bytes of a typed constant. A variable without a value cannot be checked, and the tool says so.
+- Everything has to be equal: the instructions, which routine is called, the text of strings and all bytes of a typed constant. A variable without a value has to be the same one everywhere.
+- **Lines that start with `//` are ours.** The tool leaves them out before it compiles, because an assertion stores its line number. Use `//` lines for annotations and comments, and blank lines to put an `Assert` on its line.
+- Delphi leaves out what nothing uses, so the tool takes the address of every annotated routine. It cannot do that for one that is overloaded or not visible outside its unit. Give those a statement that uses them, below the address: `// KEEP: Debug.InProc('', []);`
+- Put `// FUNCTION:` above `initialization` and `finalization` too when they have code.
 - `call unknown 0x...` is a routine without a name in `data/menu.csv`. If it is Borland's, add a call to it to `tools/delphi/borland.dpr` and run `tools/delphi/inventory.py`.
-- An assertion stores its line number, so it has to be on the same line as in the original.
-- The tool takes the address of every annotated routine, because Delphi leaves out what nothing uses. It can only do that for routines that are visible outside the unit; for others, something visible has to call them.
+
+What the code tells about the source:
+
+| In the code | In the source |
+|---|---|
+| `@LStrAddRef` at the start | a string parameter without `const` |
+| the result goes straight into the last argument | a function that returns a string |
+| `@LStrLAsg` / `@LStrAsg` | a string is assigned to a local variable / to something else |
+| parameters in `eax`, `edx`, `ecx`, then the stack | that is their order; an open array takes two places |
 
 ## Bugs of the original
 
