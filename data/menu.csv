@@ -111,8 +111,8 @@ address|size|region|hint|symbol
 0040328c|10|library|System|@ROUND
 00403298|26|library|System|@TRUNC
 004032b4|26|library|System|@AbstractError
-004032d0|47|library|System|
-00403300|28|library|System|
+004032d0|48|library|System|@PStrNCat
+00403300|28|library|System|@PStrCpy
 0040331c|47|library|System|@PStrNCpy
 0040334c|130|library|System|@PStrCmp
 004033d0|111|library|System|@AStrCmp
@@ -291,7 +291,6 @@ address|size|region|hint|symbol
 0040631c|27|library|System|TInterfacedObject._AddRef
 00406338|43|library|System|TInterfacedObject._Release
 00406364|6|library|import|GetCurrentThreadId
-0040636c|514|library|System|.
 0040656e|86|library|System|@Assign
 004065c4|37|library|System|@_Flush
 004065e9|37|library|System|@Flush
@@ -753,7 +752,7 @@ address|size|region|hint|symbol
 0040a6f8|63|library|SysUtils|GetTime
 0040a738|392|library|SysUtils|ConvertEraString
 0040a8c0|280|library|SysUtils|ConvertYearString
-0040a9d8|1957|library|SysUtils|
+0040a9d8|1996|library|SysUtils|AppendFormat
 0040b1a4|108|library|SysUtils|DateTimeToString
 0040b210|32|library|SysUtils|DateToStr
 0040b230|32|library|SysUtils|TimeToStr
@@ -838,7 +837,6 @@ address|size|region|hint|symbol
 0040e1dc|34|library|SysUtils|.
 0040e1fe|720|library|SysUtils|FloatToText
 0040e4ce|723|library|SysUtils|FloatToTextFmt
-0040e7a1|511|library|SysUtils|FloatToDecimal
 0040e9a0|257|library|SysUtils|TextToFloat
 0040eaa4|319|library|SysUtils|Finalization
 0040ebe4|128|library|SysUtils|SysUtils
@@ -1116,10 +1114,10 @@ address|size|region|hint|symbol
 004165a8|92|library|Classes|TReader.ReadPrefix
 00416604|255|library|Classes|HandleException
 00416704|26|library|Classes|PropPathError
-00416720|512|library|Classes|
+00416720|512|library|Classes|TReader.ReadProperty
 00416920|74|library|Classes|SetIntIdent
 0041696c|70|library|Classes|SetObjectIdent
-004169b4|505|library|Classes|
+004169b4|505|library|Classes|ReadVariantProp
 00416bb0|673|library|Classes|TReader.ReadPropValue
 00416e54|128|library|Classes|FindUniqueName
 00416ed4|692|library|Classes|TReader.ReadRootComponent
@@ -2970,8 +2968,7 @@ address|size|region|hint|symbol
 004553e0|105|library|Forms|TApplication.CheckIniChange
 0045544c|58|library|Forms|Default
 00455488|76|library|Forms|DrawAppIcon
-004554d4|1714|library|Forms|
-00455ba0|289|library|Forms|
+004554d4|1760|library|Forms|TApplication.WndProc
 00455bb4|54|library|Forms|TApplication.GetIconHandle
 00455bec|213|library|Forms|TApplication.Minimize
 00455cc4|303|library|Forms|TApplication.Restore
@@ -3308,10 +3305,10 @@ address|size|region|hint|symbol
 00462788|204|library|IniFiles|TCustomIniFile.ReadInteger
 00462854|100|library|IniFiles|TCustomIniFile.WriteInteger
 004628b8|52|library|IniFiles|TCustomIniFile.ReadBool
-004628ec|188|library|IniFiles|
-004629a8|188|library|IniFiles|
-00462a64|188|library|IniFiles|
-00462b20|188|library|IniFiles|
+004628ec|188|library|IniFiles|TCustomIniFile.ReadDate
+004629a8|188|library|IniFiles|TCustomIniFile.ReadDateTime
+00462a64|188|library|IniFiles|TCustomIniFile.ReadFloat
+00462b20|188|library|IniFiles|TCustomIniFile.ReadTime
 00462bdc|103|library|IniFiles|TCustomIniFile.WriteDate
 00462c44|103|library|IniFiles|TCustomIniFile.WriteDateTime
 00462cac|107|library|IniFiles|TCustomIniFile.WriteFloat

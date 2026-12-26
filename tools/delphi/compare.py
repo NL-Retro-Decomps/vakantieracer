@@ -14,6 +14,7 @@ Instructions have to be equal. What an address in them stands for is compared to
   a variable without a value       that it is the same one everywhere in src/menu
 """
 import difflib
+import itertools
 import json
 import re
 import subprocess
@@ -65,12 +66,20 @@ def read_sources():
     return out
 
 
+def declared_classes():
+    """(unit, class) of every class in the interface of a unit."""
+    return [(path.stem, name) for path in sorted(SOURCE.glob('*.pas'))
+            for name in re.findall(r'^ +(\w+) = class(?:\(.*)?\s*$',
+                                   re.split(r'(?mi)^implementation', path.read_text(encoding='latin-1'))[0], re.M)]
+
+
 def compile_units(wanted):
-    """Build a program that uses every routine: Delphi leaves out what nothing uses."""
+    """Build a program that uses every routine and every class: Delphi leaves out what nothing uses."""
     units = sorted({u for u, _, _ in wanted.values()})
     text = ['program menu;', f'uses {", ".join(units)};', 'var P: Pointer;', 'begin',
             *(f'  {keep}' if keep else f'  P := @{u}.{n};' for u, n, keep in wanted.values()
-              if n not in (u, 'Finalization')), 'end.']
+              if n not in (u, 'Finalization')),
+            *(f'  P := Pointer({u}.{c});' for u, c in declared_classes()), 'end.']
     (BUILD / 'menu.dpr').write_bytes('\r\n'.join(text).encode() + b'\r\n')
     for old in ('menu.exe', 'menu.map'):
         (BUILD / old).unlink(missing_ok=True)
@@ -152,6 +161,28 @@ def same_constant(original, there, ours, here, symbols):
     return all(x == y for k, (x, y) in enumerate(zip(a, b)) if k not in skip)
 
 
+def compare_classes(left, right):
+    """What differs between our classes and the originals: size, parent, virtual methods."""
+    known, ours = left.image.classes(), right.image.classes()
+    theirs, built = ({name: vmt for vmt, name in c.items()} for c in (known, ours))
+    wrong = []
+    for _, name in declared_classes():
+        if name not in theirs or name not in built:
+            wrong.append(f'{name}: not in ' + ('Menu.exe' if name not in theirs else 'the program that was built'))
+            continue
+        a = left.image.class_layout(theirs[name], known)
+        b = right.image.class_layout(built[name], ours)
+        if a[0] != b[0]:
+            wrong.append(f'{name}: an object is {a[0]:#x} bytes, ours {b[0]:#x}')
+        if a[1] != b[1]:
+            wrong.append(f'{name}: the parent is {a[1]}, ours {b[1]}')
+        x, y = [left.name(t) for t in a[2]], [right.name(t) for t in b[2]]
+        if x != y:
+            wrong.append(f'{name}: other virtual methods: ' + ', '.join(
+                f'{4 * i - 32} {p} / {q}' for i, (p, q) in enumerate(itertools.zip_longest(x, y)) if p != q))
+    return wrong
+
+
 def main():
     wanted = read_sources()
     if not wanted:
@@ -208,6 +239,10 @@ def main():
             print('\n'.join(difflib.unified_diff(a, b, 'original', 'ours', lineterm='', n=3)))
     if show is None:
         (ROOT / 'build' / 'menu.json').write_text(json.dumps({'data': report}, indent=1))
+        wrong = compare_classes(left, right)
+        print('\n'.join(f'class {w}' for w in wrong) or f'{len(declared_classes())} classes are the same')
+        if wrong:
+            sys.exit(1)
 
 
 if __name__ == '__main__':

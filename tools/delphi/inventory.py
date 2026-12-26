@@ -53,10 +53,6 @@ BORLAND = {'ActiveX', 'Printers', 'MMSystem', 'DsgnIntf'}
 MIN_BYTES = 12  # fewer bytes that are not addresses say too little
 
 
-def disassemble(md, image, start, end):
-    return md.disasm(image.bytes(start, end - start), start)
-
-
 def pattern(md, image, start, end):
     """(regular expression, how many bytes it fixes, size, longest literal) of a function.
 
@@ -69,7 +65,9 @@ def pattern(md, image, start, end):
     while i < len(image.relocs) and image.relocs[i] < start + size:
         free.update(range(image.relocs[i] - start, image.relocs[i] - start + 4))
         i += 1
-    for ins in disassemble(md, image, start, start + size):
+    # Past an `except` or a `case` only the walk stays in step with the instructions.
+    routine = walk(image, start, end)
+    for ins in routine[1] if routine else md.disasm(image.bytes(start, size), start):
         if ins.bytes[0] in (0xe8, 0xe9) and ins.size == 5:
             free.update(range(ins.address + 1 - start, ins.address + 5 - start))
     code = image.bytes(start, size)

@@ -13,10 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from image import Image  # noqa: E402
 from routine import walk  # noqa: E402
 
-# The fixed part of a class: offsets from the start of its table of virtual methods.
-CLASS_NAME, CLASS_SIZE, CLASS_PARENT, SELF = -44, -40, -36, -76
-FIXED = {-32: 'SafeCallException', -28: 'AfterConstruction', -24: 'BeforeDestruction', -20: 'Dispatch',
-         -16: 'DefaultHandler', -12: 'NewInstance', -8: 'FreeInstance', -4: 'Destroy'}
+TOBJECT = ('SafeCallException', 'AfterConstruction', 'BeforeDestruction', 'Dispatch', 'DefaultHandler',
+           'NewInstance', 'FreeInstance', 'Destroy')
 
 
 def load_names():
@@ -29,25 +27,13 @@ def load_names():
     return rows, names
 
 
-def classes(image):
-    """{start of the virtual methods: name} of every class: a pointer at -76 leads to it."""
-    out = {}
-    for at, target in image.pointers.items():
-        if target == at - SELF and (text := image.any_bytes(image.dword(target + CLASS_NAME), 64)):
-            out[target] = text[1:1 + text[0]].decode('latin-1')
-    return out
-
-
 def show_class(image, names, known, vmt):
-    parent = image.dword(vmt + CLASS_PARENT)
-    parent = known.get(image.dword(parent), '?') if parent else 'nothing'
-    print(f'\nclass {known[vmt]}({parent})  size {image.dword(vmt + CLASS_SIZE):#x}  table {vmt:#x}')
-    for off in sorted(FIXED):
-        print(f'  {off:4}  {FIXED[off]:18} {names.get(image.dword(vmt + off), "?")}')
-    off = 0
-    while vmt + off in image.pointers and image.dword(vmt + off) in names:
-        print(f'  {off:4}  {"":18} {names[image.dword(vmt + off)]}')
-        off += 4
+    size, parent, methods = image.class_layout(vmt, known)
+    print(f'\nclass {known[vmt]}({parent})  size {size:#x}  table {vmt:#x}')
+    for i, address in enumerate(methods):
+        name = names.get(address, hex(address))
+        if i >= len(TOBJECT) or not name.startswith('System.'):
+            print(f'  {4 * (i - len(TOBJECT)):4}  {TOBJECT[i] if i < len(TOBJECT) else "":18} {name}')
 
 
 def show(image, names, known, start, size):
@@ -78,7 +64,7 @@ def main():
         sys.exit(__doc__)
     image = Image(str(ROOT / 'orig' / 'Menu.exe'))
     rows, names = load_names()
-    known = classes(image)
+    known = image.classes()
     for what in sys.argv[1:]:
         if what.lower().startswith('0x'):
             chosen = [r for r in rows if r[0] == int(what, 16)]

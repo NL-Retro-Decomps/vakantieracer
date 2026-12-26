@@ -12,6 +12,7 @@ uses
 {$R+,Q+,C+,I+}
 procedure Checks(I: Integer; const S: string; Item: TObject);
 var
+  Short: string[32];
   A: array[0..9] of Integer;
   T: string;
   F: TextFile;
@@ -33,7 +34,9 @@ begin
   Rewrite(F);
   Writeln(F, T);
   CloseFile(F);
-  T := DateTimeToStr(Now) + TimeToStr(Time) + DateToStr(Date) + FormatDateTime('hh', Now);
+  Short := T;
+  T := 'a' + Short + 'b';
+  T := T + DateTimeToStr(Now) + TimeToStr(Time) + DateToStr(Date) + FormatDateTime('hh', Now);
   if TIniFile(Item).SectionExists(T) and TIniFile(Item).ValueExists(T, T) then
     TIniFile(Item).WriteInteger(T, T, TIniFile(Item).ReadInteger(T, T, 0));
   I := Round(Random * Random(I));

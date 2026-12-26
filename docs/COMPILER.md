@@ -57,7 +57,7 @@ So Davilex linked Borland's debug units, and had not installed the update. The o
 
 `dcc32 -$O- -$W+ -$R+ -$Q+ -$C+`: no optimizer, stack frames, and checks of ranges, overflow and assertions.
 
-CONFIRMED for the five units in `src/menu` that match with them, such as `DisplayModeUtils` (0x47ad6c). Its code has the calls to `@BoundErr`, `@IntOver` and `@Assert`, and keeps every variable in memory. For the other units it is STRONGLY SUPPORTED: they come from the same project, and their code looks the same, but a unit can set its own options.
+CONFIRMED for the units in `src/menu` that match with them, such as `DisplayModeUtils` (0x47ad6c). Its code has the calls to `@BoundErr`, `@IntOver` and `@Assert`, and keeps every variable in memory. For the other units it is STRONGLY SUPPORTED: they come from the same project, and their code looks the same, but a unit can set its own options.
 
 The source was in `D:\aVak\source`: assertions store the path. `tools/delphi/dcc.sh` gives the compiler the same path.
 

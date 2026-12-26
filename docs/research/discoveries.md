@@ -417,5 +417,7 @@ docs/reference/cops.md; data/captures/cops.
 - CONFIRMED (matched): `CoolBug` is the menu's debug log. `TDebug` writes the time, an indent per call level and the text to the file in `DebugFileName`, and switches itself off when that fails.
 - CONFIRMED (matched): `IniStuff` reads the INI files and logs every section or key that is missing. A missing file or section raises an exception.
 - CONFIRMED (matched): `DIBUtils` replaces `(IMAGEBASE)` in the names of pictures by the environment variable `IMAGEBASE`.
+- CONFIRMED (matched): a `[TUNEUPS]` line in `STATIC.INI` is name, price, and the change in speed, acceleration, brakes and handling. The menu reads all six values.
+- CONFIRMED (matched): a saved character result is the next undriven track, the points, one byte, the damage, the turbo and four bytes for the tune-ups, in that order (0x46cb90). MainForm (0x48e669) adds `RR_WINALL` by that one byte of all five characters, so it LIKELY says that the player won with the character.
 - CONFIRMED: Davilex compiled `DisplayModeUtils` without the optimizer and with range, overflow and assertion checks.
 - CONFIRMED (0x494fbc): the display settings screen uses a table of ten modes, six of them with a size: 640x480, 800x600, 320x200, 1024x768, 1280x1024 and 1600x1200, all with 16 bits per pixel. The other four are zero.

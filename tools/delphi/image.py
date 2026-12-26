@@ -32,6 +32,29 @@ class Image:
         """The Windows function that the routine at `addr` jumps to, if that is all it does."""
         return self.imports.get(self.pointers.get(addr + 2)) if self.bytes(addr, 2) == b'\xff\x25' else None
 
+    def classes(self):
+        """{start of the virtual methods: name} of every class: a pointer 76 bytes before leads there."""
+        out = {}
+        for at, target in self.pointers.items():
+            if target == at + 76 and self.dword(target - 44) >= target and (
+                    text := self.any_bytes(self.dword(target - 44), 64)):
+                out[target] = text[1:1 + text[0]].decode('latin-1')
+        return out
+
+    def class_layout(self, vmt, known):
+        """(size of an object, parent, the addresses of the virtual methods) of a class.
+
+        The eight methods of TObject lie before the start, from -32; the class's own follow it."""
+        parent = self.dword(vmt - 36)
+        methods = [self.dword(vmt + off) for off in range(-32, 0, 4)]
+        at = vmt
+        # The table ends where the first of the data behind it starts: at least the name of the class.
+        end = min(t for off in range(-72, -40, 4) if (t := self.dword(vmt + off)) >= vmt)
+        while at < end and at in self.pointers:
+            methods.append(self.dword(at))
+            at += 4
+        return self.dword(vmt - 40), known.get(self.dword(parent), '?') if parent else None, methods
+
     def any_bytes(self, addr, size):
         """Bytes of the code or of a typed constant, or None for a variable without a value."""
         for start, data in self.contents:

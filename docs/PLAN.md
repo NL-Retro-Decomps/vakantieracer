@@ -29,7 +29,7 @@ Where the project stands and what is next. History is in git.
 
 What is next and what is open:
 
-1. A unit needs the units it uses, at least their interface. So start at the bottom: `BaseData` is next, because most of the `Data...` units use it.
+1. A unit needs the units it uses, at least their interface. So start at the bottom: `DataSettings` and `DataGameCharacter` are next, because `DataStatic` needs them, and `DataPlayer` after that.
 2. The game's `DIB` differs from the DelphiX we have. Davilex may have added to it ([COMPILER.md](COMPILER.md#delphix)). An older DelphiX would tell.
 3. `unit_0045b77c` has one function, 214 bytes, that draws a `TDIB`. Only `DIB` calls it. By the order of the units it is `DXUtils` or a neighbour (LIKELY), so it belongs to the same question.
 
