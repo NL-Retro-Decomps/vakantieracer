@@ -23,8 +23,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from image import PADDING, Image, read_map  # noqa: E402
 
-# Units by others whose source can be had. DIB is part of DelphiX by Hiroyuki Hori (docs/COMPILER.md).
-THIRD_PARTY = {'DIB'}
+# Units by others whose source can be had: both are DelphiX by Hiroyuki Hori (docs/COMPILER.md).
+THIRD_PARTY = {'DIB', 'unit_00465114'}
 MIN_BYTES = 12  # fewer bytes that are not addresses say too little
 
 

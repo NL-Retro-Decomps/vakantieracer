@@ -67,9 +67,18 @@ The program starts with a table that has two routines for each of its 129 units,
 
 ### DelphiX
 
-`DIB` is a unit of DelphiX, a free DirectX library by Hiroyuki Hori: CONFIRMED. `DIB.pas` from [a later version](https://github.com/danielmarschall/unDelphiX) (commit 59642d1), compiled with `-$O- -$W+`, has 42 functions, 4,749 bytes, that are in the unit in `Menu.exe` byte for byte apart from addresses. That is half of the 84 that were compared; the others changed in later versions. The version of 2000 has not been found.
+DelphiX is a free DirectX library by Hiroyuki Hori. Version 2000.07.17, his own release, was compiled with `-$O- -$W+` and compared with `Menu.exe`:
 
-`DXClass`, `DXSounds`, `DXTypes`, `DXUtils`, `DXConsts` and `Wave` are LIKELY from it too, by name. Hardly any of their code is in the program.
+| Unit in `Menu.exe` | Result |
+|---|---|
+| `DIB` | CONFIRMED: 49 of 82 functions, 6,200 bytes, are the same apart from addresses |
+| `unit_00465114` | CONFIRMED: `FreeLibList` (0x465e8c) and `InitCosinTable` (0x465e38) are the same as in `DXClass.pas`. The unit also has 110 names of DirectDraw errors. It is LIKELY called `DXUtils`, which this version no longer has |
+
+So both units do not count. No code of `Wave` or `DXSounds` was found: the functions that are equal are so small that other units have the same ones.
+
+**The game has another version of `DIB`.** `TDIB` is 8 bytes larger, `TDIB.Create` sets a member at 0x84 to 0x20000000, and functions such as 0x45ea24, 0x45eaf8, 0x45ec9c and 0x45ef40 have no counterpart. `Menu.exe` is dated 30 March 2000, so it is an earlier release, or Davilex changed it: OPEN. An older DelphiX would tell. If Davilex wrote those functions, they should count.
+
+The later [unDelphiX](https://github.com/danielmarschall/unDelphiX) is further away: 42 of 84 functions.
 
 ### Set-up
 

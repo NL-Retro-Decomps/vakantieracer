@@ -20,7 +20,7 @@ Where the project stands and what is next. History is in git.
 
 ## Menu.exe
 
-`data/menu.csv` has 739 functions to write, in 74 units. What helps:
+`data/menu.csv` has 735 functions to write, in 73 units. What helps:
 
 - The optimizer was off, so the code follows the source line by line.
 - The forms are in the program. `tools/research/dfm.py` writes them as text, and `data/menu_handlers.tsv` has the address of every event handler.
@@ -28,12 +28,13 @@ Where the project stands and what is next. History is in git.
 
 What is open:
 
-1. Nineteen of those units have no name in the list yet and are called `unit_<address>`. Their names are among those in the program's unit list; the strings in them give good hints.
+1. Eighteen of those units have no name in the list yet and are called `unit_<address>`. Their names are among those in the program's unit list; the strings in them give good hints.
 2. Most units use other units of Davilex. Those have to exist, at least their interface, before such a unit compiles. Starting at the bottom works best: units that only use Borland's.
-3. A few small functions in nameless units may still be Borland's or DelphiX's.
+3. A few small functions in nameless units may still be Borland's.
+4. The game's `DIB` differs from the DelphiX we have. Davilex may have added to it ([COMPILER.md](COMPILER.md#delphix)).
 
 ## Decisions
 
 - All three programs count towards 100%, weighted by bytes.
-- Code of Microsoft, Borland and third parties whose source is available does not count. Davilex's script engine and input library do. `DIB` in `Menu.exe` is DelphiX's, so it does not.
+- Code of Microsoft, Borland and third parties whose source is available does not count. Davilex's script engine and input library do. `DIB` and `unit_00465114` in `Menu.exe` are DelphiX's, so they do not.
 - The port is built from `src/`, not from a separate engine.

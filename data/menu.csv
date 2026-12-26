@@ -3478,10 +3478,10 @@ address|size|region|hint|symbol
 004650d0|5|game|unit_00464abc|
 004650dc|37|library|unit_00464abc|generated
 0046510c|8|library|unit_00464abc|generated
-00465e38|63|game|unit_00465114|
-00465e8c|82|game|unit_00465114|
-00465ee0|65|game|unit_00465114|
-00465f2c|19|game|unit_00465114|
+00465e38|63|library|unit_00465114|
+00465e8c|82|library|unit_00465114|
+00465ee0|65|library|unit_00465114|
+00465f2c|19|library|unit_00465114|
 00465f40|37|library|unit_00465f40|generated
 00465f70|8|library|unit_00465f40|generated
 00465f78|59|game|unit_00465f78|
