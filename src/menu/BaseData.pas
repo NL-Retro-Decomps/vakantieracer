@@ -15,10 +15,10 @@ type
   public
     procedure ReadInteger(var Value: Integer);
     procedure ReadName(var Value: TDataName);
-    procedure ReadByte(var Value: Byte);
+    procedure ReadBoolean(var Value: Boolean);
     procedure WriteInteger(Value: Integer);
     procedure WriteName(const Value: TDataName);
-    procedure WriteByte(Value: Byte);
+    procedure WriteBoolean(Value: Boolean);
   end;
 
   TDataObject = class
@@ -85,7 +85,7 @@ begin
 end;
 
 // FUNCTION: MENU 0x00463558
-procedure TDataStream.ReadByte(var Value: Byte);
+procedure TDataStream.ReadBoolean(var Value: Boolean);
 begin
   ReadBuffer(Value, SizeOf(Value));
 end;
@@ -103,7 +103,7 @@ begin
 end;
 
 // FUNCTION: MENU 0x004635b8
-procedure TDataStream.WriteByte(Value: Byte);
+procedure TDataStream.WriteBoolean(Value: Boolean);
 begin
   WriteBuffer(Value, SizeOf(Value));
 end;

@@ -35,6 +35,10 @@ begin
   Writeln(F, T);
   CloseFile(F);
   Short := T;
+  Short := Copy(Short, 1, 18);
+  Randomize;
+  if FileGetAttr(T) and FileSetAttr(T, I) <> 0 then
+    DeleteFile(ExtractFilePath(Application.ExeName));
   T := 'a' + Short + 'b';
   T := T + DateTimeToStr(Now) + TimeToStr(Time) + DateToStr(Date) + FormatDateTime('hh', Now);
   if TIniFile(Item).SectionExists(T) and TIniFile(Item).ValueExists(T, T) then
@@ -63,7 +67,7 @@ begin
   Reg.WriteString('', Reg.ReadString(''));
   List := TObjectList.Create;
   List.Add(Ini);
-  ShowMessage(FloatToStr(Power(2, 3)));
+  ShowMessage(FloatToStr(Power(2, 3) + Log10(100)));
   MessageDlg('', mtError, [mbOK], 0);
   Clipboard.Clear;
   Printer.BeginDoc;

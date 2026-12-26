@@ -63,7 +63,8 @@ function GetDisplayMode(Index: Integer): TDisplayModeInfo;
 - Everything has to be equal: the instructions, which routine is called, the text of strings and all bytes of a typed constant. A variable without a value has to be the same one everywhere.
 - **Lines that start with `//` are ours.** The tool leaves them out before it compiles, because an assertion stores its line number. Use `//` lines for annotations and comments, and blank lines to put an `Assert` on its line.
 - Delphi leaves out what nothing uses, so the tool takes the address of every annotated routine. It cannot do that for one that is overloaded or not visible outside its unit. Give those a statement that uses them, below the address: `// KEEP: Debug.InProc('', []);`
-- Every class in the interface is compared too: the size of an object, the parent and the virtual methods. That finds a field you missed, which the code alone does not show.
+- Every class in the interface is compared too: the size of an object, the parent, where its strings are and the virtual methods. That finds a field you missed, which the code alone does not show.
+- A unit can need another one that is not written yet. Give that one an interface with empty routines, start it with `DECLARATIONS ONLY`, and put `// STUB: MENU 0x...` above each routine. A stub has a name in the comparison but never counts as matched. `MenuData.pas` is an example.
 - Put `// FUNCTION:` above `initialization` and `finalization` too when they have code.
 - `call unknown 0x...` is a routine without a name in `data/menu.csv`. If it is Borland's, add a call to it to `tools/delphi/borland.dpr` and run `tools/delphi/inventory.py`.
 
@@ -74,6 +75,8 @@ What the code tells about the source:
 | `@LStrAddRef` at the start | a string parameter without `const` |
 | the result goes straight into the last argument | a function that returns a string |
 | `@LStrLAsg` / `@LStrAsg` | a string is assigned to a local variable / to something else |
+| for two string arguments, `edx` is loaded before `ecx` from the second use of a text on | that text is a named constant; for a text written out in the call, `ecx` comes first |
+| `mov eax, [x]` and then `mov eax, [eax]` for a variable | the variable is in another unit |
 | parameters in `eax`, `edx`, `ecx`, then the stack | that is their order; an open array takes two places |
 
 ## Bugs of the original

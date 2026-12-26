@@ -28,7 +28,7 @@ def load_names():
 
 
 def show_class(image, names, known, vmt):
-    size, parent, methods = image.class_layout(vmt, known)
+    size, parent, methods, _ = image.class_layout(vmt, known)
     print(f'\nclass {known[vmt]}({parent})  size {size:#x}  table {vmt:#x}')
     for i, address in enumerate(methods):
         name = names.get(address, hex(address))

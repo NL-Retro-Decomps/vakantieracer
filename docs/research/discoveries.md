@@ -419,5 +419,9 @@ docs/reference/cops.md; data/captures/cops.
 - CONFIRMED (matched): `DIBUtils` replaces `(IMAGEBASE)` in the names of pictures by the environment variable `IMAGEBASE`.
 - CONFIRMED (matched): a `[TUNEUPS]` line in `STATIC.INI` is name, price, and the change in speed, acceleration, brakes and handling. The menu reads all six values.
 - CONFIRMED (matched): a saved character result is the next undriven track, the points, one byte, the damage, the turbo and four bytes for the tune-ups, in that order (0x46cb90). MainForm (0x48e669) adds `RR_WINALL` by that one byte of all five characters, so it LIKELY says that the player won with the character.
+- CONFIRMED (matched): a `SaveGame<n>.rcr` is a header (name in 33 bytes, file number, current character), the settings with the controls, the choices for a quick race, the results of the five characters and the track to drive (0x46a608).
+- CONFIRMED (matched): before a race the menu writes the controls, the player and the track to `GAME.INI`, and the resolution, the volumes and the DirectX driver to `RASER.INI` (0x46b1c4). For a quick race it can write `CAR=5`, a car that no character has; which car that is, is open.
+- CONFIRMED (matched): the menu's volume runs from 0 to 100; the game gets 100 - 10^(2 * (100 - volume) / 100), between 1 and 100 (0x46a1f0).
+- CONFIRMED (matched): `MENU.INI` keeps the high scores, the last player, and an exit code: 40 when a quick race or a normal race was chosen, 255 otherwise (0x46ea68). LIKELY `VRacer.exe` starts the game on 40.
 - CONFIRMED: Davilex compiled `DisplayModeUtils` without the optimizer and with range, overflow and assertion checks.
 - CONFIRMED (0x494fbc): the display settings screen uses a table of ten modes, six of them with a size: 640x480, 800x600, 320x200, 1024x768, 1280x1024 and 1600x1200, all with 16 bits per pixel. The other four are zero.

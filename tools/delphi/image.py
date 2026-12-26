@@ -42,7 +42,7 @@ class Image:
         return out
 
     def class_layout(self, vmt, known):
-        """(size of an object, parent, the addresses of the virtual methods) of a class.
+        """(size of an object, parent, addresses of the virtual methods, fields that Delphi frees) of a class.
 
         The eight methods of TObject lie before the start, from -32; the class's own follow it."""
         parent = self.dword(vmt - 36)
@@ -53,7 +53,12 @@ class Image:
         while at < end and at in self.pointers:
             methods.append(self.dword(at))
             at += 4
-        return self.dword(vmt - 40), known.get(self.dword(parent), '?') if parent else None, methods
+        # Strings, interfaces and the like: {offset: kind of type}
+        fields, table = {}, self.dword(vmt - 64)
+        for i in range(self.dword(table + 6) if table else 0):
+            kind, offset = self.dword(table + 10 + 8 * i), self.dword(table + 14 + 8 * i)
+            fields[offset] = self.bytes(self.dword(kind), 1)[0]
+        return self.dword(vmt - 40), known.get(self.dword(parent), '?') if parent else None, methods, fields
 
     def any_bytes(self, addr, size):
         """Bytes of the code or of a typed constant, or None for a variable without a value."""

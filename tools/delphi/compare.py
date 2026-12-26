@@ -5,6 +5,7 @@ Usage: .venv/bin/python -I tools/delphi/compare.py [ADDRESS]
     with one, such as 0x47ae10: where that function differs
 
 A function has its address in the line above its implementation: // FUNCTION: MENU 0x0047ae10
+With STUB: instead of FUNCTION: it is declared but not written yet, and is not compared.
 Another line there, // KEEP: statement, gives a statement that uses it, for a routine that is overloaded
 or not visible outside its unit. Lines that start with // are not compiled and do not count as lines.
 Instructions have to be equal. What an address in them stands for is compared too:
@@ -36,7 +37,7 @@ HEADER = re.compile(r'\s*(?:class\s+)?(?:function|procedure|constructor|destruct
 
 
 def read_sources():
-    """{address: (unit, name, statement or None)} from the annotations, and a copy of the units to compile.
+    """{address: (unit, name, statement or None, not written yet)} from the annotations, and a copy of the units to compile.
 
     The copy leaves out every line that starts with //. Those are ours, and an assertion stores its line."""
     out = {}
@@ -49,10 +50,10 @@ def read_sources():
         (COPY / path.name).write_bytes('\r\n'.join(code).encode('latin-1') + b'\r\n')
         address = keep = None
         for i, line in enumerate(lines):
-            if m := re.match(r'\s*// FUNCTION: MENU (0x[0-9a-f]{8})\s*$', line):
-                address = int(m[1], 16)
+            if m := re.match(r'\s*// (FUNCTION|STUB): MENU (0x[0-9a-f]{8})\s*$', line):
+                address, stub = int(m[2], 16), m[1] == 'STUB'
                 if address in out:
-                    sys.exit(f'{path.name}:{i + 1}: {m[1]} is annotated twice')
+                    sys.exit(f'{path.name}:{i + 1}: {m[2]} is annotated twice')
             elif m := re.match(r'\s*// KEEP: (.+)', line):
                 keep = m[1].strip()
             elif address and not line.lstrip().startswith('//'):
@@ -61,7 +62,7 @@ def read_sources():
                     sys.exit(f'{path.name}:{i + 1}: no routine below the annotation')
                 # In a .map, the initialization of a unit has the name of the unit.
                 name = {'initialization': path.stem, 'finalization': 'Finalization'}.get(name[0].strip().lower(), name[1])
-                out[address] = path.stem, name, keep
+                out[address] = path.stem, name, keep, stub
                 address = keep = None
     return out
 
@@ -69,15 +70,16 @@ def read_sources():
 def declared_classes():
     """(unit, class) of every class in the interface of a unit."""
     return [(path.stem, name) for path in sorted(SOURCE.glob('*.pas'))
+            if '// FUNCTION:' in path.read_text(encoding='latin-1')
             for name in re.findall(r'^ +(\w+) = class(?:\(.*)?\s*$',
                                    re.split(r'(?mi)^implementation', path.read_text(encoding='latin-1'))[0], re.M)]
 
 
 def compile_units(wanted):
     """Build a program that uses every routine and every class: Delphi leaves out what nothing uses."""
-    units = sorted({u for u, _, _ in wanted.values()})
+    units = sorted({u for u, _, _, _ in wanted.values()})
     text = ['program menu;', f'uses {", ".join(units)};', 'var P: Pointer;', 'begin',
-            *(f'  {keep}' if keep else f'  P := @{u}.{n};' for u, n, keep in wanted.values()
+            *(f'  {keep}' if keep else f'  P := @{u}.{n};' for u, n, keep, _ in wanted.values()
               if n not in (u, 'Finalization')),
             *(f'  P := Pointer({u}.{c});' for u, c in declared_classes()), 'end.']
     (BUILD / 'menu.dpr').write_bytes('\r\n'.join(text).encode() + b'\r\n')
@@ -137,6 +139,9 @@ class Side:
             return f'+{t - start:#x}'
         if t in self.names:
             return self.names[t]
+        behind = self.image.pointers.get(t, 0)
+        if behind >= self.image.start + len(self.image.code):  # how Delphi reaches a variable of another unit
+            return 'pointer to ' + self.describe(behind, start, end, variables, constants)
         data = self.image.any_bytes(t, 64)
         if data is None:
             variables.append(t)
@@ -162,7 +167,7 @@ def same_constant(original, there, ours, here, symbols):
 
 
 def compare_classes(left, right):
-    """What differs between our classes and the originals: size, parent, virtual methods."""
+    """What differs between our classes and the originals: size, parent, strings, virtual methods."""
     known, ours = left.image.classes(), right.image.classes()
     theirs, built = ({name: vmt for vmt, name in c.items()} for c in (known, ours))
     wrong = []
@@ -176,6 +181,8 @@ def compare_classes(left, right):
             wrong.append(f'{name}: an object is {a[0]:#x} bytes, ours {b[0]:#x}')
         if a[1] != b[1]:
             wrong.append(f'{name}: the parent is {a[1]}, ours {b[1]}')
+        if a[3] != b[3]:
+            wrong.append(f'{name}: the strings and interfaces are at {a[3]}, ours at {b[3]}')
         x, y = [left.name(t) for t in a[2]], [right.name(t) for t in b[2]]
         if x != y:
             wrong.append(f'{name}: other virtual methods: ' + ', '.join(
@@ -198,7 +205,7 @@ def main():
                 names[int(addr, 16)] = f'{unit}.{symbol}'.lower()
     # Overloaded routines share a name: both sides have them in the order of the source.
     counts, keys = {}, {}
-    for addr, (unit, name, _) in sorted(wanted.items()):
+    for addr, (unit, name, _, _) in sorted(wanted.items()):
         key = f'{unit}.{name}'.lower()
         counts[key] = counts.get(key, 0) + 1
         keys[addr] = f'{key}#{counts[key]}'
@@ -216,8 +223,8 @@ def main():
     if show is not None and show not in wanted:
         sys.exit(f'{show:#x} is not annotated in src/menu')
     report, pairs, pairs_back = [], {}, {}
-    for addr, (unit, name, _) in sorted(wanted.items()):
-        if show not in (None, addr):
+    for addr, (unit, name, _, stub) in sorted(wanted.items()):
+        if stub or show not in (None, addr):
             continue
         if addr not in listed:
             sys.exit(f'{addr:#x} is not a function in data/menu.csv')

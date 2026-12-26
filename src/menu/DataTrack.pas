@@ -30,6 +30,8 @@ type
   public
     function DumpToString: string; override;
     procedure LoadFromIniFile(Index: Integer; Ini: TSafeIniFile);
+    property IndexInGame: Integer read FIndexInGame;
+    property NrLaps: Integer read FNrLaps;
   end;
 
 implementation

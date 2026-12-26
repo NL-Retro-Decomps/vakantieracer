@@ -12,7 +12,7 @@ type
   private
     FPoints: Integer;
     FNextUndrivenTrack: Integer;
-    FUnkC: Byte;
+    FHasWon: Boolean;
     FDamage: Integer;
     FTurbo: Integer;
     FTuneUps: array[TTuneUpIndex] of Boolean;
@@ -27,6 +27,10 @@ type
     procedure LoadFromStream(Stream: TDataStream); override;
     procedure SaveToStream(Stream: TDataStream); override;
     procedure ClearTuneUps;
+    property Points: Integer read FPoints write FPoints;
+    property HasWon: Boolean read FHasWon write FHasWon;
+    property Damage: Integer read FDamage write FDamage;
+    property Turbo: Integer read FTurbo write FTurbo;
   end;
 
 implementation
@@ -71,18 +75,18 @@ end;
 procedure TCharResult.LoadFromStream(Stream: TDataStream);
 var
   I: TTuneUpIndex;
-  Value: Byte;
+  Value: Boolean;
 begin
   inherited LoadFromStream(Stream);
   Stream.ReadInteger(FNextUndrivenTrack);
   Stream.ReadInteger(FPoints);
-  Stream.ReadByte(FUnkC);
+  Stream.ReadBoolean(FHasWon);
   Stream.ReadInteger(FDamage);
   Stream.ReadInteger(FTurbo);
   for I := 0 to 3 do
   begin
-    Stream.ReadByte(Value);
-    if Value <> 0 then
+    Stream.ReadBoolean(Value);
+    if Value then
       AddTuneUp(I);
   end;
 end;
@@ -95,11 +99,11 @@ begin
   inherited SaveToStream(Stream);
   Stream.WriteInteger(FNextUndrivenTrack);
   Stream.WriteInteger(FPoints);
-  Stream.WriteByte(FUnkC);
+  Stream.WriteBoolean(FHasWon);
   Stream.WriteInteger(FDamage);
   Stream.WriteInteger(FTurbo);
   for I := 0 to 3 do
-    Stream.WriteByte(Byte(HasTuneUp(I)));
+    Stream.WriteBoolean(HasTuneUp(I));
 end;
 
 // FUNCTION: MENU 0x0046cc14
