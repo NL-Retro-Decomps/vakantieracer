@@ -1,7 +1,6 @@
 name: CI
 
-# Lints, and needs no game files. Whether the source still matches needs the game and its compiler:
-# a maintainer runs tools/check.sh before merging a change in src/.
+# Lints, and needs no game files. build.yml builds and compares on our own server.
 
 on:
   push:

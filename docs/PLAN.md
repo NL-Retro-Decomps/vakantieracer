@@ -13,7 +13,7 @@ Where the project stands and what is next. History is in git.
 ## What is left
 
 1. **`spel.dat`:** about 4,000 functions. `data/spel_names.txt` has the purpose of 363 of them, and `tools/starters.py` lists good ones to start with. A2 Racer II's source helps for the files that both games have; it was built with Visual C++ 5.0, so expect differences.
-2. **CI:** build and compare every pull request on our own server, as Grachten Racer does.
+2. **CI:** the workflows and the container are ready ([CI.md](CI.md)). The server still needs a runner for this repository.
 3. **The site:** progress, scoreboard and claims at vakantieracer.retrodecomps.nl.
 4. **`Menu.exe`**, below.
 5. **The port.**

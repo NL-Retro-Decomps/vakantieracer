@@ -7,8 +7,9 @@ bad() { echo "$1"; fail=1; }
 
 # The decompilation is C++ only (docs/MATCHING.md).
 python3 -I tools/lint_sources.py src/spel || fail=1; python3 -I tools/lint_sources.py src/vracer || fail=1
-inline=$(git grep -niE '^[^{]*\basm\b|^\s*asm\b' -- 'src/menu/*.pas' 'src/menu/*.dpr')
-[ -z "$inline" ] || bad "inline assembly in src/: $inline"
+other=$(find src -mindepth 1 -maxdepth 1 ! -name spel ! -name vracer ! -name menu)
+[ -z "$other" ] || bad "only spel, vracer and menu may be in src/: $other"
+python3 -I tools/lint_pascal.py src/menu || fail=1
 
 game=$(git ls-files | grep -iE "\.(exe|dll|iso|bin|cue|img|ind|dat|obj|lib|dcu|drc|dfm|dso|d3d|avi|mpg|hlp|[cdopr]mp|pth)$")
 [ -z "$game" ] || bad "game or compiler files: $game"

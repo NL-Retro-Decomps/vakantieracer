@@ -10,7 +10,9 @@ The check reads the code the way the compiler does, so the words can't be hidden
   there (an included .inc or .txt would otherwise go unread);
 - trigraph ??/ counts as a backslash, and a backslash at the end of a line joins
   the next line, so `__a\\` + newline + `sm` is seen as __asm;
-- token pasting (##) is refused: a macro could paste __asm together.
+- token pasting (##) is refused: a macro could paste __asm together;
+- an #include names a header of the library, or a C/C++ file in the same folder tree: another file
+  would go unread.
 
 If the original really needs one of these somewhere, a maintainer allows that
 line in tools/lint_allowed.txt. The list lives outside src/ on purpose: a marker in
@@ -33,6 +35,21 @@ CHECKS = [
     (re.compile(r'#\s*pragma\s+comment\s*\(\s*linker\b'), 'a linker option'),
     (re.compile(r'__declspec\s*\(\s*allocate\b'), 'a section placement'),
 ]
+
+
+INCLUDE = re.compile(r'\s*#\s*include\s*(?:<([\w./]+)>|"([\w./]+)")\s*(?://.*)?$')
+
+
+def bad_include(line, path, root):
+    if not re.search(r'#\s*include\b|#\s*/\*', line):
+        return False
+    m = INCLUDE.match(line)
+    if not m:
+        return True
+    if m[1]:
+        return '..' in m[1] or m[1][0] == '/' or Path(m[1]).suffix.lower() not in ('', '.h')
+    inside = [p for p in ((path.parent / m[2]).resolve(), (root / m[2]).resolve()) if p.is_relative_to(root.resolve())]
+    return Path(m[2]).suffix.lower() not in SOURCE_SUFFIXES or not any(p.is_file() for p in inside)
 
 
 def logical_lines(text):
@@ -76,6 +93,9 @@ def main():
             continue
         for n, line in logical_lines(path.read_text(errors='replace')):
             if (path.as_posix(), line.strip()) in allowed:
+                continue
+            if bad_include(line, path, root):
+                bad.append(f'{path}:{n}: an include from outside {root}/: {line.strip()}')
                 continue
             for pattern, what in CHECKS:
                 if pattern.search(line):

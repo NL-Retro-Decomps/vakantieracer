@@ -10,7 +10,7 @@ This needs the game, Wine and Visual C++ 6.0 with Service Pack 3 ([README, Setup
 2. Read its disassembly: `.venv/bin/python -I tools/analysis/disasm.py orig/spel.dat 0x4773c0`.
 3. Write it in the file it belongs to, with its address above it ([docs/MATCHING.md](docs/MATCHING.md)).
    `src/spel/game/gm_clock.cpp` (functions that work on a table), `game/plr_main.cpp` (very small ones) and `dxdraw/inifile.cpp` (Windows calls and texts) are examples.
-4. Run `tools/check.sh`. When it reports your function as `NEW`, run `tools/check.sh --update` and commit the result with your change.
+4. Run `tools/check.sh`. It reports your function as `NEW`. A maintainer records it in `data/matched.txt`, so leave that file out of your pull request.
 
 Delphi programmers: the menu needs you. The compiler's settings are known, the optimizer was off, and the first units match: see [docs/MATCHING.md](docs/MATCHING.md#menuexe).
 
@@ -20,6 +20,6 @@ Give each finding a label (CONFIRMED, STRONGLY SUPPORTED, LIKELY or SPECULATIVE)
 
 ## Pull requests
 
-Fork the repository, make a branch from `main` and open a pull request. CI runs `tools/lint.sh`; a maintainer runs `tools/check.sh`. By opening it you agree to publish your contribution under the [MIT license](LICENSE).
+Fork the repository, make a branch from `main` and open a pull request. CI builds it on our server and fails when a function got worse ([docs/CI.md](docs/CI.md)). Change only `src/`, `docs/` and `data/spel_names.txt`; ask first when something else is needed. By opening it you agree to publish your contribution under the [MIT license](LICENSE).
 
 We encourage using AI, and you stay responsible for the result: see [Using AI](https://github.com/NL-Retro-Decomps/.github/blob/main/CONTRIBUTING.md#using-ai). [AGENTS.md](AGENTS.md) has the instructions for your assistant.

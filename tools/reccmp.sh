@@ -11,4 +11,4 @@ TARGET="${1:?usage: tools/reccmp.sh spel|vracer [arguments...]}"; shift
 TOOL=reccmp
 if [[ "${1:-}" =~ ^(vtable|datacmp|decomplint|stackcmp)$ ]]; then TOOL="$1"; shift; fi
 cd "$ROOT/build"
-exec "$ROOT/.venv/bin/reccmp-$TOOL" --target "${TARGET^^}" "$@" 2> >(grep -vE 'winediag|systray|explorer' >&2)
+exec "${RECCMP_VENV:-$ROOT/.venv}/bin/reccmp-$TOOL" --target "${TARGET^^}" "$@" 2> >(grep -vE 'winediag|systray|explorer' >&2)
