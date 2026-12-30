@@ -1,23 +1,40 @@
-// A command that an action of the input manager is bound to. Original file: CInputCommand.h
-// (the path is in an assertion). The class name is original; the other names are ours.
+// A key, a button or an axis. Original files: CInputCommand.cpp and .h (the paths are in the
+// messages). The class name CInputCommand is original; the other names are ours.
 #ifndef CINPUTCOMMAND_H
 #define CINPUTCOMMAND_H
+
+#include <string>
+
+#include "cinputexception.h"
 
 class CInputCommand
 {
 public:
-    int GetID();                                                  // 0x004b4bf0
-    void SetRates(float attackRate, float releaseRate, bool unk); // 0x004b4c70
+    CInputCommand(); // 0x004b4bb0
 
-private:
-    char m_unk0x00[0x10];
-    int m_id;               // 0x10, -1 until it is set
-    char m_unk0x14[0x1c - 0x14];
-    // The keyboard's steering (0x4566c0) passes two rates through CInputManager (0x4b1930); which is
-    // the attack and which the release rate is a guess from the order of the arguments.
-    float m_attackRate;  // 0x1c
-    float m_releaseRate; // 0x20
-    bool m_unk0x24;      // the steering passes 1
+    float GetValue() { return m_value; }
+    int GetID();                                                        // 0x004b4bf0
+    void SetRates(float attackRate, float releaseRate, bool isGradual); // 0x004b4c70
+
+    std::string m_name;
+    int m_id; // its place in the list of the manager, -1 until it is set
+    float m_previousValue;
+    float m_value;
+    // For each update CInputDevice::SetPressed adds the attack rate when the key is down, and
+    // subtracts the release rate when it is not.
+    float m_attackRate;
+    float m_releaseRate;
+    bool m_isGradual; // without it the value is 0 or 1 at once
+};
+
+// A command and the device it belongs to.
+class InputCommandRef
+{
+public:
+    InputCommandRef(); // 0x004b4c90
+
+    int m_device;
+    CInputCommand* m_command;
 };
 
 #endif

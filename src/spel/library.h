@@ -102,3 +102,9 @@
 
 // LIBRARY: SPEL 0x004b8060
 // ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
+
+// LIBRARY: SPEL 0x004ba108
+// _DirectInputCreateA@16
+
+// GLOBAL: SPEL 0x004e15b8
+// IID_IDirectInputDevice2A
