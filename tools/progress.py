@@ -4,9 +4,11 @@
 """Combine the function lists in data/ with reccmp's reports into the progress.
 
 Usage: python3 -I tools/progress.py [--update]      (tools/check.sh runs it)
+       python3 -I tools/progress.py --record REPORT
 
 Reads data/<program>.csv and build/<program>.json, and writes build/progress.json. Fails when a
 function in data/matched.txt no longer matches. --update rewrites that file and the README's status.
+--record does only that, from the progress.json of a build that already ran (.github/workflows/record.yml).
 Status per function:
   matched    the same code
   effective  the same behaviour: only registers or the order of instructions differ
@@ -57,7 +59,29 @@ def percent(part, whole):
     return 100 * part / whole if whole else 0.0
 
 
+def record(matched, total):
+    MATCHED.write_text('# Functions that match, written by CI or tools/check.sh --update. Do not edit by hand.\n'
+                       + ''.join(f'{x}\n' for x in sorted(matched)))
+    readme = ROOT / 'README.md'
+    row = (f'| {total["matched_functions"]:,} of {total["functions"]:,} functions, '
+           f'{percent(total["matched_bytes"], total["bytes"]):.1f}% of the bytes ')
+    readme.write_text(re.sub(r'(<!-- status -->\n.*\n.*\n)\|[^|]*', lambda m: m[1] + row, readme.read_text(), count=1))
+
+
+def record_report(path):
+    report = json.loads(Path(path).read_text())
+    matched = {f'{name} {f["address"]} {f["name"]}' for name, program in report['programs'].items()
+               for f in program['list'] if f['status'] == 'matched'}
+    if not matched:
+        sys.exit(f'{path} has no function that matches')
+    record(matched, report['total'])
+
+
 def main():
+    if sys.argv[1:2] == ['--record']:
+        if len(sys.argv) != 3:
+            sys.exit('usage: progress.py --record REPORT')
+        return record_report(sys.argv[2])
     update = '--update' in sys.argv[1:]
     programs, matched = {}, set()
     for name, file in PROGRAMS.items():
@@ -96,14 +120,9 @@ def main():
     if lost:
         sys.exit(1)
     if update:
-        MATCHED.write_text('# Functions that match, written by tools/check.sh --update. Do not edit by hand.\n'
-                           + ''.join(f'{x}\n' for x in sorted(matched)))
-        readme = ROOT / 'README.md'
-        row = (f'| {total["matched_functions"]:,} of {total["functions"]:,} functions, '
-               f'{percent(total["matched_bytes"], total["bytes"]):.1f}% of the bytes ')
-        readme.write_text(re.sub(r'(<!-- status -->\n.*\n.*\n)\|[^|]*', lambda m: m[1] + row, readme.read_text(), count=1))
+        record(matched, total)
     elif new:
-        print('Run tools/check.sh --update to record the new ones.')
+        print('CI records the new ones after the merge.')
 
 
 if __name__ == '__main__':

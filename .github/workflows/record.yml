@@ -1,0 +1,75 @@
+name: Record the progress
+
+# After a build of main: writes which functions match to data/matched.txt and the numbers to the
+# README, from that build's report, and pushes them to main. Contributors leave both alone.
+#
+# main only takes pull requests, so this pushes with a deploy key that may pass its rules. The key is a
+# secret of the environment `progress`, which only main may use: a workflow on another branch cannot
+# read it. Without the variable RECORD_PROGRESS nothing runs. docs/CI.md has the set-up.
+#
+# A workflow of its own, not a job in build.yml: a build of main has to count as successful, also when this
+# fails, because its report is the baseline for pull requests. It runs the scripts of main and nothing else.
+
+on:
+  workflow_run:
+    workflows: [Build and compare]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: record-progress
+
+jobs:
+  record:
+    # A pull request's run can be listed under main too, so look at the event.
+    if: >-
+      vars.RECORD_PROGRESS == 'true' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: progress
+    steps:
+      # Pinned to a commit like the actions in build.yml.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          ssh-key: ${{ secrets.PROGRESS_DEPLOY_KEY }}
+
+      - name: Write the files and push them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          BUILT: ${{ github.event.workflow_run.head_sha }}
+        # A push makes the merge queue build its entry again, so this waits until the queue is empty: the
+        # build of the last pull request then records them all.
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$BUILT" ]; then
+            echo "main has moved on: the build of the newer commit records it."; exit 0
+          fi
+          waiting=$(gh api graphql -F owner="${GITHUB_REPOSITORY%/*}" -F name="${GITHUB_REPOSITORY#*/}" -f query='
+            query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) {
+              mergeQueue(branch: "main") { entries { totalCount } } } }' \
+            --jq '.data.repository.mergeQueue.entries.totalCount // 0') || waiting=0
+          if [ "$waiting" != 0 ]; then
+            echo "$waiting in the merge queue: the build of the last one records it."; exit 0
+          fi
+          gh run download "$RUN" --repo "$GITHUB_REPOSITORY" --name reccmp-report --dir "$RUNNER_TEMP/report"
+          python3 -I tools/progress.py --record "$RUNNER_TEMP/report/progress.json"
+          if git diff --quiet; then echo "Nothing changed."; exit 0; fi
+          # [skip ci]: the code is the same, so main needs no new build.
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m 'Record the progress [skip ci]' -- data/matched.txt README.md
+          if ! git push origin HEAD:main; then
+            git fetch -q origin main
+            if [ "$(git rev-parse FETCH_HEAD)" != "$BUILT" ]; then
+              echo "main moved on just now: the build of the newer commit records it."; exit 0
+            fi
+            echo "::error::The push was refused. Is the deploy key in the bypass list of main's rules? (docs/CI.md)"
+            exit 1
+          fi
