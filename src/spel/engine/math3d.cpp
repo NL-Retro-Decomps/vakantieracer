@@ -29,6 +29,18 @@ D3DMATRIX g_zeroMatrix;
 // GLOBAL: SPEL 0x0058ad60
 int g_isMath3dReady;
 
+// SYNTHETIC: SPEL 0x00485b80
+// $CRT_CPP_Initializer
+
+// SYNTHETIC: SPEL 0x00485b90
+// $CRT_CPP_Initializer
+
+// SYNTHETIC: SPEL 0x00485ba0
+// $CRT_CPP_Initializer
+
+// SYNTHETIC: SPEL 0x00485bb0
+// $CRT_CPP_Initializer
+
 // FUNCTION: SPEL 0x00485bc0
 int IsPowerOfTwo(int number)
 {
