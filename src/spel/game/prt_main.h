@@ -28,9 +28,9 @@ struct EmitterParticle
 // What has a range too is the value and what is added at most, up or down.
 struct Emitter
 {
-    int m_unk0x00;
+    int m_id; // the name is a guess, like m_position; both are only set to 0
     char m_name[80];
-    Vector3 m_unk0x54;
+    Vector3 m_position;
     float m_yaw;
     float m_yawRange;
     float m_pitch;

@@ -46,8 +46,9 @@ const int CAMERA_BONUS = 2000;
 // GLOBAL: SPEL 0x004f853c
 int g_shownMessage = -1;
 
+// When DrawCountdown saw that a checkpoint was passed. Nothing reads it.
 // GLOBAL: SPEL 0x0051a7cc
-unsigned int g_unk0x0051a7cc = 0;
+unsigned int g_checkpointTime = 0;
 
 // GLOBAL: SPEL 0x0051a7d0
 unsigned int g_differenceTime = 0;
@@ -216,7 +217,7 @@ void DrawCountdown(int focus)
     }
     if (g_isCheckpointPassed)
     {
-        g_unk0x0051a7cc = GetTickCount();
+        g_checkpointTime = GetTickCount();
         g_isCheckpointPassed = 0;
     }
 }

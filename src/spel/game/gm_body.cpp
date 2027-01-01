@@ -76,9 +76,9 @@ Settings g_settings = {
 // GLOBAL: SPEL 0x0054b760
 void* g_instance = 0;
 
-// Nothing writes it, so it is an empty text.
+// The name that AddUserDriver gets. Nothing writes it, so it is an empty text.
 // GLOBAL: SPEL 0x0054b764
-char g_unk0x0054b764[4] = {0};
+char g_userDriverName[4] = {0};
 
 // FUNCTION: SPEL 0x00433d30
 void skelet2d_set_resolution(int value)
@@ -308,7 +308,7 @@ void SetDriver()
     {
         SetVariable(2, 4, 0);
         MakeDriverList(100);
-        AddUserDriver(&g_settings.m_driverGuid, g_settings.m_driverName, g_unk0x0054b764);
+        AddUserDriver(&g_settings.m_driverGuid, g_settings.m_driverName, g_userDriverName);
     }
 }
 

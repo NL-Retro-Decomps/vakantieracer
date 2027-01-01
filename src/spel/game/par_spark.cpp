@@ -260,9 +260,9 @@ void CSparkEmitter::DoDraw(D3DMATRIX matrix)
 CSparkParticle::CSparkParticle(float lifeTime, float mass, Vector3* speed, Vector3* position)
     : CParticle(lifeTime, mass, speed, position)
 {
-    m_unk0x40 = 1.0f;
-    m_unk0x44 = 1.0f;
-    m_unk0x48 = 1.0f;
+    m_red = 1.0f;
+    m_green = 1.0f;
+    m_blue = 1.0f;
     m_alpha = 1.0f;
     m_gravity = -10.0f;
 }

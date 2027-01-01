@@ -178,7 +178,7 @@ int CanLockScreen(int screen)
 {
     DDSURFACEDESC description;
     IDirectDrawSurface* surface;
-    if (g_unk0x0058b4a8 && screen == SCREEN_FRONT)
+    if (g_cannotLockFront && screen == SCREEN_FRONT)
         return 0;
     switch (screen)
     {

@@ -258,20 +258,20 @@ void SetGameState(int state)
     switch (state)
     {
     case 1:
-        g_unk0x0054cbb6 = 0;
+        g_isRaceStopped = 0;
         StartAction(2, InitIntro, UpdateIntro, EndIntro);
         break;
     case 2:
-        g_unk0x0054cbb6 = 0;
+        g_isRaceStopped = 0;
         break;
     case 0:
-        g_unk0x0054cbb6 = 0;
+        g_isRaceStopped = 0;
         g_isRaceRunning = 1;
         g_canPlayerMove = 1;
         g_overlay.m_state = OVERLAY_RACE;
         break;
     case 3:
-        g_unk0x0054cbb6 = 1;
+        g_isRaceStopped = 1;
         StartAction(4, InitFinish, UpdateFinish, EndFinish);
         break;
     case 4:
@@ -280,11 +280,11 @@ void SetGameState(int state)
         g_isRunning = 0;
         break;
     case 6:
-        g_unk0x0054cbb6 = 1;
+        g_isRaceStopped = 1;
         StartAction(12, InitGameOver, UpdateGameOver, EndGameOver);
         break;
     case 8:
-        g_unk0x0054cbb6 = 1;
+        g_isRaceStopped = 1;
         StartAction(11, InitArrest, UpdateArrest, EndArrest);
         break;
     }

@@ -52,8 +52,9 @@ T_ARRAY<Mesh> g_meshArray("c_mesh", "_d3d_mesh_ptr");
 // GLOBAL: SPEL 0x0058af70
 int g_isTransformedHere = 0;
 
+// With 1 DrawMesh takes the corners out of the main texture again. Nothing sets it.
 // GLOBAL: SPEL 0x0058af74
-int g_unk0x0058af74 = 0;
+int g_isMovedBackAfterDraw = 0;
 
 // FUNCTION: SPEL 0x004890a0
 void AllocateMeshes(int count)
@@ -122,7 +123,7 @@ void DrawMesh(int mesh, int texture)
     else
         g_meshArray.GetData(mesh, SOURCE, 221).Draw();
 
-    if (g_unk0x0058af74)
+    if (g_isMovedBackAfterDraw)
     {
         if (g_textures.GetData(texture, SOURCE, 225).m_isInMainTexture)
         {

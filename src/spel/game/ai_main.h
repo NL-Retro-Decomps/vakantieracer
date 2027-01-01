@@ -42,7 +42,7 @@ struct t_ai_state
     int m_laneCount; // on its side of the road
     int m_unk0x40;
     int m_unk0x44;
-    int m_unk0x48;
+    int m_sample; // that of the object at the start
     int m_unk0x4c;
     float m_recoveryTime;
     int m_unk0x54;

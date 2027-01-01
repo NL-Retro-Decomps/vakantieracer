@@ -55,8 +55,9 @@ float g_lookTurnStep = 0.1f;
 // GLOBAL: SPEL 0x004f6088
 int g_viewBefore = 1;
 
+// The object that the cockpit camera of the AI and the temporary camera follow. Nothing sets it; the name is likely.
 // GLOBAL: SPEL 0x00516cc8
-int g_unk0x00516cc8 = 0;
+int g_aiCameraObject = 0;
 
 // GLOBAL: SPEL 0x00519c58
 RaceCameras g_raceCameras = {0};
@@ -249,9 +250,9 @@ void init_temp_camera(int index)
     if (index < 0 || index > CAMERA_COUNT)
         FatalError("(init_temp_camera) illegal camera index(%d) max. (%d)\n", index, CAMERA_COUNT);
     g_raceCameras.m_numbers[index] = AddCamera();
-    g_cameras[g_raceCameras.m_numbers[index]].LockPosition(g_objects[g_unk0x00516cc8].m_type,
+    g_cameras[g_raceCameras.m_numbers[index]].LockPosition(g_objects[g_aiCameraObject].m_type,
                                                            Vector3(0.0f, 30.0f, -90.0f));
-    g_cameras[g_raceCameras.m_numbers[index]].LockTarget(g_objects[g_unk0x00516cc8].m_type, Vector3(0.0f, 0.0f, 0.0f));
+    g_cameras[g_raceCameras.m_numbers[index]].LockTarget(g_objects[g_aiCameraObject].m_type, Vector3(0.0f, 0.0f, 0.0f));
 }
 
 // FUNCTION: SPEL 0x00426220
@@ -260,7 +261,7 @@ void init_ai_cockpit_camera(int index)
     if (index < 0 || index > CAMERA_COUNT)
         FatalError("(init_ai_cockpit_camera) illegal camera index(%d) max. (%d)\n", index, CAMERA_COUNT);
     g_raceCameras.m_numbers[index] = AddCamera();
-    g_cameras[g_raceCameras.m_numbers[index]].LockPosition(g_objects[g_unk0x00516cc8].m_type,
+    g_cameras[g_raceCameras.m_numbers[index]].LockPosition(g_objects[g_aiCameraObject].m_type,
                                                            Vector3(0.0f, 13.5f, 0.0f));
 }
 

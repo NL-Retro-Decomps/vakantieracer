@@ -38,7 +38,7 @@ struct ObjectType
     Vector3 m_scale;
     int m_unk0x8c;
     char m_isVisible;
-    int m_unk0x91;
+    int m_isInUse; // 1 from when it is made until it is deleted, else -1
     int m_texture;
     int m_mesh;
     int (*m_handler)();

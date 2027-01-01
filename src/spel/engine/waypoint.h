@@ -75,7 +75,8 @@ struct Chunk
     Vector3 m_direction;
     int m_pitch; // in steps of the table of sines, like the angle
     int m_angle;
-    D3DMATRIX m_unk0x5c;
+    // From m_side, m_normal and m_direction, but each row has one number three times. Nothing uses it.
+    D3DMATRIX m_axesMatrix;
     D3DMATRIX m_matrix;
     float m_distance; // of the plane through the position
     int m_railCount;

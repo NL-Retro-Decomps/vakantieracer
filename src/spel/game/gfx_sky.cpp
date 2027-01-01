@@ -23,8 +23,9 @@ int g_skyX = 0;
 // GLOBAL: SPEL 0x0053ea30
 int g_skyY = 0;
 
+// g_skyX after it last went over an edge of the picture. Nothing reads it.
 // GLOBAL: SPEL 0x0053ea34
-float g_unk0x0053ea34 = 0.0f;
+float g_wrappedSkyX = 0.0f;
 
 // GLOBAL: SPEL 0x0053ea38
 int g_skyWidth = 0;
@@ -87,7 +88,7 @@ void init_moving_sky()
 
         g_skyViewWidth = g_screenWidth;
         g_skyViewHeight = g_screenHeight - g_screenHeight / 3;
-        g_unk0x0053ea34 = 0.0f;
+        g_wrappedSkyX = 0.0f;
         g_skyX = 0;
         g_skyY = 0;
         SetSkyParts();
@@ -182,12 +183,12 @@ void MoveSky(float turn)
     if (g_skyX < 0)
     {
         g_skyX += g_skyWidth;
-        g_unk0x0053ea34 = g_skyX;
+        g_wrappedSkyX = g_skyX;
     }
     if (g_skyX >= g_skyWidth)
     {
         g_skyX -= g_skyWidth;
-        g_unk0x0053ea34 = g_skyX;
+        g_wrappedSkyX = g_skyX;
     }
     SetSkyParts();
 }

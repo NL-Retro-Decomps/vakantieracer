@@ -89,8 +89,10 @@ float g_unk0x00518abc = 0;
 // GLOBAL: SPEL 0x00518ac0
 float g_slideSpeed = 0;
 
+// Likely how far the car has turned in the slide: SteerPlayer resets it where SteerWhileSliding resets m_slideTurn.
+// Nothing reads it.
 // GLOBAL: SPEL 0x00518ac4
-float g_unk0x00518ac4 = 0;
+float g_slideTurn = 0;
 
 // The direction of the player's car when it started to slide.
 // GLOBAL: SPEL 0x00518ac8
@@ -349,7 +351,7 @@ void SteerPlayer(int object, float steer, float throttle)
     }
     if (!g_handbrake)
     {
-        g_unk0x00518ac4 = 0.0f;
+        g_slideTurn = 0.0f;
         g_slideStart = 0.0f;
         g_slideTime = 0.0f;
         float drag;

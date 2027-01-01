@@ -293,7 +293,7 @@ void Road::LoadChunks(const char* path, const char* orderPath)
     next = g_chunks[m_chunks[0]].m_position;
     g_chunks[i].SetDirection(&previous, &next);
     g_chunks[m_chunks[i]].CalcMatrix();
-    g_chunks[m_chunks[i]].m_unk0x5c = g_chunks[m_chunks[i - 1]].m_unk0x5c;
+    g_chunks[m_chunks[i]].m_axesMatrix = g_chunks[m_chunks[i - 1]].m_axesMatrix;
     g_chunks[m_chunks[i]].m_distance = g_chunks[m_chunks[i - 1]].m_distance;
     g_chunks[m_chunks[i]].m_side = g_chunks[m_chunks[i - 1]].m_side;
     g_chunks[m_chunks[i]].m_normal = g_chunks[m_chunks[i - 1]].m_normal;

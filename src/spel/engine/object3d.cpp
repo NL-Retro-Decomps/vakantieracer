@@ -51,7 +51,7 @@ int AllocateObjectTypes(int count)
 // FUNCTION: SPEL 0x00481a00
 void DeleteObjectType(int type)
 {
-    g_objectTypeArray[type].m_unk0x91 = -1;
+    g_objectTypeArray[type].m_isInUse = -1;
     g_objectTypeArray[type].m_matrixMode = 1;
     g_objectTypeArray.GetData(type, SOURCE, 66).m_mesh = -1;
     g_objectTypeArray.GetData(type, SOURCE, 67).m_texture = -1;
@@ -73,7 +73,7 @@ int CreateMeshType(int mesh, int texture, int (*handler)())
     g_objectTypeArray.GetData(type, SOURCE, 86).m_mesh = mesh;
     g_objectTypeArray.GetData(type, SOURCE, 87).m_texture = texture;
     g_objectTypeArray.GetData(type, SOURCE, 89).m_handler = handler;
-    g_objectTypeArray.GetData(type, SOURCE, 90).m_unk0x91 = 1;
+    g_objectTypeArray.GetData(type, SOURCE, 90).m_isInUse = 1;
     return type;
 }
 
@@ -93,7 +93,7 @@ int CreateMeshType(Vector3 position, Vector3 angle, int mesh, int texture, int (
     g_objectTypeArray.GetData(type, SOURCE, 119).m_position = position;
     g_objectTypeArray.GetData(type, SOURCE, 120).GetAngles() = angle;
     g_objectTypeArray.GetData(type, SOURCE, 122).m_handler = handler;
-    g_objectTypeArray.GetData(type, SOURCE, 123).m_unk0x91 = 1;
+    g_objectTypeArray.GetData(type, SOURCE, 123).m_isInUse = 1;
     return type;
 }
 
@@ -105,7 +105,7 @@ int CreateObjectType(int list, int index, int (*handler)())
     g_objectTypeArray.GetData(type, SOURCE, 133).m_list = list;
     g_objectTypeArray.GetData(type, SOURCE, 134).m_index = index;
     g_objectTypeArray.GetData(type, SOURCE, 136).m_handler = handler;
-    g_objectTypeArray.GetData(type, SOURCE, 137).m_unk0x91 = 1;
+    g_objectTypeArray.GetData(type, SOURCE, 137).m_isInUse = 1;
     return type;
 }
 
@@ -119,7 +119,7 @@ int CreateObjectType(Vector3 position, Vector3 angle, int list, int index, int (
     g_objectTypeArray.GetData(type, SOURCE, 166).m_position = position;
     g_objectTypeArray.GetData(type, SOURCE, 167).GetAngles() = angle;
     g_objectTypeArray.GetData(type, SOURCE, 169).m_handler = handler;
-    g_objectTypeArray.GetData(type, SOURCE, 170).m_unk0x91 = 1;
+    g_objectTypeArray.GetData(type, SOURCE, 170).m_isInUse = 1;
     return type;
 }
 
@@ -136,7 +136,7 @@ ObjectType::ObjectType()
     m_unk0x8c = -1;
     m_texture = -1;
     m_mesh = -1;
-    m_unk0x91 = -1;
+    m_isInUse = -1;
     m_index = -1;
     m_list = -1;
     m_kind = 2;

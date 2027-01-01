@@ -32,7 +32,7 @@ struct Way
     int m_chunk;
     int m_waypoint;
     int m_unk0x0c;
-    int m_unk0x10;
+    int m_driveDirection; // 1 forward, -1 backward, after the messages of GetWayLink; nothing sets -1
     int m_direction; // 1 along the chunks, -1 against them
 };
 
@@ -146,7 +146,7 @@ int ClearWays()
         g_wayRecords[i].m_object = -1;
         g_wayRecords[i].m_chunk = -1;
         g_wayRecords[i].m_waypoint = -1;
-        g_wayRecords[i].m_unk0x10 = 0;
+        g_wayRecords[i].m_driveDirection = 0;
         g_wayRecords[i].m_direction = 0;
     }
     return 1;
@@ -164,7 +164,7 @@ int AddWay(int object, int, int, int, int)
     {
         g_wayRecords[index].m_object = object;
         g_wayRecords[index].m_chunk = g_objects[object].m_chunk;
-        g_wayRecords[index].m_unk0x10 = 1;
+        g_wayRecords[index].m_driveDirection = 1;
         if (g_isBritish != 1)
         {
             g_wayRecords[index].m_direction = 1;
@@ -186,7 +186,7 @@ int RemoveWay(int index)
     {
         g_wayRecords[index].m_object = -1;
         g_wayRecords[index].m_waypoint = -1;
-        g_wayRecords[index].m_unk0x10 = 0;
+        g_wayRecords[index].m_driveDirection = 0;
         g_wayRecords[index].m_chunk = -1;
         g_wayRecords[index].m_unk0x0c = -1;
         g_wayRecords[index].m_direction = 0;
@@ -211,7 +211,7 @@ int GetWayLink(int index, int waypoint, int link)
 {
     int chunk;
     int i;
-    if (g_wayRecords[index].m_direction == 1 && g_wayRecords[index].m_unk0x10 == 1)
+    if (g_wayRecords[index].m_direction == 1 && g_wayRecords[index].m_driveDirection == 1)
     {
         switch (link)
         {
@@ -226,7 +226,7 @@ int GetWayLink(int index, int waypoint, int link)
         }
         return -1;
     }
-    if (g_wayRecords[index].m_direction == -1 && g_wayRecords[index].m_unk0x10 == -1)
+    if (g_wayRecords[index].m_direction == -1 && g_wayRecords[index].m_driveDirection == -1)
     {
         chunk = WrapChunk(g_wayRecords[index].m_chunk + 1);
         switch (link)
@@ -260,7 +260,7 @@ int GetWayLink(int index, int waypoint, int link)
         }
         return -1;
     }
-    if (g_wayRecords[index].m_direction == 1 && g_wayRecords[index].m_unk0x10 == -1)
+    if (g_wayRecords[index].m_direction == 1 && g_wayRecords[index].m_driveDirection == -1)
     {
         chunk = WrapChunk(g_wayRecords[index].m_chunk - 1);
         switch (link)
@@ -294,7 +294,7 @@ int GetWayLink(int index, int waypoint, int link)
         }
         return -1;
     }
-    if (g_wayRecords[index].m_direction == -1 && g_wayRecords[index].m_unk0x10 == 1)
+    if (g_wayRecords[index].m_direction == -1 && g_wayRecords[index].m_driveDirection == 1)
     {
         switch (link)
         {

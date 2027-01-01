@@ -536,7 +536,7 @@ void AddAi(int object, int behavior, int waypoint, int lane)
         g_aiStates[ai].m_maxSpeed = 0.0f;
     else
         g_aiStates[ai].m_unk0x44 = -1;
-    g_aiStates[ai].m_unk0x48 = g_objects[object].m_sample;
+    g_aiStates[ai].m_sample = g_objects[object].m_sample;
     g_aiStates[ai].m_unk0x4c = 1;
     g_aiStates[ai].m_recoveryTime = 0.0f;
     g_aiStates[ai].m_unk0x54 = 0;

@@ -114,8 +114,9 @@ float g_steerFalloff = 0.0f;
 // GLOBAL: SPEL 0x0054cfac
 int g_scrapeSample = 0;
 
+// With 1 the brake light is on without braking. Nothing sets it.
 // GLOBAL: SPEL 0x0054cfb0
-int g_unk0x0054cfb0 = 0;
+int g_isBrakeLightForced = 0;
 
 // GLOBAL: SPEL 0x0054cfb4
 int g_slipSample = 0;
@@ -129,7 +130,7 @@ int g_turbo = 0;
 
 // Set at a hit. Nothing reads it.
 // GLOBAL: SPEL 0x0054cfc4
-int g_unk0x0054cfc4 = 0;
+int g_wasPlayerHit = 0;
 
 // GLOBAL: SPEL 0x0054cfc8
 int g_brake = 0;
@@ -348,7 +349,7 @@ void StopPlayerAi()
 // FUNCTION: SPEL 0x0043a6e0
 void UpdateBrakeState() // name guessed
 {
-    if (g_isBraking == 1 || g_unk0x0054cfb0 == 1)
+    if (g_isBraking == 1 || g_isBrakeLightForced == 1)
     {
         if (!g_isBrakeLightOn)
             g_isBrakeLightOn = 1;
@@ -909,6 +910,6 @@ int player_car_collision(int object)
     g_objects[object].GetVelocity() = g_playerMotion.m_velocity;
     StartCarParts(object, object);
     g_objects[object].GetVelocity() = velocity;
-    g_unk0x0054cfc4 = 1;
+    g_wasPlayerHit = 1;
     return 1;
 }
