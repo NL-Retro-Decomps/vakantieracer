@@ -16,7 +16,7 @@ extern int g_timeLeft;                          // 0x0054e3f0
 
 void TriggerFinish(int object);      // 0x004405f0
 void TriggerFinishValid(int object); // 0x004406c0
-void FUN_00440770();
+void StartFogChange();
 void TriggerFog(int object);         // 0x00440790
 void TriggerFogEnd(int object);      // 0x004407e0
 void TriggerNothing(int object);     // 0x00441240

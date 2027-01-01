@@ -34,7 +34,7 @@ float g_unk0x0054e304 = 0;
 float g_unk0x0054e308 = 0;
 
 // FUNCTION: SPEL 0x00440770
-void FUN_00440770()
+void StartFogChange()
 {
     StartAction(5, InitFogChange, UpdateFogChange, EndFogChange);
 }

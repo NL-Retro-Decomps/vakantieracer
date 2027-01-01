@@ -14,8 +14,8 @@ void TriggerRepair(int object)
     if (g_waypoints[g_objects[object].m_waypoint].m_type == 2)
     {
         if (g_turboLevel)
-            SetUnk0x0054d00c(100);
-        SetUnk0x0054cff8(0);
+            SetTurboAmount(100);
+        SetPlayerDamage(0);
         PlaySample("REPAIR", 0);
         g_message = 48;
     }

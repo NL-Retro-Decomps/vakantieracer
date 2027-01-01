@@ -33,7 +33,7 @@
 
 const int PLACE_COUNT = 50;
 
-int GetUnk0x85();                                          // 0x00433ff0
+int GetPoliceVolumeSetting();                              // 0x00433ff0
 int FindChasingCop(int target);                            // 0x00403320
 int GetObjectBehindPlayer();                               // 0x0040a980
 int FUN_00428400(int object);                              // 0x00428400
@@ -253,7 +253,7 @@ void CopRadio::Load()
     }
     LoadRacers();
     SetPlace(48);
-    g_sndEngine.SetGroupVolume(g_sndEngine.ParseGroups("COPS"), GetUnk0x85());
+    g_sndEngine.SetGroupVolume(g_sndEngine.ParseGroups("COPS"), GetPoliceVolumeSetting());
 }
 
 // The original makes a type and does nothing with it.
@@ -426,8 +426,8 @@ void CopRadio::Reset()
 // FUNCTION: SPEL 0x00412480
 void CopRadio::SetVolumes()
 {
-    int volume = GetUnk0x81() - 30;
-    int musicVolume = GetUnk0x7d() - 30;
+    int volume = GetSfxVolumeSetting() - 30;
+    int musicVolume = GetMusicVolumeSetting() - 30;
     if (volume < 0)
         volume = 0;
     if (musicVolume < 0)

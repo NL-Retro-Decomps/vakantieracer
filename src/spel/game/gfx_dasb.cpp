@@ -332,7 +332,7 @@ void DrawDashboard()
 void DrawDamageGauge(int focus, int x, int y)
 {
     int count = g_animations[g_overlayItems[!g_isPaletteMode][3].m_animation].m_frameCount;
-    int damage = GetUnk0x0054cff8();
+    int damage = GetPlayerDamage();
     int frame = (int)(damage / (100.0f / (count - 1)));
     if (frame < 0)
         frame = 0;
@@ -342,14 +342,14 @@ void DrawDamageGauge(int focus, int x, int y)
     {
         DrawOverlayItem(focus, 3, frame, 0, x, y);
         if (!g_isPaletteMode && g_resolution == 1)
-            DrawOverlayText(focus, 83, GET_FONT(16), 0, 0, 0, "%2d@", GetUnk0x0054cff8());
+            DrawOverlayText(focus, 83, GET_FONT(16), 0, 0, 0, "%2d@", GetPlayerDamage());
     }
 }
 
 // FUNCTION: SPEL 0x0042c910
 void DrawTurboGauge(int focus, int x, int y)
 {
-    int turbo = (int)(GetUnk0x0054d00c() * (1.0 / 1.01));
+    int turbo = (int)(GetTurboAmount() * (1.0 / 1.01));
     int count = g_animations[g_overlayItems[!g_isPaletteMode][54].m_animation].m_frameCount;
     int frame = count * turbo / 100;
     if (frame < 0)

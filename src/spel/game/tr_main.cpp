@@ -32,7 +32,7 @@ void init_all_triggers()
 {
     for (int i = 0; i < TRIGGER_COUNT; i++)
         SetTrigger(i, g_triggers[i]);
-    FUN_00440770();
+    StartFogChange();
     TriggerLimit70(g_playerObject);
 }
 

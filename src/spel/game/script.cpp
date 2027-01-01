@@ -131,25 +131,25 @@ void SetAlpha(unsigned int* color, ScriptValue* value)
 // FUNCTION: SPEL 0x0045acf0
 ScriptValue GetDamage(void*)
 {
-    return GetUnk0x0054cff8();
+    return GetPlayerDamage();
 }
 
 // FUNCTION: SPEL 0x0045ad10
 void SetDamage(void*, ScriptValue* value)
 {
-    SetUnk0x0054cff8(value->GetInt());
+    SetPlayerDamage(value->GetInt());
 }
 
 // FUNCTION: SPEL 0x0045ad30
 ScriptValue GetTurbo(void*)
 {
-    return GetUnk0x0054d00c();
+    return GetTurboAmount();
 }
 
 // FUNCTION: SPEL 0x0045ad50
 void SetTurbo(void*, ScriptValue* value)
 {
-    SetUnk0x0054d00c(value->GetInt());
+    SetTurboAmount(value->GetInt());
 }
 
 // FUNCTION: SPEL 0x0045ad70

@@ -346,7 +346,7 @@ void StopPlayerAi()
 }
 
 // FUNCTION: SPEL 0x0043a6e0
-void FUN_0043a6e0()
+void UpdateBrakeState() // name guessed
 {
     if (g_isBraking == 1 || g_unk0x0054cfb0 == 1)
     {
@@ -360,7 +360,7 @@ void FUN_0043a6e0()
 // FUNCTION: SPEL 0x0043a720
 void UpdateSlipSound()
 {
-    if (!GetUnk0x81())
+    if (!GetSfxVolumeSetting())
         return;
 
     CSndSource* source = g_sndEngine.m_sources.Get(g_slipSample);
@@ -468,7 +468,7 @@ int player_handler(int object)
     g_playerChunk = g_objects[object].m_chunk;
     g_playerMotion.m_position = g_objectTypes[g_objects[object].m_type].m_position;
     FUN_0043b080();
-    FUN_0043a6e0();
+    UpdateBrakeState();
     UpdateTurboTime();
     g_engineSound.Update(GetGear(), (int)g_rpm, g_playerSpeed);
     HandleTriggers(object);
@@ -895,7 +895,7 @@ int player_car_collision(int object)
 {
     PlayHitSound();
     int damage = GetHitDamage();
-    AddUnk0x0054cff8(damage);
+    AddPlayerDamage(damage);
     if (damage == 0)
         StartSparks(object, object);
     else
