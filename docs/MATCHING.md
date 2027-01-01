@@ -67,7 +67,7 @@ function GetDisplayMode(Index: Integer): TDisplayModeInfo;
 .venv/bin/python -I tools/delphi/compare.py 0x47ae10     # where one differs
 ```
 
-- Everything has to be equal: the instructions, which routine is called, the text of strings and all bytes of a typed constant. A variable without a value has to be the same one everywhere.
+- Everything has to be equal: the instructions, which routine, class or type is used, the text of strings and the contents of a constant. A variable without a value has to be the same one everywhere.
 - **Lines that start with `//` are ours.** The tool leaves them out before it compiles, because an assertion stores its line number. Use `//` lines for annotations and comments, and blank lines to put an `Assert` on its line.
 - Delphi leaves out what nothing uses, so the tool takes the address of every annotated routine. It cannot do that for one that is overloaded or not visible outside its unit. Give those a statement that uses them, below the address: `// KEEP: Debug.InProc('', []);`
 - Every class in the interface is compared too: the size of an object, the parent, where its strings are and the virtual methods. That finds a field you missed, which the code alone does not show.

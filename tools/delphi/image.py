@@ -112,6 +112,9 @@ def read_map(path, image):
 def read_data_symbols(path, image):
     """[(address, end)] of every typed constant in a detailed map."""
     data = image.contents[1]
-    found = {int(m[1], 16) for m in re.finditer(r'^\s+0002:([0-9A-F]{8})\s+\S+\s*$', open(path, errors='replace').read(), re.M)}
+    text = open(path, errors='replace').read()
+    found = {int(m[1], 16) for m in re.finditer(r'^\s+0002:([0-9A-F]{8})\s+\S+\s*$', text, re.M)}
+    # The last one of a unit ends where the unit's part does.
+    found |= {int(m[1], 16) + int(m[2], 16) for m in re.finditer(r'^\s+0002:([0-9A-F]{8})\s+([0-9A-F]{8})\s+C=DATA\s', text, re.M)}
     starts = sorted(data[0] + a for a in found if a < len(data[1]))
     return list(zip(starts, [*starts[1:], data[0] + len(data[1])]))

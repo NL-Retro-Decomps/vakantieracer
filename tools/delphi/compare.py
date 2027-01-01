@@ -15,7 +15,8 @@ A unit that Davilex did not have in D:\\aVak\\source starts with its folder: // 
 Instructions have to be equal. What an address in them stands for is compared too:
   a call or a jump to a routine    the routine: one of ours by its annotation, one of Borland's by its name
   a string constant                its text
-  a typed constant                 all of its bytes, but not the addresses in it
+  a class or a type                its name
+  another constant                 all of its bytes, and what the addresses in it stand for
   a variable without a value       that it is the same one everywhere in src/menu
 """
 import difflib
@@ -106,7 +107,8 @@ class Side:
     """One of the two programs, with a name for every address that has one."""
 
     def __init__(self, image, names):
-        self.image, self.names = image, names
+        # The code refers to a class by the pointer 76 bytes before its virtual methods.
+        self.image, self.names = image, {t - 76: f'class {name}' for t, name in image.classes().items()} | names
 
     def lines(self, start, limit):
         """The code of a routine as text, and the variables and the typed constants in it."""
@@ -157,6 +159,8 @@ class Side:
         if data is None:
             variables.append(t)
             return 'variable'
+        if behind == t + 4:  # the description of a type: a pointer to what follows, the kind, and the name
+            return f'type {data[6:6 + data[5]].decode("latin-1")}'
         if self.image.any_bytes(t - 8, 4) == b'\xff\xff\xff\xff':  # a string constant: -1, length, text
             n = int.from_bytes(self.image.any_bytes(t - 4, 4), 'little')
             return repr(self.image.any_bytes(t, n))
@@ -164,16 +168,31 @@ class Side:
         return 'constant'
 
 
-def same_constant(original, there, ours, here, symbols):
-    """Does the typed constant that `here` lies in have the same contents in the original?
+def same_constant(left, there, right, here, symbols):
+    """Does the constant that `here` lies in have the same contents in the original?
 
-    `here` can lie halfway, such as a field of the first record of a table. Addresses in it are left out."""
-    start, end = next(((a, b) for a, b in symbols if a <= here < b), (here, here + 1))
+    `here` can lie halfway, such as a field of the first record of a table. For an address in it,
+    what it stands for is compared, and the text there when that has no name, as of a PChar.
+    Numbers, sets and short strings lie behind the code of their routine: then all up to the next routine is compared."""
+    original, ours = left.image, right.image
+    start, end = next(((a, b) for a, b in symbols if a <= here < b), (0, 0))
+    if not end:
+        return False
+    if ours.start <= here < ours.end:
+        start = here
     a, b = original.any_bytes(there - (here - start), end - start), ours.any_bytes(start, end - start)
     if a is None or len(a) != len(b):
         return False
-    skip = {r + k - start for r in ours.relocs[bisect_right(ours.relocs, start - 1):bisect_right(ours.relocs, end - 1)]
-            for k in range(4)}
+    skip = set()
+    for at, t in right.addresses(start, end):
+        other = original.pointers.get(there - here + at)
+        if other is None:
+            return False
+        skip.update(range(at - start, at - start + 4))
+        names = [side.describe(x, 0, 0, [], []) for side, x in ((left, other), (right, t))]
+        if names[0] != names[1] or names[0] == 'constant' and len(
+                {image.any_bytes(x, 256).split(b'\0')[0] for image, x in ((original, other), (ours, t))}) > 1:
+            return False
     return all(x == y for k, (x, y) in enumerate(zip(a, b)) if k not in skip)
 
 
@@ -226,7 +245,7 @@ def main():
         key = f'{unit}.{name}'.lower()
         counts[key] = counts.get(key, 0) + 1
         built[f'{key}#{counts[key]}'] = start, end
-    symbols = read_data_symbols(BUILD / 'menu.map', ours)
+    symbols = [*read_data_symbols(BUILD / 'menu.map', ours), *built.values()]
     left = Side(original, names)
     right = Side(ours, {start: name if name in keys.values() else name.split('#')[0] for name, (start, _) in built.items()})
 
@@ -245,7 +264,7 @@ def main():
         a, variables, data = left.lines(addr, addr + listed[addr])
         b, our_variables, our_data = right.lines(*built[key])
         wrong = [f'the constant at {x:#x} has other contents' for x, y in zip(data, our_data)
-                 if a == b and not same_constant(original, x, ours, y, symbols)]
+                 if a == b and not same_constant(left, x, right, y, symbols)]
         if a == b:
             for x, y in zip(variables, our_variables):
                 if pairs.setdefault(x, y) != y or pairs_back.setdefault(y, x) != x:
