@@ -1,3 +1,3 @@
-reccmp @ git+https://github.com/NL-Retro-Decomps/reccmp@3c83dfb00998d2999667372e0eeb4542a297065f
+reccmp @ git+https://github.com/NL-Retro-Decomps/reccmp@8d9c6795efdfd78482972e8ed29bb83036e9d7ac
 pefile==2024.8.26
 capstone==5.0.9

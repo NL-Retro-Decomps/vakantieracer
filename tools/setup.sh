@@ -14,7 +14,7 @@ file() { if [ -e "$1" ]; then ok "$1"; else miss "$1" "$2"; fi; }
 echo "Tools:"
 if command -v wine >/dev/null 2>&1; then ok wine; else miss wine "it runs the compilers (32-bit)"; fi
 if .venv/bin/python -c 'import reccmp, capstone, pefile' 2>/dev/null; then ok "Python packages in .venv"
-    # Every version of our reccmp has the same number, so pip does not replace an older one by itself.
+    # Up to 3c83dfb every version of our reccmp was called 0.1.9, and pip does not replace one of those by another.
     want=$(sed -n 's/^reccmp @ .*@//p' requirements.txt)
     have=$(.venv/bin/python -c 'import importlib.metadata as m, json
 print(json.loads(m.distribution("reccmp").read_text("direct_url.json") or "{}").get("vcs_info", {}).get("commit_id", ""))' 2>/dev/null)
