@@ -13,6 +13,8 @@ The server never runs scripts from a fork. The workflow, the tools and the conta
 
 A pull request that only changes documentation passes without a build. Everything else outside `src/` in a fork's pull request is not tested: a maintainer does that by hand.
 
+A branch of this repository is built with all of its changes, also in the merge queue. So source that needs a change in `tools/`, such as another compiler option, has to come from a branch here and not from a fork.
+
 A second check, `guard`, looks at the list of changed files. Contributors can change `src/`, `docs/` and `data/spel_names.txt`, and cannot delete or rename files. Ask a maintainer when you need more.
 
 The first time, a maintainer may have to start the checks for you. "Waiting for approval" is not an error.
