@@ -65,6 +65,12 @@ void CHudFont::SetDistance(float distance)
     m_distance = distance;
 }
 
+// Does nothing, and nothing calls it. It may have been a member of CHudFont.
+// FUNCTION: SPEL 0x00460e80
+void Unk0x00460e80()
+{
+}
+
 // Small letters that the font does not have look like the capitals.
 // FUNCTION: SPEL 0x00460e90
 void CHudFont::CopyCapitals()

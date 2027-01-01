@@ -1,6 +1,9 @@
 // A text of the HUD in which every character takes its own width. Original file:
 // RED\Game\prog\Hud_PropString.cpp. The names are ours.
 #include "hud_propstring.h"
+#include "hud_utils.h"
+
+#define SOURCE "D:\\Work\\RED\\Game\\prog\\Hud_PropString.cpp"
 
 // The constructor (0x00468920) is in hud_manager.cpp for now.
 
@@ -11,6 +14,39 @@ void CHudPropString::SetText(const std::string& text)
     {
         m_text = text;
         Layout();
+    }
+}
+
+// FUNCTION: SPEL 0x00468b00
+void CHudPropString::Layout()
+{
+    const std::string text = m_text.substr(0, m_length);
+    float maxWidth = GetFont()->GetMaxWidth();
+    if (maxWidth <= 0.0)
+        HUD_THROW(66, "Font " + GetFont()->GetName() + " initialized incorrectly: All character widths <= 0.0");
+
+    float scale = m_size / maxWidth;
+    int alignment = GetAlignment();
+    switch (alignment)
+    {
+    case 0:
+        LayoutLeft(text, scale);
+        break;
+    case 1:
+        LayoutCenter(text, scale);
+        break;
+    case 2:
+        LayoutRight(text, scale);
+        break;
+    default:
+        HUD_THROW(82, "Invalid alignment in string " + GetName());
+    }
+
+    int firstUnused = text.length();
+    for (int i = firstUnused; i < m_length; i++)
+    {
+        CHudElement* character = GetCharacters()[i];
+        character->SetObject(-1);
     }
 }
 
