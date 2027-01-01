@@ -355,7 +355,8 @@ void TurnCorners(Vector3* corners, int angle)
 }
 
 // One step of the clipping of a line, after Liang and Barsky. It gives 0 when nothing is left.
-// With "else if" instead of the checks of isLeft, /Ob2 copies this into ClipLine, where the original calls it.
+// The form is a guess: with "else if" instead of the checks of isLeft, /Ob2 copies this into ClipLine, where the
+// original calls it.
 // FUNCTION: SPEL 0x0047df10
 int ClipStep(float step, float distance, float* first, float* last)
 {

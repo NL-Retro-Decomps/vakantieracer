@@ -27,7 +27,7 @@ inline std::string GetConditionName(int condition)
     }
 }
 
-// Write only gets the code of the original with a function for this, as the other two enums have.
+// A guess: Write only gets the code of the original with a function for this, as the other two enums have.
 inline void WriteCondition(std::ostream& out, int condition)
 {
     out.put(condition);

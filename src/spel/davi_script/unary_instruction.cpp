@@ -27,7 +27,7 @@ inline std::string GetUnaryOperatorName(int operation)
     }
 }
 
-// Write only gets the code of the original with a function for this, as the other two enums have.
+// A guess: Write only gets the code of the original with a function for this, as the other two enums have.
 inline void WriteUnaryOperator(std::ostream& out, int operation)
 {
     out.put(operation);
