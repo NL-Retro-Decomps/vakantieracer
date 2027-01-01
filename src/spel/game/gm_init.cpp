@@ -71,7 +71,7 @@ void LoadFonts();                                                               
 void LoadSettings();                                                                        // 0x00435af0
 void MakeShadow();                                                                          // 0x00419bd0
 void SetAddedColor(float red, float green, float blue);                                     // 0x004773f0
-void SetUnk0x00565a30(int unknown);                                                         // 0x00476b10
+void SetCollisionDetection(int isOn);                                                       // 0x00476b10
 void ShowNextStep();                                                                        // 0x0042e2c0
 void init_all_triggers();                                                                   // 0x004411f0
 void init_clouds();                                                                         // 0x00433900
@@ -287,7 +287,7 @@ void set_game_display()
         FatalError("(set_game_display) %s(%d) : Invalid resolution GAME supports only 320x200 OR 640x480",
                    "D:\\Work\\RED\\Game\\prog\\gm_init.cpp", 462);
     }
-    SetRoadUnk0x9a(g_isHighColor);
+    SetRoadHasOwnTextures(g_isHighColor);
 }
 
 // How long a distance may take at a speed, in milliseconds. Easier races give more time.
@@ -441,9 +441,9 @@ void InitGame()
     if (!g_startChunk)
         g_startChunk = FindStart();
     if (!g_collisionsOff)
-        SetUnk0x00565a30(1);
+        SetCollisionDetection(1);
     else
-        SetUnk0x00565a30(0);
+        SetCollisionDetection(0);
     Log("init_particle_emitters()\n");
     InitRaceEmitter();
     if (g_radar)

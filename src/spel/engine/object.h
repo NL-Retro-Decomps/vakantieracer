@@ -84,10 +84,10 @@ struct Object
 
     const std::string& GetName();
     void SetName(const std::string& name);
-    void Create(int index, Vector3 position, Vector3 angle, int mesh, int texture, int (*unk0x68)(int),
-                int (*unk0x70)(int), int state, int sample);
-    void CreateFromList(int index, Vector3 position, Vector3 angle, int list, int item, int (*unk0x68)(int),
-                        int (*unk0x70)(int), int state, int sample);
+    void Create(int index, Vector3 position, Vector3 angle, int mesh, int texture, int (*handler)(int),
+                int (*collisionHandler)(int), int state, int sample);
+    void CreateFromList(int index, Vector3 position, Vector3 angle, int list, int item, int (*handler)(int),
+                        int (*collisionHandler)(int), int state, int sample);
     void SetColor(unsigned int color);
     void SetVertexColor(unsigned int color);
     void UpdateColor();

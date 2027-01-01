@@ -69,10 +69,10 @@ int g_engineIsReady = 0;
 int g_enginePlayer = 0;
 
 // FUNCTION: SPEL 0x004769d0
-void ShowError(int unknown, const char* format, ...)
+void ShowError(int isValid, const char* format, ...)
 {
     char text[400];
-    if (unknown)
+    if (isValid)
         return;
     va_list args;
     va_start(args, format);
@@ -116,13 +116,13 @@ void SetPlayerObject(int object)
 }
 
 // FUNCTION: SPEL 0x00476b10
-void SetUnk0x00565a30(int unknown)
+void SetCollisionDetection(int isOn)
 {
-    g_collisionsOn = unknown;
+    g_collisionsOn = isOn;
 }
 
 // FUNCTION: SPEL 0x00476b20
-void SetRoadUnk0x9a(int value)
+void SetRoadHasOwnTextures(int value)
 {
     g_road.m_unk0x9a = value;
 }
@@ -143,13 +143,13 @@ void ReleaseObjects()
 }
 
 // FUNCTION: SPEL 0x00476b80
-void SetUnk0x00565224(void (*function)(int object))
+void SetShadowFunction(void (*function)(int object))
 {
     g_drawShadow = function;
 }
 
 // FUNCTION: SPEL 0x00476b90
-void CallUnk0x00565224(int object)
+void CallShadowFunction(int object)
 {
     if (g_drawShadow)
         g_drawShadow(object);

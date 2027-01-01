@@ -34,7 +34,7 @@ int g_firstShadowChunk;
 // GLOBAL: SPEL 0x004f9804
 float g_playerShadowHeight = 8.0f; // added to the height of the corners in DrawPlayerShadow
 
-void SetUnk0x00565224(void (*function)(int object)); // 0x00476b80
+void SetShadowFunction(void (*function)(int object)); // 0x00476b80
 
 // SYNTHETIC: SPEL 0x00431350
 // $CRT_CPP_Initializer
@@ -376,5 +376,5 @@ void DrawCarShadow(int object)
 // FUNCTION: SPEL 0x00431340
 void InitShadows()
 {
-    SetUnk0x00565224(DrawShadow);
+    SetShadowFunction(DrawShadow);
 }
