@@ -31,8 +31,9 @@ void ThrowScriptError(const char* format, ...)
     throw "Fatal error: " + FormatArguments(&format);
 }
 
-// Resets the basic_ostream vtable pointer of the object whose vbtable
-// pointer is four bytes before this pointer. name guessed
+// The destructor of std::ostream, std::basic_ostream<char>::~basic_ostream: this points to the ios part, four bytes
+// into the object. In the original the compiler put a copy of it behind this file. Our build makes no copy here,
+// so this function has the same code from the header. The names are guesses.
 class OstreamVTableReset
 {
 public:
@@ -42,6 +43,6 @@ public:
 // FUNCTION: SPEL 0x0049f950
 void OstreamVTableReset::Reset()
 {
-    void** vbtable = *(void***)((char*)this - 4);
-    *(void**)((char*)this - 4 + *(int*)((char*)vbtable + 4)) = (void*)0x4e55b8; // our build's basic_ostream vtable
+    typedef std::basic_ostream<char, std::char_traits<char> > Stream;
+    ((Stream*)((char*)this - 4))->Stream::~basic_ostream();
 }
