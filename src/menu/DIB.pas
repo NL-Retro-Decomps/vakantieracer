@@ -1,5 +1,6 @@
 // DECLARATIONS ONLY: this unit is DelphiX's and is not written here. It has what the finished units need from it.
-// The names are DelphiX's, except those of the unknown fields.
+// The names are DelphiX's, except the two of the transparent color: the releases that we compared do not have those
+// fields. They work as in TBitmap, so they have the names of TBitmap.
 unit DIB;
 
 interface
@@ -8,13 +9,31 @@ uses
   Windows, Graphics;
 
 type
+  TDIBPixelFormat = record
+    RBitMask, GBitMask, BBitMask: DWORD;
+    RBitCount, GBitCount, BBitCount: DWORD;
+    RShift, GShift, BShift: DWORD;
+    RBitCount2, GBitCount2, BBitCount2: DWORD;
+  end;
+
   TDIB = class(TGraphic)
   private
-    FUnk20: array[0..6] of Integer;
+    FCanvas: TCanvas;
+    FImage: TSharedImage; // in DelphiX its own TDIBSharedImage
+    FProgressName: string;
+    FProgressOldY: DWORD;
+    FProgressOldTime: DWORD;
+    FProgressOld: DWORD;
+    FProgressY: DWORD;
     FBitCount: Integer;
     FHeight: Integer;
-    FUnk44: Integer;
-    FUnk48: array[0..16] of Integer;
+    FNextLine: Integer;
+    FNowPixelFormat: TDIBPixelFormat;
+    FPBits: Pointer;
+    FSize: Integer;
+    FTopPBits: Pointer;
+    FTransparentColor: TColor;
+    FTransparentMode: TTransparentMode;
     FWidth: Integer;
     function GetCanvas: TCanvas;
     function GetPixel(X, Y: Integer): DWORD;
