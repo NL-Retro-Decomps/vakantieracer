@@ -88,6 +88,187 @@ inline float GetWaypointTime(int ai)
     return g_aiStates[ai].m_waypointTime;
 }
 
+// Links the waypoints of each chunk to those of the next one, where the number of lanes changes. A lane that ends
+// goes on in the one beside it, and so does a lane that starts. A circuit also gets the link from its last chunk to
+// its first. Where lanes start it takes the lanes of the other side, which looks like a mistake of the original.
+// Nothing calls this one or the next.
+// FUNCTION: SPEL 0x00406ad0
+void LinkLanesToNextChunk()
+{
+    int waypoint;
+    int next;
+    int isCity = g_stages[g_stage].m_isCity;
+    for (int i = 0; i < g_road.m_chunks.m_count + isCity - 1; i++)
+    {
+        int count;
+        int nextCount;
+        int nextChunk = WrapChunk(i + 1);
+        if (g_direction == 0)
+        {
+            count = g_chunks[i].m_oppositeLaneCount;
+            nextCount = g_chunks[nextChunk].m_oppositeLaneCount;
+        }
+        else
+        {
+            count = g_chunks[i].m_laneCount;
+            nextCount = g_chunks[nextChunk].m_laneCount;
+        }
+        if (nextCount < count)
+        {
+            for (int j = 0; j < count; j++)
+            {
+                if (j < nextCount)
+                {
+                    if (g_direction == 0)
+                    {
+                        waypoint = g_chunks[i].m_oppositeLanes[j];
+                        next = g_chunks[nextChunk].m_oppositeLanes[j];
+                    }
+                    else
+                    {
+                        waypoint = g_chunks[i].m_lanes[j];
+                        next = g_chunks[nextChunk].m_lanes[j];
+                    }
+                    g_waypoints[waypoint].m_ahead = next;
+                    g_waypoints[waypoint].m_right = -1;
+                    g_waypoints[waypoint].m_left = -1;
+                    g_waypoints[next].m_behind = waypoint;
+                }
+                else
+                {
+                    if (g_direction == 0)
+                        waypoint = g_chunks[i].m_oppositeLanes[j];
+                    else
+                        waypoint = g_chunks[i].m_lanes[j];
+                    g_waypoints[waypoint].m_ahead = -1;
+                    g_waypoints[waypoint].m_right = next;
+                }
+            }
+        }
+        if (nextCount > count)
+        {
+            for (int j = 0; j < nextCount; j++)
+            {
+                if (j < count)
+                {
+                    if (g_direction)
+                    {
+                        next = g_chunks[nextChunk].m_oppositeLanes[j];
+                        waypoint = g_chunks[i].m_oppositeLanes[j];
+                    }
+                    else
+                    {
+                        next = g_chunks[nextChunk].m_lanes[j];
+                        waypoint = g_chunks[i].m_lanes[j];
+                    }
+                    g_waypoints[waypoint].m_ahead = next;
+                    g_waypoints[waypoint].m_right = -1;
+                    g_waypoints[waypoint].m_left = -1;
+                    g_waypoints[next].m_behind = waypoint;
+                }
+                else
+                {
+                    if (g_direction)
+                        next = g_chunks[nextChunk].m_oppositeLanes[j];
+                    else
+                        next = g_chunks[nextChunk].m_lanes[j];
+                    g_waypoints[next].m_behind = -1;
+                    g_waypoints[waypoint].m_left = next;
+                }
+            }
+        }
+    }
+}
+
+// The same for the lanes that go against the chunks, without that mistake.
+// FUNCTION: SPEL 0x00406db0
+void LinkLanesToPreviousChunk()
+{
+    int waypoint;
+    int next;
+    int isCity = g_stages[g_stage].m_isCity;
+    for (int i = g_road.m_chunks.m_count - 1; i >= 1 - isCity; i--)
+    {
+        int count;
+        int nextCount;
+        int nextChunk = WrapChunk(i - 1);
+        if (g_direction == 0)
+        {
+            count = g_chunks[i].m_laneCount;
+            nextCount = g_chunks[nextChunk].m_laneCount;
+        }
+        else
+        {
+            count = g_chunks[i].m_oppositeLaneCount;
+            nextCount = g_chunks[nextChunk].m_oppositeLaneCount;
+        }
+        if (nextCount < count)
+        {
+            for (int j = 0; j < count; j++)
+            {
+                if (j < nextCount)
+                {
+                    if (g_direction == 0)
+                    {
+                        waypoint = g_chunks[i].m_lanes[j];
+                        next = g_chunks[nextChunk].m_lanes[j];
+                    }
+                    else
+                    {
+                        waypoint = g_chunks[i].m_oppositeLanes[j];
+                        next = g_chunks[nextChunk].m_oppositeLanes[j];
+                    }
+                    g_waypoints[waypoint].m_ahead = next;
+                    g_waypoints[waypoint].m_right = -1;
+                    g_waypoints[waypoint].m_left = -1;
+                    g_waypoints[next].m_behind = waypoint;
+                }
+                else
+                {
+                    if (g_direction == 0)
+                        waypoint = g_chunks[i].m_lanes[j];
+                    else
+                        waypoint = g_chunks[i].m_oppositeLanes[j];
+                    g_waypoints[waypoint].m_ahead = -1;
+                    g_waypoints[waypoint].m_right = next;
+                }
+            }
+        }
+        if (nextCount > count)
+        {
+            for (int j = 0; j < nextCount; j++)
+            {
+                if (j < count)
+                {
+                    if (g_direction == 0)
+                    {
+                        next = g_chunks[nextChunk].m_lanes[j];
+                        waypoint = g_chunks[i].m_lanes[j];
+                    }
+                    else
+                    {
+                        next = g_chunks[nextChunk].m_oppositeLanes[j];
+                        waypoint = g_chunks[i].m_oppositeLanes[j];
+                    }
+                    g_waypoints[waypoint].m_ahead = next;
+                    g_waypoints[waypoint].m_right = -1;
+                    g_waypoints[waypoint].m_left = -1;
+                    g_waypoints[next].m_behind = waypoint;
+                }
+                else
+                {
+                    if (g_direction == 0)
+                        next = g_chunks[nextChunk].m_lanes[j];
+                    else
+                        next = g_chunks[nextChunk].m_oppositeLanes[j];
+                    g_waypoints[next].m_behind = -1;
+                    g_waypoints[waypoint].m_left = next;
+                }
+            }
+        }
+    }
+}
+
 // Makes the array of the cars, with room for count, and that of the behaviors. With difficulty 0 the
 // behaviors 8 to 13 are slower. What the numbers of the behaviors stand for is not known yet.
 // FUNCTION: SPEL 0x004070a0

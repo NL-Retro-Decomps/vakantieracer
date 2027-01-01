@@ -4,10 +4,10 @@ Where the project stands and what is next. History is in git.
 
 ## State
 
-**Every function that counts matches, in all three programs: 4,793 functions, 836,692 bytes.** The tag `1.0-matching` (1 January 2027) marks it, and `data/matched.txt` lists them.
+**Every function that counts matches, in all three programs: 4,804 functions, 839,184 bytes.** `data/matched.txt` lists them. The tag `1.0-matching` (1 January 2027) marks the 4,793 that were on the list then. Eleven functions of `spel.dat` were missing from it, because the tool that makes the list did not find them: five were in `src/` already, six were written after the tag.
 
 - **`VRacer.exe`:** 6 functions.
-- **`spel.dat`:** 4,079 functions.
+- **`spel.dat`:** 4,090 functions.
 - **`Menu.exe`:** 708 functions, in 69 units.
 - **CI:** our own server builds and compares every pull request ([CI.md](CI.md)).
 - **The site:** progress, scoreboard and claims at [vakantieracer.retrodecomps.nl](https://vakantieracer.retrodecomps.nl), updated by every build of `main`.
