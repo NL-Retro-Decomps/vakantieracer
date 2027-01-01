@@ -13,7 +13,8 @@ Another line there, // KEEP: statement, gives a statement that uses it, for a ro
 or not visible outside its unit. Lines that start with // are not compiled and do not count as lines.
 A unit that Davilex did not have in D:\\aVak\\source starts with its folder: // FOLDER: d:\\entertainmentlib
 Instructions have to be equal. What an address in them stands for is compared too:
-  a call or a jump to a routine    the routine: one of ours by its annotation, one of Borland's by its name
+  a call or a jump to a routine    the routine: one of ours by its annotation, one of Borland's by its name,
+                                   and by its code when more routines have that name
   a string constant                its text
   a class or a type                its name
   another constant                 all of its bytes, and what the addresses in it stand for
@@ -25,13 +26,16 @@ import json
 import re
 import subprocess
 import sys
+import zlib
 from bisect import bisect_right
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from image import Image, read_data_symbols, read_map  # noqa: E402
-from routine import walk  # noqa: E402
+from inventory import pattern  # noqa: E402
+from routine import MD, walk  # noqa: E402
 
 SOURCE = ROOT / 'src' / 'menu'
 BUILD = ROOT / 'build' / 'menu'
@@ -168,6 +172,15 @@ class Side:
         return 'constant'
 
 
+def tell_apart(left, right, sizes, our_sizes):
+    """Some of Borland's routines share a name, such as both TObjectList.Create. Add their code to it, without addresses."""
+    shared = {n for side in (left, right) for n, k in Counter(side.names.values()).items() if k > 1}
+    for side, size in ((left, sizes), (right, our_sizes)):
+        for a, n in side.names.items():
+            if n in shared and a in size:
+                side.names[a] = f'{n} {zlib.crc32(pattern(MD, side.image, a, a + size[a])[0]):08x}'
+
+
 def same_constant(left, there, right, here, symbols):
     """Does the constant that `here` lies in have the same contents in the original?
 
@@ -248,6 +261,7 @@ def main():
     symbols = [*read_data_symbols(BUILD / 'menu.map', ours), *built.values()]
     left = Side(original, names)
     right = Side(ours, {start: name if name in keys.values() else name.split('#')[0] for name, (start, _) in built.items()})
+    tell_apart(left, right, listed, {start: end - start for start, end in built.values()})
 
     show = int(sys.argv[1], 16) if len(sys.argv) > 1 else None
     if show is not None and show not in wanted:

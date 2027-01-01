@@ -6,7 +6,7 @@
 program borland;
 
 uses
-  Forms, Dialogs, ExtCtrls, StdCtrls, Contnrs, IniFiles, ComCtrls, MPlayer, Buttons, Registry, Classes,
+  Windows, Forms, Dialogs, ExtCtrls, StdCtrls, Contnrs, IniFiles, ComCtrls, MPlayer, Buttons, Registry, Classes,
   SysUtils, TypInfo, ActiveX, Controls, Math, Printers, Graphics, FlatSB, StdActns, Clipbrd, ActnList,
   Menus, ImgList, MultiMon, ShlObj, ComObj, ToolWin, DsgnIntf, RichEdit, UrlMon, WinInet, MMSystem,
   Consts, ComConst, ComStrs;
@@ -51,6 +51,33 @@ begin
     raise Exception.Create(T);
 end;
 
+{ What Davilex's code calls and what nothing above uses.
+  SetBitmap, SetIcon and SetMetafile of TPicture have the same code, and Menu.exe has it once. It is SetBitmap:
+  its only caller, ShowMenuDialog, gives it a TBitmap. So do not use Picture.Icon or Picture.Metafile here. }
+procedure MoreCalls(const S: string; Control: TWinControl; Image: TImage; Player: TMediaPlayer);
+var
+  Search: TSearchRec;
+  List: TObjectList;
+  Form: TForm;
+begin
+  if (FindFirst(S, faAnyFile, Search) = 0) and (FindNext(Search) = 0) then
+    FindClose(Search);
+  RenameFile(S, ExtractFileDir(S));
+  Beep;
+  List := TObjectList.Create(True);
+  List.Add(List[0]);
+  Control.Hide;
+  Control.Show;
+  (Control as TComboBox).ItemIndex := (Control as TPageControl).ActivePageIndex;
+  Image.Canvas.Brush.Color := RGB(0, 0, 0);
+  Image.Canvas.DrawFocusRect(Image.ClientRect);
+  Image.Picture.Bitmap := Image.Picture.Bitmap;
+  Player.Notify := True;
+  Player.DisplayRect := Image.ClientRect;
+  Application.Title := S;
+  Application.CreateForm(TForm, Form);
+end;
+
 var
   Ini: TIniFile;
   Reg: TRegistry;
@@ -78,5 +105,6 @@ begin
   Clipboard.Clear;
   Printer.BeginDoc;
   Checks(ParamCount, ParamStr(0), Ini);
+  MoreCalls('', nil, nil, nil);
   Application.Run;
 end.
