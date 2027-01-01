@@ -871,6 +871,8 @@ spel 0x00406980 $CRT_CPP_Initializer(63)
 spel 0x00406990 $CRT_CPP_Initializer(64)
 spel 0x00406a60 $CRT_CPP_Initializer(65)
 spel 0x00406a70 $CRT_CPP_Initializer(66)
+spel 0x00406ad0 LinkLanesToNextChunk
+spel 0x00406db0 LinkLanesToPreviousChunk
 spel 0x004070a0 InitAiStates
 spel 0x00407d00 AddAi
 spel 0x004080c0 SetChosenLane
@@ -2331,6 +2333,7 @@ spel 0x004423c0 $CRT_CPP_Initializer(563)
 spel 0x004423e0 $CRT_CPP_Initializer(564)
 spel 0x004423f0 CreateBirdSystem
 spel 0x00442520 CBirdEmitter::CBirdEmitter
+spel 0x00442770 CBirdEmitter::Update
 spel 0x00442790 CBirdEmitter::DoUpdate
 spel 0x00442830 CBirdEmitter::Draw
 spel 0x00442850 CBirdEmitter::DoDraw
@@ -2368,6 +2371,7 @@ spel 0x00443c70 $CRT_CPP_Initializer(567)
 spel 0x00443c90 $CRT_CPP_Initializer(568)
 spel 0x00443ca0 CreateDirtpieceSystem
 spel 0x00443e00 CDirtpieceEmitter::CDirtpieceEmitter
+spel 0x00444080 CDirtpieceEmitter::Update
 spel 0x004440a0 CDirtpieceEmitter::DoUpdate
 spel 0x00444180 CDirtpieceEmitter::Draw
 spel 0x004441a0 CDirtpieceEmitter::DoDraw
@@ -2479,6 +2483,7 @@ spel 0x00448790 $CRT_CPP_Initializer(589)
 spel 0x004487a0 $CRT_CPP_Initializer(590)
 spel 0x004487b0 CreateSparkSystem
 spel 0x00448a80 CSparkEmitter::CSparkEmitter
+spel 0x00448ed0 CSparkEmitter::Update
 spel 0x00448ef0 CSparkEmitter::DoUpdate
 spel 0x00448f90 CSparkEmitter::Draw
 spel 0x00448fb0 CSparkEmitter::DoDraw
@@ -3097,6 +3102,8 @@ spel 0x004667d0 CHudManager::AddElement(class CHudComposite *, class std::basic_
 spel 0x00466800 CHudManager::AddElement(class CHudComposite *, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
 spel 0x00466a80 CHudManager::AddComposite
 spel 0x00466d00 CHudManager::AddToComposite
+spel 0x00466f60 CHudManager::Contains
+spel 0x004670d0 CHudManager::Find(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
 spel 0x00467240 CHudManager::Find(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
 spel 0x004673b0 CHudManager::FindElement(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
 spel 0x004673d0 CHudManager::FindElement(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
@@ -3135,6 +3142,7 @@ spel 0x00469370 CHudString::~CHudString
 spel 0x00469400 CHudString::CHudString
 spel 0x004696e0 CHudString::CreateCharacters
 spel 0x00469800 CHudString::Draw
+spel 0x00469860 CHudString::GetText
 spel 0x00469870 CHudString::GetFont
 spel 0x00469880 CHudString::GetAlignment
 spel 0x00469890 CHudString::SetAlignment
@@ -3381,6 +3389,7 @@ spel 0x00472fe0 GetTriangleCount
 spel 0x00472ff0 GetIndexCount
 spel 0x00473000 CountTriangles
 spel 0x00473090 AllocateObjects
+spel 0x004730a0 DeleteObjects
 spel 0x00473120 CreateObjectFromList
 spel 0x00473240 CreateObject
 spel 0x00473370 SetObjectBody
@@ -3468,6 +3477,7 @@ spel 0x004783f0 $CRT_CPP_Initializer(803)
 spel 0x004784e0 $CRT_CPP_Initializer(804)
 spel 0x00478560 AllocateChunks
 spel 0x00478580 LoadChunk
+spel 0x00478660 Chunk::Chunk
 spel 0x00478680 Chunk::Load
 spel 0x00478830 Chunk::GetHeight
 spel 0x00478850 Chunk::CalcMatrix
@@ -4383,6 +4393,7 @@ spel 0x004a9780 ScriptFunction::Read
 spel 0x004a97c0 ScriptFunction::Print
 spel 0x004a9890 ReadFunction
 spel 0x004a9a00 $CRT_CPP_Initializer(944)
+spel 0x004a9a20 ScriptVariable::~ScriptVariable
 spel 0x004a9a80 ScriptNode::Print
 spel 0x004a9b20 ScriptVariable::Print
 spel 0x004a9b70 ReadVariable
