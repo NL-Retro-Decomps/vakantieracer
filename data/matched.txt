@@ -1,4 +1,4 @@
-# Functions that match, written by tools/check.sh --update. Do not edit by hand.
+# Functions that match, written by CI or tools/check.sh --update. Do not edit by hand.
 menu 0x0045acf0 DaviWave.TDaviWave.Create
 menu 0x0045ad4c DaviWave.TDaviWave.Destroy
 menu 0x0045ad88 DaviWave.TDaviWave.SetFilename
@@ -1198,6 +1198,8 @@ spel 0x00416440 $CRT_CPP_Initializer(177)
 spel 0x00416450 $CRT_CPP_Initializer(178)
 spel 0x00416460 MakeTrafficCar
 spel 0x004166d0 InitTraffic
+spel 0x004167f0 $CRT_CPP_Initializer(179)
+spel 0x00416810 $CRT_CPP_Initializer(180)
 spel 0x00416820 $CRT_CPP_Initializer(181)
 spel 0x00416830 $CRT_CPP_Initializer(182)
 spel 0x00416840 $CRT_CPP_Initializer(183)
@@ -1458,6 +1460,7 @@ spel 0x00422ec0 ReadWheelPositions
 spel 0x00423000 ReadLightPositions
 spel 0x00423140 AddWheels
 spel 0x00423440 TurnSteeredWheels
+spel 0x004237b0 TurnWheels
 spel 0x00423a90 AddCarLights
 spel 0x00423e10 HandleTrafficLights
 spel 0x00424120 HandleLights
@@ -1609,6 +1612,10 @@ spel 0x0042a540 CheckFontIndex
 spel 0x0042a570 CheckResolutionIndex
 spel 0x0042a5a0 SetSpacing
 spel 0x0042a5e0 LoadFonts
+spel 0x0042a910 $CRT_CPP_Initializer(321)
+spel 0x0042a920 $CRT_CPP_Initializer(322)
+spel 0x0042a930 $CRT_CPP_Initializer(323)
+spel 0x0042a940 $CRT_CPP_Initializer(324)
 spel 0x0042a950 MakeSky
 spel 0x0042aad0 InitSkyMesh
 spel 0x0042ac70 DrawSkyMesh
@@ -3005,6 +3012,7 @@ spel 0x0045f000 std::operator+(class std::basic_string<char, struct std::char_tr
 spel 0x0045f130 $CRT_CPP_Initializer(709)
 spel 0x0045f140 $CRT_CPP_Initializer(710)
 spel 0x0045f180 CHudElement::CHudElement
+spel 0x0045f200 CHudElement::Draw
 spel 0x0045f3a0 CHudElement::SetScale
 spel 0x0045f450 CHudElement::SetObject
 spel 0x0045f490 CHudElement::SetAnimation(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
@@ -3034,6 +3042,7 @@ spel 0x00460b50 CHudFont::GetMaxWidth
 spel 0x00460b60 CHudFont::GetDistance
 spel 0x00460b70 CHudFont::SetCharacter
 spel 0x00460e70 CHudFont::SetDistance
+spel 0x00460e80 Unk0x00460e80
 spel 0x00460e90 CHudFont::CopyCapitals
 spel 0x00460ec0 CHudFont::RecalculateMaxWidth
 spel 0x00460f00 $CRT_CPP_Initializer(715)
@@ -3051,9 +3060,11 @@ spel 0x00461d30 CHudIniFiller::FillVisible
 spel 0x00462090 CHudIniFiller::AddElement
 spel 0x004621a0 CHudIniFiller::FillElementPosition
 spel 0x00462330 CHudIniFiller::FillCompositePosition
+spel 0x00462980 CHudIniFiller::FillStringPosition
 spel 0x00462b40 CHudIniFiller::FillScale
 spel 0x00462c50 CHudIniFiller::FillSize
 spel 0x00462f50 CHudIniFiller::FillRotation
+spel 0x004630a0 CHudIniFiller::FillColor
 spel 0x004633f0 CHudIniFiller::ReadVector
 spel 0x004634e0 CHudIniFiller::ReadXYZ
 spel 0x00463940 CHudIniFiller::FillFonts
@@ -3114,6 +3125,7 @@ spel 0x004688d0 std::vector<ScriptInstruction *,std::allocator<ScriptInstruction
 spel 0x00468900 std::_Construct(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> **, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> *const &)
 spel 0x00468920 CHudPropString::CHudPropString
 spel 0x00468950 CHudPropString::SetText
+spel 0x00468b00 CHudPropString::Layout
 spel 0x00469020 CHudPropString::LayoutLeft
 spel 0x00469110 CHudPropString::LayoutCenter
 spel 0x00469260 CHudPropString::LayoutRight
@@ -3361,8 +3373,10 @@ spel 0x00472c30 $CRT_CPP_Initializer(785)
 spel 0x00472c50 $CRT_CPP_Initializer(786)
 spel 0x00472c60 AlphaObjects::Add
 spel 0x00472cb0 AlphaObjects::Draw
+spel 0x00472e30 $CRT_CPP_Initializer(787)
 spel 0x00472e60 $CRT_CPP_Initializer(788)
-spel 0x00472f60 $CRT_CPP_Initializer(void)
+spel 0x00472e70 $CRT_CPP_Initializer(789)
+spel 0x00472f60 $CRT_CPP_Initializer(790)
 spel 0x00472fe0 GetTriangleCount
 spel 0x00472ff0 GetIndexCount
 spel 0x00473000 CountTriangles
@@ -3505,6 +3519,7 @@ spel 0x0047c2b0 Road::DrawChunks
 spel 0x0047c810 Road::FindChunk
 spel 0x0047caf0 CalcStartAndEndChunk
 spel 0x0047cb70 GetChunkRange
+spel 0x0047cc00 $CRT_CPP_Initializer(808)
 spel 0x0047cc20 $CRT_CPP_Initializer(809)
 spel 0x0047cc30 DoObjectsTouch
 spel 0x0047cd00 AreObjectsNear
@@ -3513,6 +3528,7 @@ spel 0x0047ce60 Triangle::Triangle
 spel 0x0047ce80 Triangle::SetVertex
 spel 0x0047cea0 Triangle::SetNormal
 spel 0x0047cec0 Triangle::SetDistance
+spel 0x0047ced0 $CRT_CPP_Initializer(811)
 spel 0x0047cef0 $CRT_CPP_Initializer(812)
 spel 0x0047cf20 _D3DLVERTEX::_D3DLVERTEX
 spel 0x0047cf30 AddObjectBox
@@ -3532,6 +3548,7 @@ spel 0x0047e440 GetEdgeNormal
 spel 0x0047e540 IsObjectClear
 spel 0x0047e5d0 HasCornerInside
 spel 0x0047e740 HasEdgeInside
+spel 0x0047e940 $CRT_CPP_Initializer(813)
 spel 0x0047e960 $CRT_CPP_Initializer(814)
 spel 0x0047ea50 $CRT_CPP_Initializer(815)
 spel 0x0047ead0 $CRT_CPP_Initializer(816)
@@ -3652,6 +3669,10 @@ spel 0x004858e0 T_ARRAY<LoadedFile>::operator[]
 spel 0x00485980 T_ARRAY<AnimName>::Allocate
 spel 0x00485a60 T_ARRAY<AnimName>::New
 spel 0x00485af0 T_ARRAY<AnimName>::operator[]
+spel 0x00485b80 $CRT_CPP_Initializer(845)
+spel 0x00485b90 $CRT_CPP_Initializer(846)
+spel 0x00485ba0 $CRT_CPP_Initializer(847)
+spel 0x00485bb0 $CRT_CPP_Initializer(848)
 spel 0x00485bc0 IsPowerOfTwo
 spel 0x00485bf0 GetLowestBit
 spel 0x00485c10 GetIdentityMatrix
@@ -4163,11 +4184,12 @@ spel 0x0049f540 std::_Tidyfac<std::codecvt<char,char,int> >::_Tidy
 spel 0x0049f5a0 $CRT_CPP_Initializer(928)
 spel 0x0049f5e0 $CRT_CPP_Initializer(929)
 spel 0x0049f600 $CRT_CPP_Initializer(930)
-spel 0x0049f620 std::basic_ostream<char,std::char_traits<char> >::basic_ostream<char,std::char_traits<char> >
+spel 0x0049f620 std::basic_ostream<char,std::char_traits<char> >::basic_ostream<char,std::char_traits<char> >(class std::basic_ostream<char, struct std::char_traits<char>> const &)
 spel 0x0049f6f0 std::basic_ostream<char,std::char_traits<char> >::`scalar deleting destructor'
 spel 0x0049f720 PrintScriptError
 spel 0x0049f830 ThrowScriptError
-spel 0x0049f950 OstreamVTableReset::Reset
+spel 0x0049f890 std::basic_ostream<char,std::char_traits<char> >::basic_ostream<char,std::char_traits<char> >(class std::basic_streambuf<char, struct std::char_traits<char>> *, bool, bool)
+spel 0x0049f950 std::basic_ostream<char,std::char_traits<char> >::~basic_ostream<char,std::char_traits<char> >
 spel 0x0049f960 std::basic_ostream<char,std::char_traits<char> >::put
 spel 0x0049fad0 std::basic_ostream<char,std::char_traits<char> >::sentry::~sentry
 spel 0x0049fb40 std::basic_ostream<char,std::char_traits<char> >::opfx
@@ -4352,6 +4374,7 @@ spel 0x004a9230 ScriptSymbol::GetName
 spel 0x004a9360 ScriptFunction::HasCode
 spel 0x004a9370 ScriptFunction::CheckArguments
 spel 0x004a95b0 ScriptFunction::CheckNoArguments
+spel 0x004a9690 $CRT_CPP_Initializer(943)
 spel 0x004a96b0 ScriptFunction::~ScriptFunction
 spel 0x004a9760 ScriptFunction::Write
 spel 0x004a9780 ScriptFunction::Read
@@ -4497,8 +4520,8 @@ spel 0x004afb40 PopInstruction::Execute
 spel 0x004afb70 PopInstruction::Describe
 spel 0x004afcf0 $CRT_CPP_Initializer(969)
 spel 0x004afd10 BinaryInstruction::BinaryInstruction
-spel 0x004afd80 WriteByte
-spel 0x004afd90 ReadByte
+spel 0x004afd80 WriteOperator
+spel 0x004afd90 ReadOperator
 spel 0x004afda0 GetOperatorName
 spel 0x004b01f0 BinaryInstruction::Describe
 spel 0x004b03c0 BinaryInstruction::Execute
@@ -4507,6 +4530,7 @@ spel 0x004b0400 PushVariableInstruction::Execute
 spel 0x004b0410 PushVariableInstruction::Describe
 spel 0x004b0590 PushVariableInstruction::PushVariableInstruction
 spel 0x004b0600 PushVariableInstruction::Write
+spel 0x004b0620 $CRT_CPP_Initializer(971)
 spel 0x004b0640 CInputManager::CInputManager
 spel 0x004b08c0 CInputManager::`scalar deleting destructor'
 spel 0x004b08e0 CInputManager::~CInputManager
