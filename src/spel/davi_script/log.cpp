@@ -1,5 +1,7 @@
 // The error messages of the script runtime. The original has no path of this file; its name and
 // all the names in it are ours.
+#include <fstream>
+
 #include "log.h"
 #include "stream.h"
 
@@ -31,6 +33,11 @@ void ThrowScriptError(const char* format, ...)
     throw "Fatal error: " + FormatArguments(&format);
 }
 
-// Makes the whole class here. In the original the constructor and the destructor (0x0049f890 and 0x0049f950) come from
-// this file too, although only Microsoft's library uses them. How the original did that is not known.
-template class std::basic_ostream<char, std::char_traits<char> >;
+// The original has the constructor and the destructor of std::ostream (0x0049f890 and 0x0049f950) from this file,
+// although only Microsoft's library uses them, and its start-up function sets up std::codecvt, which only a file
+// stream needs. So it used file streams. How is not known; making these two classes here is a guess that gives all three.
+template class std::basic_ofstream<char, std::char_traits<char> >;
+template class std::basic_fstream<char, std::char_traits<char> >;
+
+// SYNTHETIC: SPEL 0x0049fe50
+// $CRT_CPP_Initializer
