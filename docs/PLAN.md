@@ -14,15 +14,14 @@ Where the project stands and what is next. History is in git.
 - **Port:** not started.
 - **Research:** the driving, the race, the AI racers, the police, the traffic, the trailers and the file formats are described in `docs/reference/`, which helps to name what is in `src/`.
 
-A match says that our source compiles to the same code. It does not say that the original source looked like ours: most names are ours, and where the form is a guess a comment says so. The programs that we build are not compared as a whole.
+A match says that our source compiles to the same code. It does not say that the original source looked like ours: most names are ours, and where the form is a guess a comment says so. The programs that we build are not compared as a whole. They link with nothing missing.
 
 ## What is left
 
 1. **Keep it at 100%.** CI fails when a function gets worse.
-2. **Link `spel.dat` completely.** Six methods of the script engine are declared but not written, because the original's linker kept one copy of equal functions: `Read` and `Write` of `BinaryInstruction`, `Set` and `Pop` of `ScriptConstant`, `CallInstruction::Write` and `PushVariableInstruction::Read`. The build links with `/FORCE:UNRESOLVED` until they are there.
-3. **Names.** Replace `g_unk0x…` and `m_unk0x…` by what the variable does, where the code or a capture shows it.
-4. **The questions** in [open-questions.md](research/open-questions.md), and those about `Menu.exe` below.
-5. **The port.**
+2. **Names.** Replace `g_unk0x…` and `m_unk0x…` by what the variable does, where the code or a capture shows it.
+3. **The questions** in [open-questions.md](research/open-questions.md), and those about `Menu.exe` below.
+4. **The port.**
 
 ## Menu.exe
 

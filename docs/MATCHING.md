@@ -42,7 +42,7 @@ int ChunkDistance(int a, int b)
 tools/reccmp.sh spel --verbose 0x4773c0
 ```
 
-A line with `-` is the original, a line with `+` is ours. Our build links with `/FORCE:UNRESOLVED`, so code that calls functions nobody has written yet still compares.
+A line with `-` is the original, a line with `+` is ours. The build fails when something is declared and used but not written.
 
 - Look at constants too. A comparison that skips addresses also skips the constants that are read from memory.
 - `effective` means that only registers or the order differ. It does not count as a match.
