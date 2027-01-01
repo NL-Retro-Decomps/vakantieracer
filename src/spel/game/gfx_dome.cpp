@@ -50,7 +50,7 @@ int g_isSkyMade = 0;
 void MakeSky(int mesh, int texture)
 {
     g_skyType = CreateMeshType(Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), mesh, texture, DoNothing);
-    g_objectTypes[g_skyType].m_unk0xa1 = 2;
+    g_objectTypes[g_skyType].m_matrixMode = 2;
     g_objectTypes[g_skyType].m_isVisible = 1;
     g_skyScale = Vector3(10.0f, 4.0f, 10.0f);
     g_objectTypes[g_skyType].m_scale = g_skyScale;

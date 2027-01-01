@@ -38,7 +38,7 @@ Road::Road() : m_chunks("m_chunks", "int")
     m_railTexture = -1;
     m_extraTexture = -1;
     m_unk0x00 = 0;
-    m_unk0x9a = 0;
+    m_hasOwnTextures = 0;
     m_drawnTriangleCount = 0;
     m_drawnIndexCount = 0;
 }
@@ -153,7 +153,7 @@ D3DLVERTEX* Road::GetLandVertex(int first, int index)
 // FUNCTION: SPEL 0x0047b830
 int Road::AddLandVertex(D3DLVERTEX* vertex)
 {
-    if (!m_unk0x9a)
+    if (!m_hasOwnTextures)
     {
         vertex->tu = (float)fabs(vertex->tu) * g_mainTexturePartWidth + g_textures[m_landTexture].m_left;
         vertex->tv = (float)fabs(vertex->tv) * g_mainTexturePartHeight + g_textures[m_landTexture].m_top;
@@ -171,7 +171,7 @@ D3DLVERTEX* Road::GetRoadVertex(int first, int index)
 // FUNCTION: SPEL 0x0047b8e0
 int Road::AddRoadVertex(D3DLVERTEX* vertex)
 {
-    if (!m_unk0x9a)
+    if (!m_hasOwnTextures)
     {
         vertex->tu = (float)fabs(vertex->tu) * g_mainTexturePartWidth + g_textures[m_roadTexture].m_left;
         vertex->tv = (float)fabs(vertex->tv) * g_mainTexturePartHeight + g_textures[m_roadTexture].m_top;
@@ -189,7 +189,7 @@ D3DLVERTEX* Road::GetRailVertex(int first, int index)
 // FUNCTION: SPEL 0x0047b980
 int Road::AddRailVertex(D3DLVERTEX* vertex)
 {
-    if (!m_unk0x9a)
+    if (!m_hasOwnTextures)
     {
         vertex->tu = (float)fabs(vertex->tu) * g_mainTexturePartWidth + g_textures[m_railTexture].m_left;
         vertex->tv = (float)fabs(vertex->tv) * g_mainTexturePartHeight + g_textures[m_railTexture].m_top;
@@ -208,7 +208,7 @@ D3DLVERTEX* Road::GetRecord(int first, int index)
 // FUNCTION: SPEL 0x0047ba20
 int Road::AddExtraVertex(D3DLVERTEX* vertex)
 {
-    if (!m_unk0x9a)
+    if (!m_hasOwnTextures)
     {
         vertex->tu = (float)fabs(vertex->tu) * g_mainTexturePartWidth + g_textures[m_extraTexture].m_left;
         vertex->tv = (float)fabs(vertex->tv) * g_mainTexturePartHeight + g_textures[m_extraTexture].m_top;
@@ -329,7 +329,7 @@ void Road::LoadObjects(char* path)
         fread(&angle.z, 4, 1, file);
         fread(name, 1, 32, file);
         fread(&sample, 4, 1, file);
-        PlaceObject(type, name, path, angle, position, sample, chunk, m_unk0x9a);
+        PlaceObject(type, name, path, angle, position, sample, chunk, m_hasOwnTextures);
         Log("Currently loaded objects: %d of %d\n", i, count);
     }
     CloseFile(file);
@@ -359,7 +359,7 @@ void Road::DrawChunks(int first, int last)
     if (count > 0)
     {
         g_d3dDevice.SetWorld(g_identityMatrix);
-        if (m_unk0x9a)
+        if (m_hasOwnTextures)
         {
             g_materials[g_defaultMaterial]->SetTexture(m_roadTexture);
             g_d3dDevice.SetTexture(m_roadTexture);
@@ -377,7 +377,7 @@ void Road::DrawChunks(int first, int last)
     m_drawnIndexCount += count;
     if (count > 0)
     {
-        if (m_unk0x9a)
+        if (m_hasOwnTextures)
         {
             g_materials[g_defaultMaterial]->SetTexture(m_landTexture);
             g_d3dDevice.SetTexture(m_landTexture);
@@ -400,7 +400,7 @@ void Road::DrawChunks(int first, int last)
     m_drawnIndexCount += count;
     if (count > 0)
     {
-        if (m_unk0x9a)
+        if (m_hasOwnTextures)
         {
             g_materials[g_defaultMaterial]->SetTexture(m_railTexture);
             g_d3dDevice.SetTexture(m_railTexture);
@@ -418,7 +418,7 @@ void Road::DrawChunks(int first, int last)
     m_drawnIndexCount += count;
     if (count > 0)
     {
-        if (m_unk0x9a)
+        if (m_hasOwnTextures)
         {
             g_materials[g_defaultMaterial]->SetTexture(m_extraTexture);
             g_d3dDevice.SetTexture(m_extraTexture);

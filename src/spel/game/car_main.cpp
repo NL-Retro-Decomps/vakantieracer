@@ -95,11 +95,11 @@ int MakeCar(std::string name, int chunk, int lane, int side, int direction, int 
     float width = GetWidth(object);
     SetObjectBody(object, velocity, 0.0f, (float)vehicle.m_mass, 0.05f, length, width);
     AlignWithRoad(object, chunk, direction);
-    g_objects[object].m_unk0x34 = chunk;
+    g_objects[object].m_previousChunk = chunk;
     g_objects[object].m_chunk = chunk;
     g_objects[object].m_isOpposite = side;
     if (kind == CAR_PLAYER || kind == CAR_OPPONENT || kind == CAR_COP)
-        g_objects[object].m_unk0x1c = 1;
+        g_objects[object].m_usesBothSides = 1;
     Object& car = g_objects[object];
     car.m_waypoint = GetLaneWaypoint(chunk, lane, side);
     if (kind == CAR_OPPONENT || kind == CAR_PLAYER)
@@ -121,13 +121,13 @@ void MakeShadow()
     Vector3 position(0.0f, 0.0f, 0.0f);
     int type = g_animSystem.Find("S_SHADOW");
     g_shadowType = CreateObjectType(position, angle, type, 0, 0);
-    g_objectTypes[g_shadowType].m_unk0xa1 = 2;
+    g_objectTypes[g_shadowType].m_matrixMode = 2;
 }
 
 // FUNCTION: SPEL 0x00419c80
 void SetShadow(int object)
 {
-    g_objects[object].m_unk0x3c = g_shadowType;
+    g_objects[object].m_shadowType = g_shadowType;
 }
 
 // FUNCTION: SPEL 0x00419ca0

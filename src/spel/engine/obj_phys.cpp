@@ -46,7 +46,7 @@ inline void SubtractRollSpeed(int object, float speed)
 
 inline void SetUpSpeed(int object, float value)
 {
-    g_objects[object].m_unk0xb4 = value;
+    g_objects[object].m_upSpeed = value;
 }
 
 // Turns a vector about the vertical axis. It leaves the height of the result unset.

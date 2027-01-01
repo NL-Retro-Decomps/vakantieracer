@@ -296,19 +296,19 @@ void Object::Create(int index, Vector3 position, Vector3 angle, int mesh, int te
 {
     m_state = state;
     m_sample = sample;
-    m_unk0x68 = handler;
-    m_unk0x70 = collisionHandler;
-    m_unk0x18 = 0;
+    m_update = handler;
+    m_collisionHandler = collisionHandler;
+    m_flags = 0;
     m_type = CreateMeshType(position, angle, mesh, texture, DoNothing);
     g_objectTypes[m_type].m_object = index;
-    g_objectTypes[m_type].m_unk0xa1 = 2;
+    g_objectTypes[m_type].m_matrixMode = 2;
     g_objectTypes[m_type].m_isVisible = 1;
     g_objectTypes[m_type].UpdateMatrix();
     int number = g_objectTypes[m_type].FindMesh();
     if (g_damages[number])
     {
-        m_unk0xdc = number;
-        m_unk0xe0 = CopyMesh(number);
+        m_originalMesh = number;
+        m_damagedMesh = CopyMesh(number);
     }
 }
 
@@ -318,19 +318,19 @@ void Object::CreateFromList(int index, Vector3 position, Vector3 angle, int list
 {
     m_state = state;
     m_sample = sample;
-    m_unk0x68 = handler;
-    m_unk0x70 = collisionHandler;
-    m_unk0x18 = 0;
+    m_update = handler;
+    m_collisionHandler = collisionHandler;
+    m_flags = 0;
     m_type = CreateObjectType(position, angle, list, item, DoNothing);
     g_objectTypes[m_type].m_object = index;
-    g_objectTypes[m_type].m_unk0xa1 = 2;
+    g_objectTypes[m_type].m_matrixMode = 2;
     g_objectTypes[m_type].m_isVisible = 1;
     g_objectTypes[m_type].UpdateMatrix();
     int number = g_objectTypes[m_type].FindMesh();
     if (g_damages[number])
     {
-        m_unk0xdc = number;
-        m_unk0xe0 = CopyMesh(number);
+        m_originalMesh = number;
+        m_damagedMesh = CopyMesh(number);
     }
 }
 
@@ -416,7 +416,7 @@ int Object::GetSubObject(int index)
 // FUNCTION: SPEL 0x00473f30
 int Object::GetDamageLevelCount()
 {
-    return g_damages[m_unk0xdc]->m_levelCount;
+    return g_damages[m_originalMesh]->m_levelCount;
 }
 
 // Moves the corners of the object's own mesh to where the damage of a region puts them.
@@ -425,7 +425,7 @@ void Object::SetDamageMesh(int region, int level)
 {
     if (level == -1)
         return;
-    if (m_unk0xe0 != -1 && m_unk0xdc != -1)
+    if (m_damagedMesh != -1 && m_originalMesh != -1)
     {
         int mesh;
         Log("Checking object type...\n");
@@ -441,10 +441,10 @@ void Object::SetDamageMesh(int region, int level)
             break;
         }
         Log("Hmmm\n");
-        if (m_unk0xdc != mesh)
+        if (m_originalMesh != mesh)
             FatalError("%s(%d): Mesh used by object has changed!", SOURCE, 693);
         Log("Hmmm 1\n");
-        DamageChanges* changes = g_damages[m_unk0xdc]->GetChanges(level, region);
+        DamageChanges* changes = g_damages[m_originalMesh]->GetChanges(level, region);
         Log("Hmmm 2\n");
         Log("Euh, hallo?\n");
         Log("l_changes->get_change_count() = %d.\n", changes->m_count);
@@ -454,23 +454,23 @@ void Object::SetDamageMesh(int region, int level)
         {
             Log("Hmmm %d A\n", i);
             DamageChange* change = &changes->m_items[i];
-            if (g_meshes[m_unk0xdc].m_normalVertexCount)
+            if (g_meshes[m_originalMesh].m_normalVertexCount)
             {
                 Log("Hmmm %d B\n", i);
-                D3DVERTEX vertex = g_meshes[m_unk0xdc].GetNormalVertex(change->m_vertex);
+                D3DVERTEX vertex = g_meshes[m_originalMesh].GetNormalVertex(change->m_vertex);
                 vertex.x += change->m_offset.x;
                 vertex.y += change->m_offset.y;
                 vertex.z += change->m_offset.z;
-                g_meshes[m_unk0xe0].SetVertex(change->m_vertex, vertex);
+                g_meshes[m_damagedMesh].SetVertex(change->m_vertex, vertex);
             }
-            if (g_meshes[m_unk0xdc].m_vertexCount)
+            if (g_meshes[m_originalMesh].m_vertexCount)
             {
                 Log("Hmmm %d C\n", i);
-                D3DLVERTEX vertex = g_meshes[m_unk0xdc].GetVertex(change->m_vertex);
+                D3DLVERTEX vertex = g_meshes[m_originalMesh].GetVertex(change->m_vertex);
                 vertex.x += change->m_offset.x;
                 vertex.y += change->m_offset.y;
                 vertex.z += change->m_offset.z;
-                g_meshes[m_unk0xe0].SetVertex(change->m_vertex, vertex);
+                g_meshes[m_damagedMesh].SetVertex(change->m_vertex, vertex);
             }
             i++;
             Log("Euh, hallo?\n");
@@ -491,15 +491,15 @@ int Object::GetMesh()
 // FUNCTION: SPEL 0x00474580
 void Object::Draw()
 {
-    if (m_unk0xe0 != -1 && m_unk0xdc != -1)
+    if (m_damagedMesh != -1 && m_originalMesh != -1)
     {
         switch (g_objectTypes[m_type].m_kind)
         {
         case 1:
         {
             int mesh = g_objectTypes[m_type].m_mesh;
-            g_objectTypes[m_type].m_mesh = m_unk0xe0;
-            if (m_unk0x18 & 2)
+            g_objectTypes[m_type].m_mesh = m_damagedMesh;
+            if (m_flags & 2)
                 UpdateColor();
             DrawType(m_type);
             CountTrianglesInline(m_type);
@@ -507,8 +507,8 @@ void Object::Draw()
             break;
         }
         case 2:
-            g_objectTypes[m_type].m_mesh = m_unk0xe0;
-            if (m_unk0x18 & 2)
+            g_objectTypes[m_type].m_mesh = m_damagedMesh;
+            if (m_flags & 2)
                 UpdateColor();
             DrawType(m_type);
             CountTrianglesInline(m_type);
@@ -519,7 +519,7 @@ void Object::Draw()
     else
     {
         g_textureCache.Use(g_objectTypes[m_type].GetTexture());
-        if (m_unk0x18 & 2)
+        if (m_flags & 2)
             UpdateColor();
         DrawType(m_type);
         CountTrianglesInline(m_type);
@@ -576,7 +576,7 @@ void Object::Integrate(float time, float part, int isHit, int slides, Vector3* s
         g_objectTypes[m_type].m_angle += turn;
     FloatToInt(back, -turn);
     step.x = Cosine(back) * m_sideSpeed - Sine(back) * m_speed;
-    step.y = m_unk0xb4;
+    step.y = m_upSpeed;
     step.z = Cosine(back) * m_speed + Sine(back) * m_sideSpeed;
     GetVelocity() = step;
     Vector3 gain = *(Vector3*)&m_forceX * m_inverseMass;
@@ -604,18 +604,18 @@ void HandleObjects(int chunk, int range, int unused)
     int wraps = GetChunkRange(chunk, range, &range, &chunk, &firstWrapped, &lastWrapped);
     for (int i = 0; i <= last; i++)
     {
-        if (g_objects[i].m_unk0x58 && g_objectArray.IsUsed(i))
+        if (g_objects[i].m_isOn && g_objectArray.IsUsed(i))
         {
-            if ((g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk) || g_objects[i].m_unk0x64)
+            if ((g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk) || g_objects[i].m_isAlwaysHandled)
             {
-                if (g_objects[i].m_unk0x68)
-                    g_objects[i].m_unk0x68(i);
+                if (g_objects[i].m_update)
+                    g_objects[i].m_update(i);
             }
-            if (wraps && !g_objects[i].m_unk0x64 && g_objects[i].m_chunk >= firstWrapped &&
+            if (wraps && !g_objects[i].m_isAlwaysHandled && g_objects[i].m_chunk >= firstWrapped &&
                 g_objects[i].m_chunk <= lastWrapped)
             {
-                if (g_objects[i].m_unk0x68)
-                    g_objects[i].m_unk0x68(i);
+                if (g_objects[i].m_update)
+                    g_objects[i].m_update(i);
             }
         }
     }
@@ -626,7 +626,7 @@ void DrawObjects(int chunk, int range, int unused1, int unused2)
 {
     g_triangleCount = 0;
     g_indexCount = 0;
-    if (g_road.m_unk0x9a == 0)
+    if (g_road.m_hasOwnTextures == 0)
     {
         Log("drawing object textured\n");
         DrawObjectsTextured(chunk, range, unused1, unused2);
@@ -650,24 +650,24 @@ void DrawObjectsNormal(int chunk, int range, int unused1, int unused2)
     int i;
     for (i = 0; i <= last; i++)
     {
-        if (g_objects[i].m_unk0x58 && g_objectArray.IsUsed(i))
+        if (g_objects[i].m_isOn && g_objectArray.IsUsed(i))
         {
-            if (g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk && g_objects[i].m_unk0x50 &&
-                g_objects[i].m_unk0x3c != -1)
+            if (g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk && g_objects[i].m_isVisible &&
+                g_objects[i].m_shadowType != -1)
                 CallShadowFunction(i);
             if (wraps && g_objects[i].m_chunk >= firstWrapped && g_objects[i].m_chunk <= lastWrapped &&
-                g_objects[i].m_unk0x50 && g_objects[i].m_unk0x3c != -1)
+                g_objects[i].m_isVisible && g_objects[i].m_shadowType != -1)
                 CallShadowFunction(i);
         }
     }
     for (i = 0; i <= last; i++)
     {
-        if (g_objects[i].m_unk0x58 && g_objectArray.IsUsed(i))
+        if (g_objects[i].m_isOn && g_objectArray.IsUsed(i))
         {
-            if (g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk && g_objects[i].m_unk0x50)
+            if (g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk && g_objects[i].m_isVisible)
                 g_objects[i].Draw();
             if (wraps && g_objects[i].m_chunk >= firstWrapped && g_objects[i].m_chunk <= lastWrapped &&
-                g_objects[i].m_unk0x50)
+                g_objects[i].m_isVisible)
                 g_objects[i].Draw();
         }
     }
@@ -684,13 +684,13 @@ void DrawObjectsTextured(int chunk, int range, int unused1, int unused2)
     int i;
     for (i = 0; i <= last; i++)
     {
-        if (g_objects[i].m_unk0x58 && g_objectArray.IsUsed(i))
+        if (g_objects[i].m_isOn && g_objectArray.IsUsed(i))
         {
-            if (g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk && g_objects[i].m_unk0x50)
+            if (g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk && g_objects[i].m_isVisible)
                 if (g_textures[g_objectTypes[g_objects[i].m_type].GetTexture()].m_isInMainTexture)
                     g_objects[i].Draw();
             if (wraps && g_objects[i].m_chunk >= firstWrapped && g_objects[i].m_chunk <= lastWrapped &&
-                g_objects[i].m_unk0x50)
+                g_objects[i].m_isVisible)
                 if (g_textures[g_objectTypes[g_objects[i].m_type].GetTexture()].m_isInMainTexture)
                     g_objects[i].Draw();
             count++;
@@ -698,19 +698,19 @@ void DrawObjectsTextured(int chunk, int range, int unused1, int unused2)
     }
     for (i = 0; i <= last; i++)
     {
-        if (g_objects[i].m_unk0x58 && g_objectArray.IsUsed(i))
+        if (g_objects[i].m_isOn && g_objectArray.IsUsed(i))
         {
-            if (g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk && g_objects[i].m_unk0x50)
+            if (g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk && g_objects[i].m_isVisible)
             {
-                if (g_objects[i].m_unk0x3c != -1)
+                if (g_objects[i].m_shadowType != -1)
                     CallShadowFunction(i);
                 if (!g_textures[g_objectTypes[g_objects[i].m_type].GetTexture()].m_isInMainTexture)
                     g_objects[i].Draw();
             }
             if (wraps && g_objects[i].m_chunk >= firstWrapped && g_objects[i].m_chunk <= lastWrapped &&
-                g_objects[i].m_unk0x50)
+                g_objects[i].m_isVisible)
             {
-                if (g_objects[i].m_unk0x3c != -1)
+                if (g_objects[i].m_shadowType != -1)
                     CallShadowFunction(i);
                 if (!g_textures[g_objectTypes[g_objects[i].m_type].GetTexture()].m_isInMainTexture)
                     g_objects[i].Draw();
@@ -729,7 +729,7 @@ inline void MoveObject(int object, float time, float part, int isHit, int slides
 {
     if (time < 0.0f)
         time = 0.0f;
-    if (g_objects[object].m_unk0x18 & 4)
+    if (g_objects[object].m_flags & 4)
         g_objects[object].IntegrateRk4(object, time, part, isHit, slides, slideVelocity);
     else
         g_objects[object].Integrate(time, part, isHit, slides, slideVelocity);
@@ -752,7 +752,7 @@ void StepObjects(int chunk, int range, int player)
         if (g_movingObjects[i].m_isUsed)
         {
             int object = g_movingObjects[i].m_object;
-            if (g_objects[object].m_unk0x58 && g_objectArray.IsUsed(object) && g_objects[object].m_hasBody == 1)
+            if (g_objects[object].m_isOn && g_objectArray.IsUsed(object) && g_objects[object].m_hasBody == 1)
             {
                 g_objects[object].m_sideSpeed = (int)(g_objects[object].m_sideSpeed * 10000.0f) * SPEED_STEP;
                 g_objects[object].m_speed = (int)(g_objects[object].m_speed * 10000.0f) * SPEED_STEP;
@@ -764,7 +764,7 @@ void StepObjects(int chunk, int range, int player)
                     time = elapsed * 0.125f;
                     steps = 8;
                 }
-                else if (g_objects[object].m_unk0x18 & 4)
+                else if (g_objects[object].m_flags & 4)
                 {
                     time = elapsed * 0.5f;
                     steps = 2;
@@ -774,19 +774,19 @@ void StepObjects(int chunk, int range, int player)
                     time = elapsed;
                     steps = 1;
                 }
-                if ((at >= first && at <= last) || g_objects[object].m_unk0x64)
+                if ((at >= first && at <= last) || g_objects[object].m_isAlwaysHandled)
                 {
                     RemoveFromWaypoint(object);
                     for (int step = 0; step < steps; step++)
                     {
-                        if (g_collisionsOn && !(g_objects[object].m_unk0x18 & 8))
+                        if (g_collisionsOn && !(g_objects[object].m_flags & 8))
                             part = SweepBox(object, &isHit, time);
                         else
                         {
                             isHit = 0;
                             part = 1.0f;
                         }
-                        if ((g_objects[object].m_unk0x18 & 4 || object == g_enginePlayer) && g_collisionsOn &&
+                        if ((g_objects[object].m_flags & 4 || object == g_enginePlayer) && g_collisionsOn &&
                             SlideAlongRail(object, time, &slideVelocity, part, &isHit))
                             MoveObject(object, time, part, isHit, 1, &slideVelocity);
                         else
@@ -795,15 +795,16 @@ void StepObjects(int chunk, int range, int player)
                         HandleCollision();
                         if (IsCollision())
                         {
-                            if (g_objects[object].m_unk0x70 && !g_objects[object].m_isHit)
-                                g_objects[object].m_unk0x70(object);
+                            if (g_objects[object].m_collisionHandler && !g_objects[object].m_isHit)
+                                g_objects[object].m_collisionHandler(object);
                             g_objects[object].m_isHit = 1;
                             g_objects[g_collision.m_object].m_isHit = 1;
                             if (g_collision.m_isBetweenObjects == 1)
                             {
-                                if (g_objects[g_collision.m_other].m_unk0x70 && !g_objects[g_collision.m_other].m_isHit)
+                                if (g_objects[g_collision.m_other].m_collisionHandler &&
+                                    !g_objects[g_collision.m_other].m_isHit)
                                 {
-                                    g_objects[g_collision.m_other].m_unk0x70(g_collision.m_other);
+                                    g_objects[g_collision.m_other].m_collisionHandler(g_collision.m_other);
                                     g_objects[g_collision.m_other].m_isHit = 1;
                                 }
                             }
@@ -814,27 +815,27 @@ void StepObjects(int chunk, int range, int player)
                     UpdateChunk(object);
                     if (object == player)
                     {
-                        if (g_objects[object].m_unk0x18 & 1)
+                        if (g_objects[object].m_flags & 1)
                             AddToWaypoint(object, 1);
                     }
-                    else if (g_objects[object].m_unk0x18 & 1)
+                    else if (g_objects[object].m_flags & 1)
                         AddToWaypoint(object, 0);
                     HandleObject(object);
                 }
                 // The original has the same code again for the chunks past the start or the finish.
-                if (wraps && !g_objects[object].m_unk0x64 && at >= firstWrapped && at <= lastWrapped)
+                if (wraps && !g_objects[object].m_isAlwaysHandled && at >= firstWrapped && at <= lastWrapped)
                 {
                     RemoveFromWaypoint(object);
                     for (int step = 0; step < steps; step++)
                     {
-                        if (g_collisionsOn && !(g_objects[object].m_unk0x18 & 8))
+                        if (g_collisionsOn && !(g_objects[object].m_flags & 8))
                             part = SweepBox(object, &isHit, time);
                         else
                         {
                             isHit = 0;
                             part = 1.0f;
                         }
-                        if ((g_objects[object].m_unk0x18 & 4 || object == g_enginePlayer) && g_collisionsOn &&
+                        if ((g_objects[object].m_flags & 4 || object == g_enginePlayer) && g_collisionsOn &&
                             SlideAlongRail(object, time, &slideVelocity, part, &isHit))
                             MoveObject(object, time, part, isHit, 1, &slideVelocity);
                         else
@@ -843,15 +844,16 @@ void StepObjects(int chunk, int range, int player)
                         HandleCollision();
                         if (IsCollision())
                         {
-                            if (g_objects[object].m_unk0x70 && !g_objects[object].m_isHit)
-                                g_objects[object].m_unk0x70(object);
+                            if (g_objects[object].m_collisionHandler && !g_objects[object].m_isHit)
+                                g_objects[object].m_collisionHandler(object);
                             g_objects[object].m_isHit = 1;
                             g_objects[g_collision.m_object].m_isHit = 1;
                             if (g_collision.m_isBetweenObjects == 1)
                             {
-                                if (g_objects[g_collision.m_other].m_unk0x70 && !g_objects[g_collision.m_other].m_isHit)
+                                if (g_objects[g_collision.m_other].m_collisionHandler &&
+                                    !g_objects[g_collision.m_other].m_isHit)
                                 {
-                                    g_objects[g_collision.m_other].m_unk0x70(g_collision.m_other);
+                                    g_objects[g_collision.m_other].m_collisionHandler(g_collision.m_other);
                                     g_objects[g_collision.m_other].m_isHit = 1;
                                 }
                             }
@@ -862,10 +864,10 @@ void StepObjects(int chunk, int range, int player)
                     UpdateChunk(object);
                     if (object == player)
                     {
-                        if (g_objects[object].m_unk0x18 & 1)
+                        if (g_objects[object].m_flags & 1)
                             AddToWaypoint(object, 1);
                     }
-                    else if (g_objects[object].m_unk0x18 & 1)
+                    else if (g_objects[object].m_flags & 1)
                         AddToWaypoint(object, 0);
                     HandleObject(object);
                 }
@@ -890,7 +892,7 @@ int SlideAlongRail(int object, float time, Vector3* slideVelocity, float hitPart
     if (s > 0.0f)
         return 0;
     s -= 10.0f;
-    if (g_objects[object].m_unk0x18 & 0x10)
+    if (g_objects[object].m_flags & 0x10)
     {
         float push = -(normal.z * s);
         g_objects[object].m_speed += push;
@@ -916,7 +918,7 @@ void AddSubObject(int object, int list, int item, Vector3 position, Vector3 angl
         FatalError("%s[%d] : No more sub-objects available\n", SOURCE, 1751);
     int type = CreateObjectType(position, angle, list, item, DoNothing);
     g_objects[object].SetSubObject(count, type);
-    g_objectTypes[type].m_unk0xa1 = 2;
+    g_objectTypes[type].m_matrixMode = 2;
     g_objectTypes[type].m_object = object;
     g_objects[object].m_subObjectCount++;
     g_objectTypes[type].UpdateMatrix();
@@ -931,7 +933,7 @@ void AddSubObjectMesh(int object, int mesh, int texture, Vector3 position, Vecto
         FatalError("%s[%d] : No more sub-objects available\n", SOURCE, 1775);
     int type = CreateMeshType(position, angle, mesh, texture, DoNothing);
     g_objects[object].SetSubObject(count, type);
-    g_objectTypes[type].m_unk0xa1 = 2;
+    g_objectTypes[type].m_matrixMode = 2;
     g_objectTypes[type].m_object = object;
     g_objects[object].m_subObjectCount++;
 }
@@ -1042,7 +1044,7 @@ void Object::IntegrateRk4(int object, float time, float part, int isHit, int sli
     start.m_force = state.m_force;
     state.Step(&start, &fourth, time);
     move.x = Cosine(-turn) * m_sideSpeed - Sine(-turn) * m_speed;
-    move.y = m_unk0xb4;
+    move.y = m_upSpeed;
     move.z = Sine(-turn) * m_sideSpeed + Cosine(-turn) * m_speed;
     velocity = move;
     velocity += (first.m_velocity + 2.0f * (second.m_velocity + third.m_velocity) + fourth.m_velocity) * sixth;

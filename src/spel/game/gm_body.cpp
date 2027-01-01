@@ -56,9 +56,9 @@ struct Settings
     int m_showPalette;
     int m_initialised;
     int m_renderfocus;
-    int m_unk0x7d;
-    int m_unk0x81;
-    int m_unk0x85;
+    int m_musicVolume;
+    int m_sfxVolume;
+    int m_policeVolume;
     int m_debug;
     int m_windowed;
     int m_driver;      // the number of the DirectDraw driver
@@ -178,37 +178,37 @@ int GetSoundBuffers()
 // FUNCTION: SPEL 0x00433fa0
 void SetMusicVolumeSetting(int value)
 {
-    g_settings.m_unk0x7d = value;
+    g_settings.m_musicVolume = value;
 }
 
 // FUNCTION: SPEL 0x00433fb0
 int GetMusicVolumeSetting()
 {
-    return g_settings.m_unk0x7d;
+    return g_settings.m_musicVolume;
 }
 
 // FUNCTION: SPEL 0x00433fc0
 void SetSfxVolumeSetting(int value)
 {
-    g_settings.m_unk0x81 = value;
+    g_settings.m_sfxVolume = value;
 }
 
 // FUNCTION: SPEL 0x00433fd0
 int GetSfxVolumeSetting()
 {
-    return g_settings.m_unk0x81;
+    return g_settings.m_sfxVolume;
 }
 
 // FUNCTION: SPEL 0x00433fe0
 void SetPoliceVolumeSetting(int value)
 {
-    g_settings.m_unk0x85 = value;
+    g_settings.m_policeVolume = value;
 }
 
 // FUNCTION: SPEL 0x00433ff0
 int GetPoliceVolumeSetting()
 {
-    return g_settings.m_unk0x85;
+    return g_settings.m_policeVolume;
 }
 
 // FUNCTION: SPEL 0x00434000

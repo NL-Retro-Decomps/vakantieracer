@@ -216,11 +216,11 @@ int GetWayLink(int index, int waypoint, int link)
         switch (link)
         {
         case 0:
-            return g_waypoints[waypoint].m_unk0x18;
+            return g_waypoints[waypoint].m_right;
         case 1:
-            return g_waypoints[waypoint].m_unk0x14;
+            return g_waypoints[waypoint].m_ahead;
         case 2:
-            return g_waypoints[waypoint].m_unk0x1c;
+            return g_waypoints[waypoint].m_left;
         case 3:
             return g_waypoints[waypoint].m_behind;
         }
@@ -234,7 +234,7 @@ int GetWayLink(int index, int waypoint, int link)
         case 0:
             for (i = 0; i < g_chunks[chunk].m_laneCount; i++)
             {
-                int next = g_waypoints[g_chunks[chunk].m_lanes[i]].m_unk0x18;
+                int next = g_waypoints[g_chunks[chunk].m_lanes[i]].m_right;
                 if (next == waypoint)
                     return next;
             }
@@ -246,17 +246,17 @@ int GetWayLink(int index, int waypoint, int link)
             {
                 PrintText(0, 10, 50, "%d: SIDESWITCH FROM LEFT SIDE BACKWARD TO RIGHT SIDE FORWARD", 0);
                 int closest = FindClosestWaypoint(waypoint, 1, g_wayRecords[index].m_chunk, 10);
-                return g_waypoints[closest].m_unk0x14;
+                return g_waypoints[closest].m_ahead;
             }
             for (i = 0; i < g_chunks[chunk].m_laneCount; i++)
             {
-                int next = g_waypoints[g_chunks[chunk].m_lanes[i]].m_unk0x1c;
+                int next = g_waypoints[g_chunks[chunk].m_lanes[i]].m_left;
                 if (next == waypoint)
                     return next;
             }
             return -1;
         case 3:
-            return g_waypoints[waypoint].m_unk0x14;
+            return g_waypoints[waypoint].m_ahead;
         }
         return -1;
     }
@@ -268,7 +268,7 @@ int GetWayLink(int index, int waypoint, int link)
         case 0:
             for (i = 0; i < g_chunks[chunk].m_oppositeLaneCount; i++)
             {
-                int next = g_waypoints[g_chunks[chunk].m_oppositeLanes[i]].m_unk0x18;
+                int next = g_waypoints[g_chunks[chunk].m_oppositeLanes[i]].m_right;
                 if (next == waypoint)
                     return next;
             }
@@ -280,17 +280,17 @@ int GetWayLink(int index, int waypoint, int link)
             {
                 PrintText(0, 10, 50, "%d: SIDESWITCH FROM RIGHT SIDE BACKWARD TO LEFT SIDE FORWARD", 0);
                 int closest = FindClosestWaypoint(waypoint, 0, g_wayRecords[index].m_chunk, 10);
-                return g_waypoints[closest].m_unk0x14;
+                return g_waypoints[closest].m_ahead;
             }
             for (i = 0; i < g_chunks[chunk].m_oppositeLaneCount; i++)
             {
-                int next = g_waypoints[g_chunks[chunk].m_oppositeLanes[i]].m_unk0x1c;
+                int next = g_waypoints[g_chunks[chunk].m_oppositeLanes[i]].m_left;
                 if (next == waypoint)
                     return next;
             }
             return -1;
         case 3:
-            return g_waypoints[waypoint].m_unk0x14;
+            return g_waypoints[waypoint].m_ahead;
         }
         return -1;
     }
@@ -305,11 +305,11 @@ int GetWayLink(int index, int waypoint, int link)
                 int closest = FindClosestWaypoint(waypoint, 1, g_wayRecords[index].m_chunk, 10);
                 return g_waypoints[closest].m_behind;
             }
-            return g_waypoints[waypoint].m_unk0x18;
+            return g_waypoints[waypoint].m_right;
         case 1:
-            return g_waypoints[waypoint].m_unk0x14;
+            return g_waypoints[waypoint].m_ahead;
         case 2:
-            return g_waypoints[waypoint].m_unk0x1c;
+            return g_waypoints[waypoint].m_left;
         case 3:
             return g_waypoints[waypoint].m_behind;
         }
@@ -368,7 +368,7 @@ float GetSlowestSpeed(int object, int waypoint)
         for (int i = 0; i < g_waypoints[waypoint].m_objectCount; i++)
         {
             int other = g_waypoints[waypoint].GetObject(i);
-            if (other != object && g_objects[other].m_unk0x58 == 1 && g_objects[other].m_speed < slowest)
+            if (other != object && g_objects[other].m_isOn == 1 && g_objects[other].m_speed < slowest)
             {
                 int bearing = GetBearing(object, g_objectTypes[g_objects[other].m_type].m_position);
                 if (bearing < 1024 || bearing > 3072)
@@ -397,7 +397,7 @@ bool CanGoStraight(int object, int waypoint, bool unused)
             bool ignored = false;
             if (record != -1 && g_trafficCars[record].m_state == 1)
                 ignored = true;
-            if (g_objects[other].m_unk0x58 == 1)
+            if (g_objects[other].m_isOn == 1)
             {
                 int bearing = GetBearing(object, g_objectTypes[g_objects[other].m_type].m_position);
                 if (bearing > 512 && bearing < 3072 && g_objects[other].m_speed < g_objects[object].m_speed && !ignored)
@@ -415,7 +415,7 @@ bool CanGoStraight(int object, int waypoint, bool unused)
 bool IsWaypointEmpty(int waypoint)
 {
     for (int i = 0; i < g_waypoints[waypoint].m_objectCount; i++)
-        if (g_objects[g_waypoints[waypoint].GetObject(i)].m_unk0x58 == 1)
+        if (g_objects[g_waypoints[waypoint].GetObject(i)].m_isOn == 1)
             return false;
     return true;
 }
@@ -444,17 +444,17 @@ int FindWaypointBeside(int object, int waypoint, int side, int lanes, bool unuse
     switch (side)
     {
     case 2:
-        next = g_waypoints[waypoint].m_unk0x1c;
+        next = g_waypoints[waypoint].m_left;
         if (next != -1 && CanGoSideways(object, next, lanes, unused) == true)
             return next;
         break;
     case 1:
-        next = g_waypoints[waypoint].m_unk0x14;
+        next = g_waypoints[waypoint].m_ahead;
         if (next != -1 && CanGoStraight(object, next, unused) == true)
             return next;
         break;
     case 0:
-        next = g_waypoints[waypoint].m_unk0x18;
+        next = g_waypoints[waypoint].m_right;
         if (next != -1 && CanGoSideways(object, next, lanes, unused) == true)
             return next;
         break;
@@ -488,12 +488,12 @@ bool IsPlayerComing(int object)
     int second, third;
     while (i < 1)
     {
-        waypoint = g_waypoints[waypoint].m_unk0x14;
+        waypoint = g_waypoints[waypoint].m_ahead;
         if (waypoint == -1)
             return false;
-        second = g_waypoints[waypoint].m_unk0x14;
+        second = g_waypoints[waypoint].m_ahead;
         if (second != -1)
-            third = g_waypoints[second].m_unk0x14;
+            third = g_waypoints[second].m_ahead;
         if (waypoint == g_objects[g_playerObject].m_waypoint || second == g_objects[g_playerObject].m_waypoint ||
             third == g_objects[g_playerObject].m_waypoint)
         {
@@ -535,13 +535,13 @@ int GetWaypointLink(int waypoint, int link)
     switch (link)
     {
     case 1:
-        return g_waypoints[waypoint].m_unk0x14;
+        return g_waypoints[waypoint].m_ahead;
     case 2:
-        return g_waypoints[waypoint].m_unk0x1c;
+        return g_waypoints[waypoint].m_left;
     case 0:
-        return g_waypoints[waypoint].m_unk0x18;
+        return g_waypoints[waypoint].m_right;
     case 6:
-        next = g_waypoints[waypoint].m_unk0x18;
+        next = g_waypoints[waypoint].m_right;
         if (next >= 0)
         {
             next = g_waypoints[next].m_behind;
@@ -551,12 +551,12 @@ int GetWaypointLink(int waypoint, int link)
         next = g_waypoints[waypoint].m_behind;
         if (next < 0)
             return -1;
-        next = g_waypoints[next].m_unk0x18;
+        next = g_waypoints[next].m_right;
         if (next >= 0)
             return next;
         return -1;
     case 7:
-        next = g_waypoints[waypoint].m_unk0x1c;
+        next = g_waypoints[waypoint].m_left;
         if (next >= 0)
         {
             next = g_waypoints[next].m_behind;
@@ -566,7 +566,7 @@ int GetWaypointLink(int waypoint, int link)
         next = g_waypoints[waypoint].m_behind;
         if (next < 0)
             return -1;
-        next = g_waypoints[next].m_unk0x1c;
+        next = g_waypoints[next].m_left;
         if (next >= 0)
             return next;
         return -1;
@@ -581,8 +581,8 @@ int GetWaypointLink(int waypoint, int link)
         if (next < 0)
             return -1;
         if (link == 4)
-            return g_waypoints[next].m_unk0x18;
-        return g_waypoints[next].m_unk0x1c;
+            return g_waypoints[next].m_right;
+        return g_waypoints[next].m_left;
     default:
         return -1;
     }

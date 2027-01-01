@@ -40,12 +40,12 @@ inline void SetHighSound(int object)
 
 inline void StopObject(int object)
 {
-    g_objects[object].m_unk0x58 = 0;
+    g_objects[object].m_isOn = 0;
 }
 
 inline void SetObjectBits(int object, int bits)
 {
-    g_objects[object].m_unk0x18 = bits;
+    g_objects[object].m_flags = bits;
 }
 
 inline Object& GetObject(int object)
@@ -98,7 +98,7 @@ void FreeTrafficPath(int path)
 int StartTrafficPath(int path)
 {
     PathState state;
-    g_objects[g_paths[path].m_object].m_unk0x58 = 1;
+    g_objects[g_paths[path].m_object].m_isOn = 1;
     state.m_isRunning = 1;
     state.m_tension = 0.5f;
     state.m_camera = -1;
@@ -117,7 +117,7 @@ void EndTrafficPath(PathState* state)
     {
         int sound = g_objects[state->m_object].m_sample;
         g_sndEngine.m_sources.Get(sound)->Stop();
-        g_objects[state->m_object].m_unk0x58 = 0;
+        g_objects[state->m_object].m_isOn = 0;
     }
 }
 
@@ -192,7 +192,7 @@ void InitJoinPath(int path)
     SetObjectBody(object, Vector3(0.0f, 0.0f, 0.0f), 0.0f, 1300.0f, 0.2f, 4.0f, 1.0f);
     AddMovingObject(object);
     SetObjectSound(object, "HOOG4");
-    g_objects[object].m_unk0x5c = 1;
+    g_objects[object].m_isOnTrack = 1;
     StopObject(object);
     SetObjectBits(object, 3);
     AddCarLights(vehicle.GetType(), object);
@@ -216,7 +216,7 @@ int StartJoinPath(int path)
     position.y = g_paths[FindPath(path)].m_points[0].m_y;
     position.z = g_paths[FindPath(path)].m_points[0].m_z;
     g_objectTypes[g_objects[object].m_type].m_position = position;
-    g_objects[object].m_unk0x58 = 1;
+    g_objects[object].m_isOn = 1;
     g_objects[object].m_handler = DropOnGround;
     GetObject(object).m_chunk = g_road.FindChunk(g_playerChunk, position);
     AddTraffic(object, 2, 4, -1, path);
@@ -232,7 +232,7 @@ int StartOppositeJoinPath(int path)
     position.y = g_paths[FindPath(path)].m_points[0].m_y;
     position.z = g_paths[FindPath(path)].m_points[0].m_z;
     g_objectTypes[g_objects[object].m_type].m_position = position;
-    g_objects[object].m_unk0x58 = 1;
+    g_objects[object].m_isOn = 1;
     g_objects[object].m_handler = DropOnGround;
     g_objects[object].m_isOpposite = -1;
     GetObject(object).m_chunk = g_road.FindChunk(g_playerChunk, position);

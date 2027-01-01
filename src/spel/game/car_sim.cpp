@@ -208,7 +208,7 @@ float KeepAboveRoad(int object)
     if (y < lowest)
     {
         y = lowest;
-        g_objects[object].m_unk0xb4 = -g_objects[object].m_unk0xb4;
+        g_objects[object].m_upSpeed = -g_objects[object].m_upSpeed;
     }
     return height;
 }
@@ -229,8 +229,8 @@ void PutOnGround(int object)
     int chunk = g_road.FindChunk(g_objects[object].m_chunk, position);
     chunk = g_chunkOrder[chunk];
     float height = g_chunks[chunk].GetHeight(position.x, position.z);
-    float force = g_objects[object].m_unk0xb4 * -3.0f - (position.y - height) * 3.0f;
-    float& speed = g_objects[object].m_unk0xb4;
+    float force = g_objects[object].m_upSpeed * -3.0f - (position.y - height) * 3.0f;
+    float& speed = g_objects[object].m_upSpeed;
     speed += g_timing.GetElapsed() * force;
     if (height + 2.0f < position.y && object == g_playerObject)
         g_skid = 0;
@@ -578,8 +578,8 @@ void Accelerate(int record)
 {
     int object = g_aiRecords[record].m_object;
     int car = g_aiRecords[record].m_car;
-    float throttle = g_aiRecords[record].m_unk0x8c;
-    float brake = g_aiRecords[record].m_unk0x90;
+    float throttle = g_aiRecords[record].m_throttle;
+    float brake = g_aiRecords[record].m_brake;
     float time = g_timing.GetElapsed();
     if (throttle == 0.0f)
     {
@@ -616,7 +616,7 @@ void Accelerate(int record)
     float brakePower = g_aiCarData[g_playerCar].m_brakePower;
     if (brakePower > 0.0f)
         brakePower = -brakePower;
-    if (g_aiRecords[record].m_unk0x94)
+    if (g_aiRecords[record].m_isHandbrakeOn)
     {
         acceleration = 0.0f;
         brakePower = 0.0f;
@@ -651,14 +651,14 @@ void SteerWhileSliding(int record)
     int car = g_aiRecords[record].m_car;
     float drag;
     float value;
-    if (g_aiRecords[record].m_unk0x94 == 0)
+    if (g_aiRecords[record].m_isHandbrakeOn == 0)
     {
         drag = g_objects[object].m_turnSpeed;
         float& turnSpeed = g_objects[object].m_turnSpeed;
         drag *= 10.0f;
         turnSpeed -= drag * time;
     }
-    if (g_aiRecords[record].m_unk0x94 == 0)
+    if (g_aiRecords[record].m_isHandbrakeOn == 0)
     {
         g_aiRecords[record].m_slideTurn = 0.0f;
         g_aiRecords[record].m_slideStart = 0.0f;
@@ -693,7 +693,7 @@ void SteerWhileSliding(int record)
     if (heading < 0)
         heading += 4096;
     float direction = (heading / 4096.0f) * FULL_TURN;
-    if (g_aiRecords[record].m_unk0x94 == 0 && g_aiRecords[record].m_slideTime == 0.0f)
+    if (g_aiRecords[record].m_isHandbrakeOn == 0 && g_aiRecords[record].m_slideTime == 0.0f)
     {
         float factor = 10.0 - fabs(g_objects[object].m_speed) * 0.15f;
         if (factor < 2.5f)

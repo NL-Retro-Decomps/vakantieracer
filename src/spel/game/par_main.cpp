@@ -639,7 +639,7 @@ CEmitter::CEmitter(int count, D3DMATRIX matrix, Vector3 speed, Vector3* directio
 {
     m_age = 0.0f;
     m_lifeTime = 9.0f;
-    m_unk0x04 = false;
+    m_isEndless = false;
     m_count = (float)count;
     m_matrix = matrix;
     m_unk0x4d.x = 0.0f;
@@ -684,7 +684,7 @@ CEmitter::CEmitter(D3DMATRIX matrix, Vector3 speed, Vector3* direction)
     m_previous = 0;
     m_age = 0.0f;
     m_lifeTime = 9.0f;
-    m_unk0x04 = false;
+    m_isEndless = false;
     m_count = 10.0f;
     m_matrix = matrix;
     m_unk0x4d.x = 0.0f;
@@ -809,7 +809,7 @@ bool CEmitter::DoUpdate(float time, float ground)
         {
             if (m_age < m_lifeTime)
             {
-                if (m_unk0x04)
+                if (m_isEndless)
                 {
                     Vector3 speed;
                     speed.x = particle->GetSpeed()->x + GetRandom(-4.0f, 4.0f);
@@ -828,7 +828,7 @@ bool CEmitter::DoUpdate(float time, float ground)
                 particle->Reset();
                 particle = particle->GetNext();
             }
-            else if (m_unk0x04)
+            else if (m_isEndless)
             {
                 particle->Reset();
                 particle = particle->GetNext();

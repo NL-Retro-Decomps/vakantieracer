@@ -72,7 +72,7 @@ int StartWheelDirt(int source, int object)
     D3DMATRIX matrix;
     Vector3 left;
     Vector3 right;
-    int trailer = g_objects[object].m_unk0x40;
+    int trailer = g_objects[object].m_trailer;
     bool isHitched = false;
     if (trailer != -1)
     {
@@ -119,7 +119,7 @@ int StartWheelWater(int source, int object)
     D3DMATRIX matrix;
     Vector3 left;
     Vector3 right;
-    int trailer = g_objects[object].m_unk0x40;
+    int trailer = g_objects[object].m_trailer;
     bool isHitched = false;
     if (trailer != -1)
     {

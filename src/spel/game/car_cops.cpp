@@ -155,7 +155,7 @@ void InitAllCops()
 void MakeCop(int object)
 {
     Vector3 velocity(0.0f, 0.0f, 0.0f);
-    g_objects[object].m_unk0x34 = g_objects[object].m_chunk;
+    g_objects[object].m_previousChunk = g_objects[object].m_chunk;
     if (g_direction == 0)
     {
         if (g_isBritish == 1)
@@ -172,7 +172,7 @@ void MakeCop(int object)
     }
     Object& cop = g_objects[object];
     cop.m_waypoint = FindNearestWaypoint(object, cop.m_isOpposite);
-    g_objects[object].m_unk0x68 = UpdateCop;
+    g_objects[object].m_update = UpdateCop;
     if (g_copNameCount == -1)
         FatalError("%s (%d) Cop names not initted yet!", SOURCE, 356);
     if (g_copNameCount < 2)
@@ -187,6 +187,6 @@ void MakeCop(int object)
     AddCopLights(object);
     AddToCarList(object, CAR_COP);
     AddMovingObject(object);
-    g_objects[object].m_unk0x64 = 1;
+    g_objects[object].m_isAlwaysHandled = 1;
     SetObjectSound(object, "POLITIE_SIRENE");
 }

@@ -15,7 +15,7 @@ void InitPlanePath(int path)
 {
     int list = g_animSystem.Find("a_VLIEGT");
     int object = CreateObjectFromList(Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), list, 0, 0, 0, 0, 0);
-    g_objects[object].m_unk0x58 = 0;
+    g_objects[object].m_isOn = 0;
     SetObjectSound(object, "PLANE");
     g_paths[path].m_object = object;
 }
@@ -31,7 +31,7 @@ void FreePlanePath(int path)
 int StartPlanePath(int path)
 {
     PathState state;
-    g_objects[g_paths[path].m_object].m_unk0x58 = 1;
+    g_objects[g_paths[path].m_object].m_isOn = 1;
     state.m_isRunning = 1;
     state.m_tension = 0.5f;
     state.m_camera = -1;
@@ -50,7 +50,7 @@ void EndPlanePath(PathState* state)
     {
         int sound = g_objects[state->m_object].m_sample;
         g_sndEngine.m_sources.Get(sound)->Stop();
-        g_objects[state->m_object].m_unk0x58 = 0;
+        g_objects[state->m_object].m_isOn = 0;
     }
 }
 

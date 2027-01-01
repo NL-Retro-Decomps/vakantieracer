@@ -270,9 +270,9 @@ int LoadImages(const char* path, const char* indexPath, const int* list)
             fread(&g_images[index].m_width, 1, 2, file);
             fread(&g_images[index].m_height, 1, 2, file);
             fread(&value, 1, 2, file);
-            g_images[index].m_unk0x10 = value;
+            g_images[index].m_originX = value;
             fread(&value, 1, 2, file);
-            g_images[index].m_unk0x14 = value;
+            g_images[index].m_originY = value;
             g_loadedPixelCount += g_images[index].m_height * g_images[index].m_width;
             AllocateImage(index);
             LockImage(index, &pitch);
@@ -407,8 +407,8 @@ int OpenImages(const char* path, int flags)
             fread(&value2, 1, 2, file);
             g_images[i].m_width = width;
             g_images[i].m_height = height;
-            g_images[i].m_unk0x10 = value1;
-            g_images[i].m_unk0x14 = value2;
+            g_images[i].m_originX = value1;
+            g_images[i].m_originY = value2;
             AllocateImage(i);
             LockImage(i, &pitch);
             char* line = (char*)g_images[i].m_pixels;

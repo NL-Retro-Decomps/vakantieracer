@@ -29,12 +29,12 @@
 // These two are functions, because MakeOpponents gets other code without them.
 inline void SetObjectBits(int object, int bits)
 {
-    g_objects[object].m_unk0x18 |= bits;
+    g_objects[object].m_flags |= bits;
 }
 
 inline void SetAlwaysHandled(int object, int value)
 {
-    g_objects[object].m_unk0x64 = value;
+    g_objects[object].m_isAlwaysHandled = value;
 }
 
 // Nothing that was found calls it, and it does nothing with the chunks it works out.
@@ -97,7 +97,7 @@ void MakeOpponents()
         }
         int object = MakeCar(name, chunk, lane, side, 1, HandleRacer, mesh_damage_collision_func, CAR_OPPONENT);
         AddAi(object, behavior, GetLaneWaypoint(chunk, lane, side), lane);
-        g_objects[object].m_unk0x5c = 0;
+        g_objects[object].m_isOnTrack = 0;
         switch (car)
         {
         case 0:
@@ -119,7 +119,7 @@ void MakeOpponents()
         g_racers[i].m_object = object;
         g_racers[i].m_isFinished = 0;
         g_racers[i].m_unk0x14 = 0;
-        g_racers[i].m_unk0x00 = car;
+        g_racers[i].m_car = car;
         Log("racer car added, object nr. = %d.\n", object);
         car++;
     }

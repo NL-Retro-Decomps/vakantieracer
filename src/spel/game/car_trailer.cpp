@@ -87,10 +87,10 @@ int Trailer::Attach(int object, int puller, float spring, float damper)
     Snap(m_puller);
     m_damper = 8000.0f;
     m_spring = 16000.0f;
-    g_objects[m_puller].m_unk0x40 = object;
-    g_objects[object].m_unk0x44 = m_puller;
-    g_objects[object].m_unk0x40 = -1;
-    g_objects[object].m_unk0x64 = 1;
+    g_objects[m_puller].m_trailer = object;
+    g_objects[object].m_parent = m_puller;
+    g_objects[object].m_trailer = -1;
+    g_objects[object].m_isAlwaysHandled = 1;
     EnableBlending();
     D3DLVERTEX vertex = g_meshes[g_objectTypes[g_objects[object].GetSubObject(8)].m_mesh].GetVertex(0);
     m_shadowAlpha = RGBA_GETALPHA(vertex.color);
@@ -100,8 +100,8 @@ int Trailer::Attach(int object, int puller, float spring, float damper)
 // FUNCTION: SPEL 0x0041ee80
 void Trailer::Detach()
 {
-    g_objects[m_puller].m_unk0x40 = -1;
-    g_objects[m_object].m_unk0x44 = -1;
+    g_objects[m_puller].m_trailer = -1;
+    g_objects[m_object].m_parent = -1;
     m_object = -1;
     m_puller = -1;
     m_damper = 0.0f;
@@ -147,14 +147,14 @@ int Trailer::Handle()
             if (distance > 25.0f)
             {
                 m_isHitched = false;
-                g_objects[m_object].m_unk0x18 |= 8;
+                g_objects[m_object].m_flags |= 8;
                 if ((g_objects[m_object].m_turnSpeed) > 2.0f)
                     g_objects[m_object].GetTurnSpeed().y = 2.0f;
                 else if (g_objects[m_object].m_turnSpeed < -2.0f)
                     g_objects[m_object].GetTurnSpeed().y = -2.0f;
                 return 0;
             }
-            g_objects[m_object].m_unk0x18 |= 8;
+            g_objects[m_object].m_flags |= 8;
         }
         if (fabs(angle) > 1024.0)
         {
@@ -206,13 +206,13 @@ int Trailer::Handle()
         if (m_looseTime > 2.0f)
         {
             Snap(m_puller);
-            g_objects[m_object].m_unk0x18 |= 8;
+            g_objects[m_object].m_flags |= 8;
             m_looseTime = 0.0f;
         }
         else
             m_looseTime += g_timing.GetElapsed();
     }
-    if (!(g_objects[m_object].m_unk0x18 & 4))
+    if (!(g_objects[m_object].m_flags & 4))
         Pull();
     HandleSteeredWheels(m_object, 1);
     Fade();
@@ -224,8 +224,8 @@ int Trailer::Handle()
 // FUNCTION: SPEL 0x0041f720
 void Trailer::Snap(int puller)
 {
-    g_objects[m_object].m_unk0x44 = puller;
-    g_objects[puller].m_unk0x40 = m_object;
+    g_objects[m_object].m_parent = puller;
+    g_objects[puller].m_trailer = m_object;
     float pullerLength = ((float)sqrt(m_pullerHitch.x * m_pullerHitch.x + m_pullerHitch.z * m_pullerHitch.z));
     float ownLength = ((float)sqrt(m_ownHitch.x * m_ownHitch.x + m_ownHitch.z * m_ownHitch.z));
     float length = pullerLength + ownLength;
@@ -251,8 +251,8 @@ void Trailer::Snap(int puller)
 void Trailer::StopGhost()
 {
     int alpha = g_objects[m_object].GetVertexColor() >> 24;
-    if (alpha >= 128 && (g_objects[m_object].m_unk0x18 & 8) && IsObjectClear(m_object) == true)
-        g_objects[m_object].m_unk0x18 ^= 8;
+    if (alpha >= 128 && (g_objects[m_object].m_flags & 8) && IsObjectClear(m_object) == true)
+        g_objects[m_object].m_flags ^= 8;
 }
 
 // FUNCTION: SPEL 0x0041fa80
@@ -326,7 +326,7 @@ void Trailer::Fade()
     int green = RGBA_GETGREEN(color);
     int blue = RGBA_GETBLUE(color);
     int alpha = RGBA_GETALPHA(color);
-    if ((g_objects[m_object].m_unk0x18 & 8) && m_isHitched == true)
+    if ((g_objects[m_object].m_flags & 8) && m_isHitched == true)
     {
         if (alpha > 128)
         {
@@ -362,7 +362,7 @@ void Trailer::Fade()
         g_objectTypes[g_objects[m_object].GetSubObject(7)].m_isVisible = false;
         if (m_looseTime > 0.0f)
         {
-            g_objects[m_object].m_unk0x3c = -1;
+            g_objects[m_object].m_shadowType = -1;
             alpha = (float)alpha - g_timing.GetElapsed() * 128.0f;
             if (alpha < 0)
                 alpha = 0;
@@ -430,7 +430,7 @@ int MakeTrailer(int object, std::string name)
                              g_objectTypes[g_objects[object].m_type].GetAngles(), list, 0, HandleTrailer, 0, 0, 0);
     if (index <= -1)
         return -1;
-    g_objects[index].m_unk0x18 = 0x1f;
+    g_objects[index].m_flags = 0x1f;
     g_objects[index].m_chunk = g_objects[object].m_chunk;
     g_objects[index].m_handler = DropOnGround;
     g_objects[index].m_getForce = GetTrailerForce;

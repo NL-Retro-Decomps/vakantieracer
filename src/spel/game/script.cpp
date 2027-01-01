@@ -287,14 +287,14 @@ void SetEffectDuration(int* bonus, ScriptValue* value)
 // FUNCTION: SPEL 0x0045b300
 ScriptValue GetActive(int* bonus)
 {
-    return g_objects[*bonus].m_unk0x50;
+    return g_objects[*bonus].m_isVisible;
 }
 
 // FUNCTION: SPEL 0x0045b340
 void SetActive(int* bonus, ScriptValue* value)
 {
     Object* object = &g_objects[*bonus];
-    object->m_unk0x50 = value->GetInt();
+    object->m_isVisible = value->GetInt();
 }
 
 // FUNCTION: SPEL 0x0045b370

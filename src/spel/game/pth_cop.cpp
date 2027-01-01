@@ -32,8 +32,8 @@ void InitCopPath(int path)
     SetObjectSound(object, "POLITIE_SIRENE");
     SetObjectBody(object, Vector3(0.0f, 0.0f, 0.0f), 0.0f, 1200.0f, 0.2f, 4.0f, 1.0f);
     AddMovingObject(object);
-    g_objects[object].m_unk0x5c = 1;
-    g_objects[object].m_unk0x58 = 0;
+    g_objects[object].m_isOnTrack = 1;
+    g_objects[object].m_isOn = 0;
     g_objects[object].m_handler = DropOnGround;
     if (path < 0 || path >= g_pathCount)
         FatalError("%s (%d) Path does not exist! \nPath: %d, paths available: %d", SOURCE, 73, path, g_pathCount);
@@ -61,7 +61,7 @@ int StartCopPath(int path)
         position.z = g_paths[FindPath(path)].m_points[0].m_z;
         g_objectTypes[g_objects[object].m_type].m_position = position;
         g_objects[object].m_handler = DropOnGround;
-        g_objects[object].m_unk0x58 = 1;
+        g_objects[object].m_isOn = 1;
         SetSiren(object, 1);
         AddWaitingCop(object, path);
     }

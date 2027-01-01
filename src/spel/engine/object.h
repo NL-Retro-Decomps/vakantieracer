@@ -22,34 +22,34 @@ struct Object
         Clear();
         ClearBody();
         ClearSubObjects();
-        m_unk0xd8 = -1;
-        m_unk0xdc = -1;
-        m_unk0xe0 = -1;
-        m_unk0x40 = -1;
-        m_unk0x44 = -1;
+        m_damageFrame = -1;
+        m_originalMesh = -1;
+        m_damagedMesh = -1;
+        m_trailer = -1;
+        m_parent = -1;
     }
 
     void Clear()
     {
         m_hasBody = 0;
-        m_unk0x1c = 0;
+        m_usesBothSides = 0;
         m_frameScript = 0;
         m_type = -1;
         m_ai = -1;
         m_state = 0;
         m_sample = 0;
-        m_unk0x68 = 0;
-        m_unk0x50 = 1;
-        m_unk0x70 = 0;
-        m_unk0x58 = 1;
+        m_update = 0;
+        m_isVisible = 1;
+        m_collisionHandler = 0;
+        m_isOn = 1;
         m_handler = 0;
         m_getForce = 0;
         m_isOpposite = 0;
         m_fadeOutTime = 0.0f;
-        m_unk0x5c = 0;
-        m_unk0x64 = 0;
+        m_isOnTrack = 0;
+        m_isAlwaysHandled = 0;
         m_waypoint = 0;
-        m_unk0x3c = -1;
+        m_shadowType = -1;
         m_color = -1;
     }
 
@@ -59,7 +59,7 @@ struct Object
         m_inverseInertia = 0.0f;
         m_restitution = 1.0f;
         m_sideSpeed = 0.0f;
-        m_unk0xb4 = 0.0f;
+        m_upSpeed = 0.0f;
         m_speed = 0.0f;
         m_pitchSpeed = 0.0f;
         m_turnSpeed = 0.0f;
@@ -135,33 +135,33 @@ struct Object
     std::string m_name;
     ScriptFunction* m_frameScript;
     int m_hasBody;
-    int m_unk0x18; // bits
-    int m_unk0x1c;
+    int m_flags; // bits
+    int m_usesBothSides;
     int m_type;
     int m_ai; // in g_aiStates
     int m_state; // what the handler of its kind is doing with it
     int m_sample;
     int m_chunk;
-    int m_unk0x34;
+    int m_previousChunk;
     int m_waypoint;
-    int m_unk0x3c; // the object type of its shadow, or -1
-    int m_unk0x40; // of a car: its trailer, or -1
-    int m_unk0x44; // of a trailer: the car in front, or -1
+    int m_shadowType; // the object type of its shadow, or -1
+    int m_trailer; // of a car: its trailer, or -1; a loose part can be in it too, so the name is likely
+    int m_parent; // of a trailer: the car in front, or -1
     unsigned int m_color;
     int m_isOpposite; // 1 on the lanes against the chunks
-    int m_unk0x50; // of a bonus: whether it is active
+    int m_isVisible; // of a bonus: whether it is active
     union
     {
         float m_fadeOutTime; // of a bonus
         float m_gravity;     // of an object that was hit
     };
-    int m_unk0x58; // 1 while it moves
-    int m_unk0x5c;
+    int m_isOn; // 1 while it moves
+    int m_isOnTrack;
     int m_isHit;
-    int m_unk0x64;
-    int (*m_unk0x68)(int object);
+    int m_isAlwaysHandled;
+    int (*m_update)(int object);
     int (*m_handler)(int object);
-    int (*m_unk0x70)(int object); // called when it starts to hit something
+    int (*m_collisionHandler)(int object); // called when it starts to hit something
     void (*m_getForce)(MotionState* state, int object);
     int m_subObjects[SUB_OBJECT_COUNT];
     int m_subObjectCount;
@@ -181,7 +181,7 @@ struct Object
         float m_effectDuration; // of a bonus
     };
     float m_sideSpeed;
-    float m_unk0xb4;
+    float m_upSpeed;
     float m_speed;
     float m_pitchSpeed;
     float m_turnSpeed;
@@ -194,9 +194,9 @@ struct Object
         float m_torque;
         float m_hasEffect; // of a bonus: 1 until its effect ends
     };
-    int m_unk0xd8;
-    int m_unk0xdc; // its mesh when that can be damaged, or -1
-    int m_unk0xe0; // a copy of that mesh
+    int m_damageFrame;
+    int m_originalMesh; // its mesh when that can be damaged, or -1
+    int m_damagedMesh; // a copy of that mesh
 };
 
 int DoObjectsTouch(int object, int other); // 0x0047cc30

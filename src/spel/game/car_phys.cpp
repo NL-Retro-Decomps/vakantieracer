@@ -114,23 +114,23 @@ int MoveWheels(unsigned int object)
             if (next > points[i].y + 25.0f)
                 height = next = points[i].y - radius;
             if (points[i].y - radius > height)
-                g_objectTypes[wheel].m_unk0x5c.y -= time * 200.0f;
-            float y = time * g_objectTypes[wheel].m_unk0x5c.y + points[i].y;
+                g_objectTypes[wheel].m_velocity.y -= time * 200.0f;
+            float y = time * g_objectTypes[wheel].m_velocity.y + points[i].y;
             if (y - radius <= next)
             {
                 g_wheelsOnGround[car]++;
-                g_objectTypes[wheel].m_unk0x5c.y = next - height;
-                g_objectTypes[wheel].m_unk0x5c.y /= time;
-                if (g_objectTypes[wheel].m_unk0x5c.y >= 0.0f)
+                g_objectTypes[wheel].m_velocity.y = next - height;
+                g_objectTypes[wheel].m_velocity.y /= time;
+                if (g_objectTypes[wheel].m_velocity.y >= 0.0f)
                 {
                     if (height + 1.8f <= next)
                     {
-                        if (g_objectTypes[wheel].m_unk0x5c.y > 10.0f)
-                            g_objectTypes[wheel].m_unk0x5c.y = 10.0f;
-                        g_objectTypes[wheel].m_unk0x5c.y *= (g_objects[object].m_speed * 0.015f);
+                        if (g_objectTypes[wheel].m_velocity.y > 10.0f)
+                            g_objectTypes[wheel].m_velocity.y = 10.0f;
+                        g_objectTypes[wheel].m_velocity.y *= (g_objects[object].m_speed * 0.015f);
                     }
                     else
-                        g_objectTypes[wheel].m_unk0x5c.y *= 0.25f;
+                        g_objectTypes[wheel].m_velocity.y *= 0.25f;
                 }
                 y = next + radius;
             }
@@ -241,27 +241,27 @@ int UpdateSuspension(int object)
             float next = g_chunks[chunks[i]].GetTriangleHeight(points[i], kind, triangle);
             if (next > points[i].y + 25.0f && g_gameState != 1)
                 height = next = points[i].y - radius;
-            float& fall = g_objectTypes[wheel].m_unk0x5c.z;
+            float& fall = g_objectTypes[wheel].m_velocity.z;
             float y = g_timing.GetElapsed() * fall + points[i].y;
             fall -= (g_timing.GetElapsed()) * 200.0f;
             if (IsKeyDown('F') && object == g_playerObject)
                 g_springs[first + i] = 1.0f;
             if (y - g_springs[first + i] > next + 0.5f)
             {
-                g_objectTypeArray[wheel].m_unk0x5c.y -= (g_timing.GetElapsed()) * 200.0f;
-                force = -g_springData[i].m_damping * g_objectTypes[wheel].m_unk0x5c.y -
+                g_objectTypeArray[wheel].m_velocity.y -= (g_timing.GetElapsed()) * 200.0f;
+                force = -g_springData[i].m_damping * g_objectTypes[wheel].m_velocity.y -
                         g_springData[i].m_stiffness * g_springs[first + i];
-                g_objectTypeArray[wheel].m_unk0x5c.y += (g_timing.GetElapsed()) * force;
-                g_springs[first + i] -= g_timing.GetElapsed() * g_objectTypes[wheel].m_unk0x5c.y;
+                g_objectTypeArray[wheel].m_velocity.y += (g_timing.GetElapsed()) * force;
+                g_springs[first + i] -= g_timing.GetElapsed() * g_objectTypes[wheel].m_velocity.y;
                 if (g_springs[first + i] > 2.5f)
                 {
                     g_springs[first + i] = 2.5f;
-                    g_objectTypes[wheel].m_unk0x5c.y = 0.0f;
+                    g_objectTypes[wheel].m_velocity.y = 0.0f;
                 }
                 if (g_springs[first + i] < -2.5f)
                 {
                     g_springs[first + i] = -2.5f;
-                    g_objectTypes[wheel].m_unk0x5c.y = 0.0f;
+                    g_objectTypes[wheel].m_velocity.y = 0.0f;
                 }
                 points[i].y = y;
                 g_objectTypeArray[g_objects[object].GetSubObject(i)].m_position.y = radius - g_springs[first + i];
@@ -273,28 +273,28 @@ int UpdateSuspension(int object)
             else
             {
                 g_wheelsOnGround[car]++;
-                g_objectTypes[wheel].m_unk0x5c.z = next - height;
-                g_objectTypeArray[wheel].m_unk0x5c.z /= g_timing.GetElapsed();
-                if (g_objectTypes[wheel].m_unk0x5c.z > 0.0f)
+                g_objectTypes[wheel].m_velocity.z = next - height;
+                g_objectTypeArray[wheel].m_velocity.z /= g_timing.GetElapsed();
+                if (g_objectTypes[wheel].m_velocity.z > 0.0f)
                 {
-                    g_objectTypes[wheel].m_unk0x5c.z =
-                        g_objects[object].m_speed * g_objectTypes[wheel].m_unk0x5c.z * (1.0f / 65.0f);
-                    if (g_objectTypes[wheel].m_unk0x5c.z > 60.0f)
-                        g_objectTypes[wheel].m_unk0x5c.z = 60.0f;
+                    g_objectTypes[wheel].m_velocity.z =
+                        g_objects[object].m_speed * g_objectTypes[wheel].m_velocity.z * (1.0f / 65.0f);
+                    if (g_objectTypes[wheel].m_velocity.z > 60.0f)
+                        g_objectTypes[wheel].m_velocity.z = 60.0f;
                 }
-                force = -g_springData[i].m_damping * g_objectTypes[wheel].m_unk0x5c.y -
+                force = -g_springData[i].m_damping * g_objectTypes[wheel].m_velocity.y -
                         g_springData[i].m_stiffness * g_springs[first + i];
-                g_objectTypeArray[wheel].m_unk0x5c.y += (g_timing.GetElapsed()) * force;
-                g_springs[first + i] += g_timing.GetElapsed() * g_objectTypes[wheel].m_unk0x5c.y;
+                g_objectTypeArray[wheel].m_velocity.y += (g_timing.GetElapsed()) * force;
+                g_springs[first + i] += g_timing.GetElapsed() * g_objectTypes[wheel].m_velocity.y;
                 if (g_springs[first + i] > 2.5f)
                 {
                     g_springs[first + i] = 2.5f;
-                    g_objectTypes[wheel].m_unk0x5c.y = -g_objectTypes[wheel].m_unk0x5c.y;
+                    g_objectTypes[wheel].m_velocity.y = -g_objectTypes[wheel].m_velocity.y;
                 }
                 if (g_springs[first + i] < -2.5f)
                 {
                     g_springs[first + i] = -2.5f;
-                    g_objectTypes[wheel].m_unk0x5c.y = -g_objectTypes[wheel].m_unk0x5c.y;
+                    g_objectTypes[wheel].m_velocity.y = -g_objectTypes[wheel].m_velocity.y;
                 }
                 points[i].y = next + g_springs[first + i];
                 g_objectTypeArray[g_objects[object].GetSubObject(i)].m_position.y = radius - g_springs[first + i];

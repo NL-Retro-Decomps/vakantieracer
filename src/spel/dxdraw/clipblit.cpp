@@ -279,8 +279,8 @@ void DrawImage(int screen, int image, int x, int y, int flags)
         height = g_images[image].m_height;
         if (!(flags & DRAW_FROM_CORNER))
         {
-            x -= g_images[image].m_unk0x10;
-            y -= g_images[image].m_unk0x14;
+            x -= g_images[image].m_originX;
+            y -= g_images[image].m_originY;
         }
         char* pixels = (char*)g_images[image].m_pixels;
         if (flags & DRAW_CLIPPED)
@@ -353,8 +353,8 @@ void DrawImage(int screen, int image, int x, int y, int flags)
         height = g_images[image].m_height;
         if (!(flags & DRAW_FROM_CORNER))
         {
-            x -= g_images[image].m_unk0x10;
-            y -= g_images[image].m_unk0x14;
+            x -= g_images[image].m_originX;
+            y -= g_images[image].m_originY;
         }
         if (!g_hasClipLimits)
             FatalError(" %s(%d) : no clipping limit set\n", SOURCE, 866);

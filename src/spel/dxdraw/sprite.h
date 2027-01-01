@@ -18,8 +18,8 @@ struct Image
     IDirectDrawSurface* m_surface;
     int m_width;
     int m_height;
-    int m_unk0x10;
-    int m_unk0x14;
+    int m_originX;
+    int m_originY;
     int m_allocType;
     int m_isAllocated;
 };

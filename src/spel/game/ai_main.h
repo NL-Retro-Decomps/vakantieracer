@@ -26,7 +26,7 @@ struct t_ai_state
 {
     int m_waypoint;
     int m_previousWaypoint;
-    int m_unk0x08;
+    int m_state;
     float m_waypointTime; // since the change to m_waypoint
     int m_unk0x10;
     int m_chosenLane;
@@ -44,10 +44,10 @@ struct t_ai_state
     int m_unk0x44;
     int m_unk0x48;
     int m_unk0x4c;
-    float m_unk0x50;
+    float m_recoveryTime;
     int m_unk0x54;
     int m_collisionCount; // -1 after too many
-    float m_unk0x5c;
+    float m_topSpeedFactor;
     int m_chunksDriven; // for the places in the race
     int m_chunk;
     int m_unk0x68;

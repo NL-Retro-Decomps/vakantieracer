@@ -81,8 +81,8 @@ int IsBehind(int object, Vector3 position)
 {
     int waypoint = g_objects[object].m_waypoint;
     int next;
-    if ((next = g_waypoints[waypoint].m_unk0x14) < 0 && (next = g_waypoints[waypoint].m_unk0x1c) < 0 &&
-        (next = g_waypoints[waypoint].m_unk0x18) < 0 && (next = g_waypoints[waypoint].m_behind) < 0)
+    if ((next = g_waypoints[waypoint].m_ahead) < 0 && (next = g_waypoints[waypoint].m_left) < 0 &&
+        (next = g_waypoints[waypoint].m_right) < 0 && (next = g_waypoints[waypoint].m_behind) < 0)
     {
         int bearing = GetBearing(object, position);
         return bearing >= 1024 && bearing < 3072;

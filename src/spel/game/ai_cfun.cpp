@@ -118,9 +118,9 @@ int GetBearing(int object, Vector3 position)
 // FUNCTION: SPEL 0x00402050
 int IsPlayerBehindLeader(int record)
 {
-    if (g_aiRecords[record].m_unk0x58 > 1.0f)
+    if (g_aiRecords[record].m_timer > 1.0f)
     {
-        g_aiRecords[record].m_unk0x58 = 0.0f;
+        g_aiRecords[record].m_timer = 0.0f;
         return 0;
     }
     int object = g_aiRecords[record].m_object;
@@ -149,9 +149,9 @@ int IsRandomMoment(int record)
     if (!g_racers[record].m_position && g_objects[g_aiRecords[record].m_object].m_speed >= 30.0f)
     {
         float chance = g_timing.GetElapsed() * 50.0f;
-        if (rand() % 100 < chance && g_aiRecords[record].m_unk0x58 < 1.0f)
+        if (rand() % 100 < chance && g_aiRecords[record].m_timer < 1.0f)
             return 1;
-        g_aiRecords[record].m_unk0x58 = 0.0f;
+        g_aiRecords[record].m_timer = 0.0f;
     }
     return 0;
 }
@@ -219,12 +219,12 @@ int IsTargetCaught(int record)
 // FUNCTION: SPEL 0x00402450
 int IsHoldOver(int record)
 {
-    if (g_aiRecords[record].m_unk0x58 < 4.0f)
+    if (g_aiRecords[record].m_timer < 4.0f)
     {
-        g_aiRecords[record].m_unk0x58 += g_timing.GetElapsed();
+        g_aiRecords[record].m_timer += g_timing.GetElapsed();
         return 0;
     }
-    g_aiRecords[record].m_unk0x58 = 0.0f;
+    g_aiRecords[record].m_timer = 0.0f;
     SetSiren(g_aiRecords[record].m_object, 0);
     return 1;
 }
@@ -308,10 +308,10 @@ int GivesUp(int record)
         time = g_chaseTimeEasy;
     else
         time = g_chaseTimeHard;
-    g_aiRecords[record].m_unk0x58 += g_timing.GetElapsed();
-    if (g_aiRecords[record].m_unk0x58 > time)
+    g_aiRecords[record].m_timer += g_timing.GetElapsed();
+    if (g_aiRecords[record].m_timer > time)
     {
-        g_aiRecords[record].m_unk0x58 = 0.0f;
+        g_aiRecords[record].m_timer = 0.0f;
         SetSiren(g_aiRecords[record].m_object, 0);
         SayCopGaveUp(g_aiRecords[record].m_target);
         return 1;
@@ -424,10 +424,10 @@ int Always(int record)
 // FUNCTION: SPEL 0x00402bb0
 int IsLoose(int record)
 {
-    if (g_aiRecords[record].m_unk0x60 > 2.5f)
+    if (g_aiRecords[record].m_unstuckTime > 2.5f)
     {
-        g_aiRecords[record].m_unk0x90 = 0.0f;
-        g_aiRecords[record].m_unk0x8c = 100.0f;
+        g_aiRecords[record].m_brake = 0.0f;
+        g_aiRecords[record].m_throttle = 100.0f;
         g_aiRecords[record].m_stateTime = -5.0f;
         return 1;
     }
@@ -475,13 +475,13 @@ int GetWantedBehavior(int record)
             int bearing = GetBearing(object, g_objectTypes[g_objects[g_playerObject].m_type].m_position);
             if (bearing > 512 && bearing < 1536)
             {
-                g_aiRecords[record].m_unk0x58 = 0.0f;
+                g_aiRecords[record].m_timer = 0.0f;
                 g_aiRecords[record].m_target = g_playerObject;
                 return 3;
             }
             if (bearing > 2560 && bearing < 3584)
             {
-                g_aiRecords[record].m_unk0x58 = 0.0f;
+                g_aiRecords[record].m_timer = 0.0f;
                 g_aiRecords[record].m_target = g_playerObject;
                 return 4;
             }

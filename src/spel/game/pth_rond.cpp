@@ -14,7 +14,7 @@ void InitRondPath(int path)
 {
     int list = g_animSystem.Find("e00_rond");
     int object = CreateObjectFromList(Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), list, 0, 0, 0, 0, 0);
-    g_objects[object].m_unk0x58 = 0;
+    g_objects[object].m_isOn = 0;
     g_paths[path].m_object = object;
 }
 
@@ -29,7 +29,7 @@ void FreeRondPath(int path)
 int StartRondPath(int path)
 {
     PathState state;
-    g_objects[g_paths[path].m_object].m_unk0x58 = 1;
+    g_objects[g_paths[path].m_object].m_isOn = 1;
     state.m_isRunning = 1;
     state.m_tension = 0.5f;
     state.m_camera = -1;
@@ -45,7 +45,7 @@ int StartRondPath(int path)
 void EndRondPath(PathState* state)
 {
     if (state->m_object != -1)
-        g_objects[state->m_object].m_unk0x58 = 0;
+        g_objects[state->m_object].m_isOn = 0;
 }
 
 // Moves the object one step, with its front along the path.

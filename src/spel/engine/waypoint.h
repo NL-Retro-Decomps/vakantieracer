@@ -19,9 +19,9 @@ struct Waypoint
     int m_flags;
     int m_type;
     Vector3 m_position;
-    int m_unk0x14;
-    int m_unk0x18;
-    int m_unk0x1c;
+    int m_ahead;
+    int m_right;
+    int m_left;
     int m_behind; // the waypoint behind this one, or -1
     int m_objectCount;
     int m_objects[10];

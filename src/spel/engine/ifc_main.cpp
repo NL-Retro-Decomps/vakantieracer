@@ -124,7 +124,7 @@ void SetCollisionDetection(int isOn)
 // FUNCTION: SPEL 0x00476b20
 void SetRoadHasOwnTextures(int value)
 {
-    g_road.m_unk0x9a = value;
+    g_road.m_hasOwnTextures = value;
 }
 
 // FUNCTION: SPEL 0x00476b30
@@ -193,9 +193,9 @@ void SetTrigger(int index, void (*trigger)(int object))
 // FUNCTION: SPEL 0x00476cd0
 void UpdateChunk(int object)
 {
-    g_objects[object].m_unk0x34 = g_objects[object].m_chunk;
+    g_objects[object].m_previousChunk = g_objects[object].m_chunk;
     Object& moved = g_objects[object];
-    moved.m_chunk = g_road.FindChunk(moved.m_unk0x34, g_objectTypes[moved.m_type].m_position);
+    moved.m_chunk = g_road.FindChunk(moved.m_previousChunk, g_objectTypes[moved.m_type].m_position);
 }
 
 // FUNCTION: SPEL 0x00476d40
@@ -300,10 +300,10 @@ void HandleObject(int object)
 // FUNCTION: SPEL 0x00477160
 void AddToWaypoint(int object, int unused)
 {
-    if (g_objects[object].m_chunk == -1 || g_objects[object].m_unk0x34 == -1)
+    if (g_objects[object].m_chunk == -1 || g_objects[object].m_previousChunk == -1)
         FatalError("(%s):%d Object not placed in a chunk\n", SOURCE, 494);
     int waypoint;
-    if (g_objects[object].m_unk0x1c)
+    if (g_objects[object].m_usesBothSides)
         waypoint = FindNearestWaypoint(object, -1);
     else
         waypoint = FindNearestWaypoint(object, g_objects[object].m_isOpposite);
@@ -330,12 +330,12 @@ void RemoveFromWaypoint(int object)
 void HandleTriggers(int object)
 {
     int first = g_objects[object].m_chunk;
-    int last = g_objects[object].m_unk0x34;
+    int last = g_objects[object].m_previousChunk;
     if (first == -1)
         FatalError("(%s):%d Object has illegal chunk index\n", SOURCE, 545);
-    if (g_objects[object].m_unk0x34 < g_objects[object].m_chunk)
+    if (g_objects[object].m_previousChunk < g_objects[object].m_chunk)
     {
-        if (g_objects[object].m_unk0x34 == 0 && g_objects[object].m_chunk == g_chunkCount - 1)
+        if (g_objects[object].m_previousChunk == 0 && g_objects[object].m_chunk == g_chunkCount - 1)
         {
             first = 0;
             last = g_objects[object].m_chunk;
@@ -343,19 +343,19 @@ void HandleTriggers(int object)
         else
         {
             first = g_objects[object].m_chunk;
-            last = g_objects[object].m_unk0x34;
+            last = g_objects[object].m_previousChunk;
         }
     }
-    if (g_objects[object].m_unk0x34 > g_objects[object].m_chunk)
+    if (g_objects[object].m_previousChunk > g_objects[object].m_chunk)
     {
-        if (g_objects[object].m_unk0x34 == g_chunkCount - 1 && g_objects[object].m_chunk == 0)
+        if (g_objects[object].m_previousChunk == g_chunkCount - 1 && g_objects[object].m_chunk == 0)
         {
             first = 0;
-            last = g_objects[object].m_unk0x34;
+            last = g_objects[object].m_previousChunk;
         }
         else
         {
-            first = g_objects[object].m_unk0x34;
+            first = g_objects[object].m_previousChunk;
             last = g_objects[object].m_chunk;
         }
     }

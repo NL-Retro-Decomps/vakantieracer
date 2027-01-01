@@ -82,17 +82,17 @@ void SteerWhileSliding(int record);             // 0x00418150
 // FUNCTION: SPEL 0x00401080
 void AiCar::ResetCar()
 {
-    m_unk0xb0 = 200.0f;
+    m_throttleRate = 200.0f;
     m_slideTime = 0.0f;
     m_slideTurn = 0.0f;
     m_slideStart = 0.0f;
     m_unk0xa8 = 0;
     m_isStopped = 0;
     m_steer = 0.0f;
-    m_unk0x8c = 0.0f;
-    m_unk0x90 = 0.0f;
+    m_throttle = 0.0f;
+    m_brake = 0.0f;
     m_gear = 0;
-    m_unk0x94 = 0;
+    m_isHandbrakeOn = 0;
     m_skill = 0.0f;
     m_unk0xb8 = 1.0f;
 }
@@ -178,9 +178,9 @@ float GetCatchUpSpeed(int record)
         return speed;
     }
 
-    if (g_aiRecords[record].m_unk0x14 == 2)
-        return g_aiCarData[g_racers[record].m_unk0x00].m_maxSpeed[1][5] - g_slowDownFactor;
-    if (g_aiRecords[record].m_unk0x14 != 1 && g_racers[record].m_position < g_playerPosition)
+    if (g_aiRecords[record].m_paceMode == 2)
+        return g_aiCarData[g_racers[record].m_car].m_maxSpeed[1][5] - g_slowDownFactor;
+    if (g_aiRecords[record].m_paceMode != 1 && g_racers[record].m_position < g_playerPosition)
     {
         for (int i = 0; i < g_opponentCount; i++)
         {
@@ -205,16 +205,16 @@ void HoldSpeed(int record, Vector3 position)
     GetAngleTo(g_aiRecords[record].m_object, position);
     if (g_objects[g_aiRecords[record].m_object].m_speed < 40.0f)
     {
-        g_aiRecords[record].m_unk0x8c += g_timing.GetElapsed() * 75.0f;
-        if (g_aiRecords[record].m_unk0x8c > 100.0f)
-            g_aiRecords[record].m_unk0x8c = 100.0f;
-        g_aiRecords[record].m_unk0x90 = 0.0f;
+        g_aiRecords[record].m_throttle += g_timing.GetElapsed() * 75.0f;
+        if (g_aiRecords[record].m_throttle > 100.0f)
+            g_aiRecords[record].m_throttle = 100.0f;
+        g_aiRecords[record].m_brake = 0.0f;
     }
     else if (record < OPPONENT_COUNT)
     {
-        g_aiRecords[record].m_unk0x90 += g_timing.GetElapsed() * 200.0f;
-        if (g_aiRecords[record].m_unk0x90 > 100.0f)
-            g_aiRecords[record].m_unk0x90 = 100.0f;
+        g_aiRecords[record].m_brake += g_timing.GetElapsed() * 200.0f;
+        if (g_aiRecords[record].m_brake > 100.0f)
+            g_aiRecords[record].m_brake = 100.0f;
     }
     else
         g_objects[g_aiRecords[record].m_object].m_speed = 40.0f;
@@ -296,7 +296,7 @@ int IsRacerBraking(int record)
 {
     if (record < 0 || record >= g_opponentCount)
         FatalError("(%s):%d Illegal index (%d) in FSM passed to IsRacerBraking function", SOURCE, 719, record);
-    if (g_aiRecords[record].m_unk0x8c != 100.0f)
+    if (g_aiRecords[record].m_throttle != 100.0f)
         return 1;
     return 0;
 }
@@ -324,17 +324,17 @@ void ControlSpeed(int record, int path)
             speed = g_objects[g_aiRecords[record].m_target].m_speed;
     if (speed > g_objects[g_aiRecords[record].m_object].m_speed)
     {
-        g_aiRecords[record].m_unk0x8c += g_timing.GetElapsed() * g_aiRecords[record].m_unk0xb0;
-        if (g_aiRecords[record].m_unk0x8c > 100.0f)
-            g_aiRecords[record].m_unk0x8c = 100.0f;
-        g_aiRecords[record].m_unk0x90 = 0.0f;
+        g_aiRecords[record].m_throttle += g_timing.GetElapsed() * g_aiRecords[record].m_throttleRate;
+        if (g_aiRecords[record].m_throttle > 100.0f)
+            g_aiRecords[record].m_throttle = 100.0f;
+        g_aiRecords[record].m_brake = 0.0f;
     }
     else
     {
-        g_aiRecords[record].m_unk0x90 += g_timing.GetElapsed() * 200.0f;
-        if (g_aiRecords[record].m_unk0x90 > 100.0f)
-            g_aiRecords[record].m_unk0x90 = 100.0f;
-        g_aiRecords[record].m_unk0x8c = 0.0f;
+        g_aiRecords[record].m_brake += g_timing.GetElapsed() * 200.0f;
+        if (g_aiRecords[record].m_brake > 100.0f)
+            g_aiRecords[record].m_brake = 100.0f;
+        g_aiRecords[record].m_throttle = 0.0f;
     }
 }
 
@@ -373,13 +373,13 @@ void DriveTo(int record, int path, Vector3 position)
 void DriveAiCar(int record)
 {
     int object = g_aiRecords[record].m_object;
-    if (g_aiRecords[record].m_unk0x64 <= 0.0f)
+    if (g_aiRecords[record].m_hitSlideTime <= 0.0f)
         SteerWhileSliding(record);
     else
     {
         g_objects[object].SlowSideways(0.25f);
         g_objects[object].SlowTurn(2.0f);
-        g_aiRecords[record].m_unk0x64 -= (g_timing.GetElapsed()); // the brackets are needed for the match
+        g_aiRecords[record].m_hitSlideTime -= (g_timing.GetElapsed()); // the brackets are needed for the match
     }
     Accelerate(record);
     RollCar(object);

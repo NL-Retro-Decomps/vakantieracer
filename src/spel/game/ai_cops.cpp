@@ -151,7 +151,7 @@ TacticStep::TacticStep()
 int UpdateCop(int object)
 {
     int record = FindAiRecord(object);
-    g_objects[object].m_unk0x18 |= 2;
+    g_objects[object].m_flags |= 2;
     g_objects[object].m_handler = DropOnGround;
     if (FindAiRecord(object) == -1)
     {
@@ -305,7 +305,7 @@ void CreateSpareCops()
         g_spareCops[i] = CreateObjectFromList(position, angle, list, 0, 0, mesh_damage_collision_func, 0, 29);
         SetObjectBody(g_spareCops[i], Vector3(0.0f, 0.0f, 0.0f), 0.0f, 1300.0f, 0.2f, 4.0f, 1.0f);
         AddMovingObject(g_spareCops[i]);
-        g_objects[g_spareCops[i]].m_unk0x58 = 0;
+        g_objects[g_spareCops[i]].m_isOn = 0;
         g_objects[g_spareCops[i]].m_handler = DropOnGround;
         AddCopLights(g_spareCops[i]);
     }
@@ -424,10 +424,10 @@ void FollowTarget(int record)
     DriveTo(record, path, position);
     if (g_objects[g_aiRecords[record].m_target].m_speed < g_objects[g_aiRecords[record].m_object].m_speed)
     {
-        g_aiRecords[record].m_unk0x8c = 0.0f;
-        g_aiRecords[record].m_unk0x90 += g_timing.GetElapsed() * 400.0f;
-        if (g_aiRecords[record].m_unk0x90 > 100.0f)
-            g_aiRecords[record].m_unk0x90 = 100.0f;
+        g_aiRecords[record].m_throttle = 0.0f;
+        g_aiRecords[record].m_brake += g_timing.GetElapsed() * 400.0f;
+        if (g_aiRecords[record].m_brake > 100.0f)
+            g_aiRecords[record].m_brake = 100.0f;
     }
     DriveAiCar(record);
     g_aiRecords[record].m_stateTime += g_timing.GetElapsed();
@@ -441,7 +441,7 @@ void CatchUpWithTarget(int record)
     int target = g_aiRecords[record].m_target;
     int path = ChoosePath(record);
     DriveTo(record, path, g_waypoints[g_pathOptions[path].m_waypoint].m_position);
-    g_aiRecords[record].m_unk0x94 = 0;
+    g_aiRecords[record].m_isHandbrakeOn = 0;
     if (g_aiRecords[record].m_tactic[g_aiRecords[record].m_step].m_code != STEP_ROAD_BLOCK &&
         g_aiRecords[record].m_tactic[g_aiRecords[record].m_step].m_code != STEP_HANDBRAKE)
     {
@@ -452,10 +452,10 @@ void CatchUpWithTarget(int record)
             extraSpeed = 0.0f;
         if (extraSpeed + g_objects[target].m_speed < g_objects[object].m_speed)
         {
-            g_aiRecords[record].m_unk0x8c = 0.0f;
-            g_aiRecords[record].m_unk0x90 += g_timing.GetElapsed() * 400.0f;
-            if (g_aiRecords[record].m_unk0x90 > 100.0f)
-                g_aiRecords[record].m_unk0x90 = 100.0f;
+            g_aiRecords[record].m_throttle = 0.0f;
+            g_aiRecords[record].m_brake += g_timing.GetElapsed() * 400.0f;
+            if (g_aiRecords[record].m_brake > 100.0f)
+                g_aiRecords[record].m_brake = 100.0f;
         }
     }
     DriveAiCar(record);
@@ -471,10 +471,10 @@ void HoldBack(int record)
     if (g_objects[g_aiRecords[record].m_target].m_speed - 5.0f <
         g_objects[g_aiRecords[record].m_object].m_speed)
     {
-        g_aiRecords[record].m_unk0x8c = 0.0f;
-        g_aiRecords[record].m_unk0x90 += g_timing.GetElapsed() * 400.0f;
-        if (g_aiRecords[record].m_unk0x90 > 100.0f)
-            g_aiRecords[record].m_unk0x90 = 100.0f;
+        g_aiRecords[record].m_throttle = 0.0f;
+        g_aiRecords[record].m_brake += g_timing.GetElapsed() * 400.0f;
+        if (g_aiRecords[record].m_brake > 100.0f)
+            g_aiRecords[record].m_brake = 100.0f;
     }
     DriveAiCar(record);
     g_aiRecords[record].m_stateTime += g_timing.GetElapsed();
@@ -500,7 +500,7 @@ void StepFront(int record)
     {
         g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
         FollowTarget(record);
-        g_aiRecords[record].m_unk0x0c += g_timing.GetElapsed();
+        g_aiRecords[record].m_stepTime += g_timing.GetElapsed();
     }
 }
 
@@ -522,7 +522,7 @@ void StepBeside(int record)
                 g_aiRecords[record].m_lanePreference = 2;
             else if (g_aiRecords[record].m_lanePreference == 2)
                 g_aiRecords[record].m_lanePreference = 1;
-            g_aiRecords[record].m_unk0x0c += g_timing.GetElapsed();
+            g_aiRecords[record].m_stepTime += g_timing.GetElapsed();
             return;
         }
     }
@@ -544,7 +544,7 @@ void StepSign(int record)
 {
     g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
     FollowTarget(record);
-    g_aiRecords[record].m_unk0x0c += g_timing.GetElapsed();
+    g_aiRecords[record].m_stepTime += g_timing.GetElapsed();
 }
 
 // The step MEGAPHONE.
@@ -553,7 +553,7 @@ void StepMegaphone(int record)
 {
     g_aiRecords[record].m_lanePreference = 0;
     FollowTarget(record);
-    g_aiRecords[record].m_unk0x0c += (g_timing.GetElapsed()); // the brackets are needed for the match
+    g_aiRecords[record].m_stepTime += (g_timing.GetElapsed()); // the brackets are needed for the match
     if (g_aiRecords[record].m_target == g_playerObject)
         g_copRadio.Say(5, g_playerObject);
 }
@@ -564,7 +564,7 @@ void StepStatus(int record)
 {
     g_aiRecords[record].m_lanePreference = 0;
     FollowTarget(record);
-    g_aiRecords[record].m_unk0x0c += g_timing.GetElapsed();
+    g_aiRecords[record].m_stepTime += g_timing.GetElapsed();
 }
 
 // The step INTO: drives into the side of the target.
@@ -580,7 +580,7 @@ void StepInto(int record)
         {
             g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
             FollowTarget(record);
-            g_aiRecords[record].m_unk0x0c += g_timing.GetElapsed();
+            g_aiRecords[record].m_stepTime += g_timing.GetElapsed();
             return;
         }
     }
@@ -626,9 +626,9 @@ void PlaceSpareCops(int chunk)
             lane = 0;
         waypoint = GetLaneWaypoint(chunk, lane, side);
         g_objectTypes[g_objects[g_spareCops[0]].m_type].m_position = g_waypoints[waypoint].m_position;
-        g_objects[g_spareCops[0]].m_unk0x58 = 1;
+        g_objects[g_spareCops[0]].m_isOn = 1;
         g_objects[g_spareCops[0]].m_chunk = chunk;
-        g_objects[g_spareCops[0]].m_unk0x18 |= 1;
+        g_objects[g_spareCops[0]].m_flags |= 1;
         g_objects[g_spareCops[0]].m_waypoint = waypoint;
         AddRoadBlockCop(g_spareCops[0], g_playerObject);
         g_copRadio.Say(4, g_playerObject);
@@ -637,28 +637,28 @@ void PlaceSpareCops(int chunk)
     {
         waypoint = GetLaneWaypoint(chunk, 0, side);
         g_objectTypes[g_objects[g_spareCops[0]].m_type].m_position = g_waypoints[waypoint].m_position;
-        g_objects[g_spareCops[0]].m_unk0x58 = 1;
+        g_objects[g_spareCops[0]].m_isOn = 1;
         g_objects[g_spareCops[0]].m_handler = DropOnGround;
         g_objects[g_spareCops[0]].m_chunk = chunk;
         g_objects[g_spareCops[0]].m_waypoint = waypoint;
-        g_objects[g_spareCops[0]].m_unk0x18 |= 1;
+        g_objects[g_spareCops[0]].m_flags |= 1;
         waypoint = GetLaneWaypoint(chunk, 2, side);
         g_objectTypes[g_objects[g_spareCops[1]].m_type].m_position = g_waypoints[waypoint].m_position;
-        g_objects[g_spareCops[1]].m_unk0x58 = 1;
+        g_objects[g_spareCops[1]].m_isOn = 1;
         g_objects[g_spareCops[1]].m_chunk = chunk;
         g_objects[g_spareCops[1]].m_handler = DropOnGround;
         g_objects[g_spareCops[1]].m_waypoint = waypoint;
-        g_objects[g_spareCops[1]].m_unk0x18 |= 1;
+        g_objects[g_spareCops[1]].m_flags |= 1;
         AddRoadBlockCop(g_spareCops[0], g_playerObject);
         AddRoadBlockCop(g_spareCops[1], g_playerObject);
         g_copRadio.Say(4, g_playerObject);
     }
     for (int i = 0; i < SPARE_COP_COUNT; i++)
     {
-        if (g_objects[i].m_unk0x58 == 1)
+        if (g_objects[i].m_isOn == 1)
         {
             int current = g_objects[g_spareCops[i]].m_waypoint;
-            int next = g_waypoints[current].m_unk0x14;
+            int next = g_waypoints[current].m_ahead;
             if (next == -1)
                 next = g_waypoints[current].m_behind;
             if (next != -1)
@@ -702,7 +702,7 @@ void StepHandbrake(int record)
     int object = g_aiRecords[record].m_object;
     int target = g_aiRecords[record].m_target;
     int difference = GetChunkDifference(g_objects[object].m_chunk, g_objects[target].m_chunk);
-    if (difference < 2 && g_aiRecords[record].m_unk0x94 == 0)
+    if (difference < 2 && g_aiRecords[record].m_isHandbrakeOn == 0)
     {
         g_aiRecords[record].m_lanePreference = 0;
         CatchUpWithTarget(record);
@@ -710,7 +710,7 @@ void StepHandbrake(int record)
     }
     int lane = GetLane(g_objects[object].m_chunk, g_objects[object].m_waypoint);
     int targetLane = GetLane(g_objects[target].m_chunk, g_objects[target].m_waypoint);
-    if (lane != targetLane && g_aiRecords[record].m_unk0x94 != 1)
+    if (lane != targetLane && g_aiRecords[record].m_isHandbrakeOn != 1)
     {
         if (difference == 2)
         {
@@ -723,17 +723,17 @@ void StepHandbrake(int record)
             HoldBack(record);
         }
     }
-    else if (difference != 2 && g_aiRecords[record].m_unk0x94 != 1)
+    else if (difference != 2 && g_aiRecords[record].m_isHandbrakeOn != 1)
     {
         g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
         HoldBack(record);
     }
     else
     {
-        g_aiRecords[record].m_unk0x94 = 1;
+        g_aiRecords[record].m_isHandbrakeOn = 1;
         g_aiRecords[record].m_steer = 100.0f;
         SteerWhileSliding(record);
-        g_aiRecords[record].m_unk0x0c += g_timing.GetElapsed();
+        g_aiRecords[record].m_stepTime += g_timing.GetElapsed();
     }
 }
 
@@ -755,8 +755,8 @@ void StepPushing(int record)
                 g_aiRecords[record].m_lanePreference = 2;
             else if (g_aiRecords[record].m_lanePreference == 2)
                 g_aiRecords[record].m_lanePreference = 1;
-            g_aiRecords[record].m_unk0x0c += g_timing.GetElapsed();
-            g_aiRecords[record].m_unk0x58 += g_timing.GetElapsed();
+            g_aiRecords[record].m_stepTime += g_timing.GetElapsed();
+            g_aiRecords[record].m_timer += g_timing.GetElapsed();
             return;
         }
     }
@@ -764,13 +764,13 @@ void StepPushing(int record)
     {
         g_aiRecords[record].m_lanePreference = 0;
         HoldBack(record);
-        g_aiRecords[record].m_unk0x58 = 0.0f;
+        g_aiRecords[record].m_timer = 0.0f;
     }
     else
     {
         g_aiRecords[record].m_lanePreference = 0;
         CatchUpWithTarget(record);
-        g_aiRecords[record].m_unk0x58 = 0.0f;
+        g_aiRecords[record].m_timer = 0.0f;
     }
 }
 
@@ -814,11 +814,11 @@ void RunTactic(int record)
         FatalError("%s:%d Unknown tactic stage %d", SOURCE, 1614,
                    g_aiRecords[record].m_tactic[g_aiRecords[record].m_step]);
     }
-    if (g_aiRecords[record].m_tactic[g_aiRecords[record].m_step].m_value < g_aiRecords[record].m_unk0x0c)
+    if (g_aiRecords[record].m_tactic[g_aiRecords[record].m_step].m_value < g_aiRecords[record].m_stepTime)
     {
-        g_aiRecords[record].m_unk0x0c = 0.0f;
+        g_aiRecords[record].m_stepTime = 0.0f;
         g_aiRecords[record].m_step++;
-        g_aiRecords[record].m_unk0x94 = 0;
+        g_aiRecords[record].m_isHandbrakeOn = 0;
     }
 }
 
@@ -835,16 +835,16 @@ void GiveUp(int record)
 void DriveOff(int record)
 {
     int object = g_aiRecords[record].m_object;
-    g_objects[object].m_unk0x5c = 0;
+    g_objects[object].m_isOnTrack = 0;
     int path = ChoosePath(record);
     DriveTo(record, path, g_waypoints[g_pathOptions[path].m_waypoint].m_position);
-    g_aiRecords[record].m_unk0x94 = 0;
+    g_aiRecords[record].m_isHandbrakeOn = 0;
     if (g_objects[object].m_speed > 16.0f)
     {
-        g_aiRecords[record].m_unk0x8c = 0.0f;
-        g_aiRecords[record].m_unk0x90 += g_timing.GetElapsed() * 200.0f;
-        if (g_aiRecords[record].m_unk0x90 > 100.0f)
-            g_aiRecords[record].m_unk0x90 = 100.0f;
+        g_aiRecords[record].m_throttle = 0.0f;
+        g_aiRecords[record].m_brake += g_timing.GetElapsed() * 200.0f;
+        if (g_aiRecords[record].m_brake > 100.0f)
+            g_aiRecords[record].m_brake = 100.0f;
     }
     DriveAiCar(record);
     g_aiRecords[record].m_stateTime += g_timing.GetElapsed();
@@ -854,7 +854,7 @@ void DriveOff(int record)
 // FUNCTION: SPEL 0x00405520
 void EndChase(int record)
 {
-    g_objects[g_aiRecords[record].m_object].m_unk0x58 = 0;
+    g_objects[g_aiRecords[record].m_object].m_isOn = 0;
     if (g_aiRecords[record].m_target == g_playerObject)
     {
         g_timeSinceChase = 1.0f;
@@ -864,7 +864,7 @@ void EndChase(int record)
         int racer = FindAiRecord(g_aiRecords[record].m_target);
         if (racer == -1)
             FatalError("%s:%d Target object is not a racer", SOURCE, 1746);
-        g_aiRecords[racer].m_unk0x68 = 1.0f;
+        g_aiRecords[racer].m_timeSinceChase = 1.0f;
     }
     FreeAiRecord(record);
 }
@@ -900,8 +900,8 @@ void HoldRoadBlock(int record)
     if (GetChunkDifference(g_objects[object].m_chunk, g_objects[g_playerObject].m_chunk) < -g_visibleChunks)
     {
         FreeAiRecord(record);
-        g_objects[object].m_unk0x58 = 0;
-        g_objects[object].m_unk0x68 = 0;
+        g_objects[object].m_isOn = 0;
+        g_objects[object].m_update = 0;
     }
 }
 
@@ -911,7 +911,7 @@ void Arrest(int record)
 {
     int racer = -1;
     int i;
-    g_aiRecords[record].m_unk0x58 = 0.0f;
+    g_aiRecords[record].m_timer = 0.0f;
     if (g_aiRecords[record].m_target == g_playerObject)
     {
         if (g_gameState == 0)

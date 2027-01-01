@@ -352,7 +352,7 @@ void COverlayPortraits::AddPortraits()
     m_player->SetColor(color);
     for (int i = 0; i < g_opponentCount; i++)
     {
-        int car = g_racers[i].m_unk0x00;
+        int car = g_racers[i].m_car;
         name = GetElementName(car);
         CPortrait* portrait = new CPortrait(m_manager);
         if (!portrait)

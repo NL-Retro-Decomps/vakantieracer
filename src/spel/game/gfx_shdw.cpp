@@ -196,7 +196,7 @@ void DrawShadow(int object)
     if (!g_isHighColor)
         DrawCarShadow(object);
     else if (object == g_playerObject
-             || (object == g_objects[g_playerObject].m_unk0x40 && FindTrailer(object) != -1))
+             || (object == g_objects[g_playerObject].m_trailer && FindTrailer(object) != -1))
         DrawPlayerShadow(object);
     else
         DrawCarShadow(object);
@@ -293,7 +293,7 @@ void DrawCarShadow(int object)
 
     if (ChunkDistance(g_objects[g_playerObject].m_chunk, g_objects[object].m_chunk) <= 5)
     {
-        int shadow = g_objects[object].m_unk0x3c;
+        int shadow = g_objects[object].m_shadowType;
         int shadowMesh =
             g_meshItems[g_meshLists[g_objectTypes[shadow].m_list].m_items[g_objectTypes[shadow].m_index]].m_mesh;
         if (g_meshes[shadowMesh].m_vertexCount != 4)

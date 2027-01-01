@@ -585,7 +585,7 @@ void load_racer_info()
             FatalError("(load_racer_info) %s(%d) : No valid ini settings for racer %d", SOURCE, 490, i);
         if (get_ini_arguments_online(text, NULL) != 3)
             FatalError("(load_racer_info) %s(%d) : Invalid number of arguments for racer %d", SOURCE, 499, i);
-        g_racers[i].m_unk0x00 = get_ini_argument_value(0);
+        g_racers[i].m_car = get_ini_argument_value(0);
         g_racers[i].m_position = get_ini_argument_value(1);
         g_racers[i].m_time = get_ini_argument_value(2);
 
@@ -853,7 +853,7 @@ void WriteRacers()
             for (int i = 0; i < g_opponentCount; i++)
             {
                 sprintf(key, "%d", i);
-                sprintf(text, "%d,%d,%d", g_racers[i].m_unk0x00, g_racers[i].m_position, g_racers[i].m_time);
+                sprintf(text, "%d,%d,%d", g_racers[i].m_car, g_racers[i].m_position, g_racers[i].m_time);
                 write_ini_string_setting("RACERS", key, text);
                 sprintf(key, "DAM%d", i);
                 sprintf(text, "%d,%d,%d,%d,%d,%d,%d,%d", g_racers[i].m_damageMeshes[0],

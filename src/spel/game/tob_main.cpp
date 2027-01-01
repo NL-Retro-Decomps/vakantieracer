@@ -133,9 +133,9 @@ int TouchesPlayer(int object, int* other)
         *other = g_playerObject;
         return 1;
     }
-    if (g_objects[g_playerObject].m_unk0x40 != -1 && DoObjectsTouch(object, g_objects[g_playerObject].m_unk0x40))
+    if (g_objects[g_playerObject].m_trailer != -1 && DoObjectsTouch(object, g_objects[g_playerObject].m_trailer))
     {
-        *other = g_objects[g_playerObject].m_unk0x40;
+        *other = g_objects[g_playerObject].m_trailer;
         return 1;
     }
     return 0;
@@ -358,7 +358,7 @@ void SetObjectSource(int object, int type)
     {
         int sample = g_sndEngine.m_sources.Add(type);
         g_objects[object].m_sample = sample;
-        g_objects[object].m_unk0x64 = 1;
+        g_objects[object].m_isAlwaysHandled = 1;
     }
 }
 
@@ -417,7 +417,7 @@ void init_ot_animation(int object)
 {
     Log("init_ot_animation\n");
     g_animTypes.AddObject(object);
-    g_objects[object].m_unk0x64 = 1;
+    g_objects[object].m_isAlwaysHandled = 1;
 }
 
 // FUNCTION: SPEL 0x0043fc30
@@ -425,7 +425,7 @@ void init_ot_start_anim(int object)
 {
     Log("init_ot_start_anim\n");
     g_animTypes.AddObject(object);
-    g_objects[object].m_unk0x64 = 1;
+    g_objects[object].m_isAlwaysHandled = 1;
     g_startLights = 0;
 }
 

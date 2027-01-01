@@ -41,7 +41,7 @@ int AreObjectsNear(int object, int other)
     Vector3 offset = position - otherPosition;
     float range = GetMeshRadius(mesh) * 1.25f;
     range += GetMeshRadius(otherMesh) * 1.25f;
-    range += (g_objects[other].m_sideSpeed + g_objects[other].m_unk0xb4) * 0.5f;
+    range += (g_objects[other].m_sideSpeed + g_objects[other].m_upSpeed) * 0.5f;
     if ((offset.x * offset.x) + (offset.z * offset.z) < range * range)
         return 1;
     return 0;

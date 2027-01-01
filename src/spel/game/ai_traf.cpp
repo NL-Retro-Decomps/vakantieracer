@@ -136,22 +136,22 @@ void MoveTraffic(int object, int chunk, int unused)
             Vector3 position = GetLanePosition(place, lane, side);
             AlignWithRoad(object, place, direction);
             g_objectTypes[g_objects[object].m_type].m_position = position;
-            g_objects[object].m_unk0x34 = place;
+            g_objects[object].m_previousChunk = place;
             g_objects[object].m_chunk = place;
             SetChosenLane(object, lane);
             g_objects[object].m_waypoint = waypoint;
             g_aiStates[g_objects[object].m_ai].m_waypoint = waypoint;
             g_aiStates[g_objects[object].m_ai].m_previousWaypoint = waypoint;
             AddToWaypoint(object, 0);
-            g_objects[object].m_unk0x58 = 1;
+            g_objects[object].m_isOn = 1;
             g_trafficCars[record].m_state = 0;
             g_trafficCars[record].m_timer = 0.0f;
         }
         else
-            g_objects[object].m_unk0x58 = 0;
+            g_objects[object].m_isOn = 0;
     }
     else
-        g_objects[object].m_unk0x58 = 0;
+        g_objects[object].m_isOn = 0;
 }
 
 // Whether something is on the side of the road where the object drives.
@@ -226,15 +226,15 @@ int IsWaypointFree(int waypoint, int object, int always)
     }
     if (waypoint != -1)
     {
-        if (g_waypoints[waypoint].m_objectCount || g_waypoints[g_waypoints[waypoint].m_unk0x14].m_objectCount ||
+        if (g_waypoints[waypoint].m_objectCount || g_waypoints[g_waypoints[waypoint].m_ahead].m_objectCount ||
             g_waypoints[g_waypoints[waypoint].m_behind].m_objectCount)
             return 0;
-        int next = g_waypoints[waypoint].m_unk0x14;
+        int next = g_waypoints[waypoint].m_ahead;
         if (next != -1)
         {
             if (g_waypoints[next].m_objectCount)
                 return 0;
-            next = g_waypoints[next].m_unk0x14;
+            next = g_waypoints[next].m_ahead;
             if (next != -1 && g_waypoints[next].m_objectCount)
                 return 0;
         }
@@ -249,7 +249,7 @@ int IsWaypointFree(int waypoint, int object, int always)
         }
     }
     for (int i = 0; i < CAR_LIST_COUNT; i++)
-        if (g_carList[i].m_isUsed && g_objects[g_carList[i].m_object].m_unk0x58 &&
+        if (g_carList[i].m_isUsed && g_objects[g_carList[i].m_object].m_isOn &&
             AreObjectsNear(object, g_carList[i].m_object) && g_carList[i].m_object != object)
             return 0;
     return 1;
