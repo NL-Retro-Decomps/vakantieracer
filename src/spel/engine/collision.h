@@ -45,6 +45,7 @@ void GetEdgeNormal(Vector3* normal, int edge, Box* box, int angle);
 float SweepBox(int object, int* isHit, float time); // 0x0047d4a0
 
 void RecordCollision(Box* box, Box* other, BoxHit* hit);
+void DoNothing(Box* box, Box* other, BoxHit* hit);
 void ClearCollision();
 void HandleCollision();
 int IsCollision();
