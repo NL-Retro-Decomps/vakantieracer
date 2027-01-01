@@ -23,6 +23,13 @@ PushVariableInstruction::PushVariableInstruction(std::istream& in, ScriptLinks& 
     ReadLink(in, (ScriptSymbol**)&m_variable, links);
 }
 
+// The original has this at 0x004af4d0, as CallInstruction::Read.
+void PushVariableInstruction::Read(std::istream& in, ScriptLinks& links)
+{
+    ScriptInstruction::Read(in, links);
+    ReadLink(in, (ScriptSymbol**)&m_variable, links);
+}
+
 // FUNCTION: SPEL 0x004b0600
 void PushVariableInstruction::Write(std::ostream& out) const
 {

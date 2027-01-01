@@ -33,8 +33,7 @@ inline void WriteUnaryOperator(std::ostream& out, int operation)
     out.put(operation);
 }
 
-// BinaryInstruction has the same Write and Read. The linker kept these for both classes, so the other
-// two are only declared.
+// BinaryInstruction has the same Write and Read. The linker of the original kept these for both classes.
 // FUNCTION: SPEL 0x004af7f0
 void UnaryInstruction::Write(std::ostream& out) const
 {

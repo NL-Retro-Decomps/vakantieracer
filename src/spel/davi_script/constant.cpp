@@ -44,6 +44,16 @@ void ScriptConstant::Push(ScriptFrame& frame)
     frame.m_stack->Push(m_value);
 }
 
+// Nothing changes a constant, so the next three are empty. The original has these two at 0x0049e040 and
+// 0x004aac10, where the linker kept one empty function for everything with as many arguments.
+void ScriptConstant::Pop(ScriptFrame&)
+{
+}
+
+void ScriptConstant::Set(ScriptFrame&, const ScriptValue&)
+{
+}
+
 // FUNCTION: SPEL 0x004ad6b0
 void ScriptConstant::Update(int, ScriptFrame&, const ScriptValue&)
 {

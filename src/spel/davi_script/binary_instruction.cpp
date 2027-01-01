@@ -25,6 +25,21 @@ void ReadOperator(std::istream& in, int& operation)
     operation = in.get();
 }
 
+// The original has these two at 0x004af7f0 and 0x004af820, as those of UnaryInstruction.
+void BinaryInstruction::Write(std::ostream& out) const
+{
+    ScriptInstruction::Write(out);
+    WriteOperator(out, m_operator);
+    WriteType(out, m_type);
+}
+
+void BinaryInstruction::Read(std::istream& in, ScriptLinks& links)
+{
+    ScriptInstruction::Read(in, links);
+    ReadOperator(in, m_operator);
+    ReadType(in, m_type);
+}
+
 // The function only matches with the cast to the enum and with the default that does nothing.
 // FUNCTION: SPEL 0x004afda0
 std::string GetOperatorName(int operation)

@@ -117,17 +117,18 @@ def build(name):
         return True
     linked.unlink(missing_ok=True)
     exe.unlink(missing_ok=True)
-    # /FORCE:UNRESOLVED: a partly written program links, so that its functions can be compared.
     r = subprocess.run([str(MSVC), 'LINK', '/SUBSYSTEM:WINDOWS', '/DEBUG', '/DEBUGTYPE:CV', '/INCREMENTAL:NO',
-                        '/FORCE:UNRESOLVED', '/PDB:' + winpath(exe.with_suffix('.pdb')), '/OUT:' + winpath(exe),
+                        '/PDB:' + winpath(exe.with_suffix('.pdb')), '/OUT:' + winpath(exe),
                         *map(winpath, objs), *conf['libs']], capture_output=True, text=True)
     lines = [x for x in (r.stdout + r.stderr).splitlines() if x.strip()]
-    missing = [x for x in lines if 'LNK2001' in x or 'LNK2019' in x]
-    print('\n'.join(x for x in lines if x not in missing and 'LNK4088' not in x))
-    if not exe.exists():
+    if lines:
+        print('\n'.join(lines))
+    if r.returncode or not exe.exists():
+        exe.unlink(missing_ok=True)
+        print(f'{name}: the linker failed')
         return False
     linked.write_text(listing)
-    print(f'{name}: built {exe.relative_to(ROOT)}, {len(missing)} unresolved externals')
+    print(f'{name}: built {exe.relative_to(ROOT)}')
     return True
 
 
