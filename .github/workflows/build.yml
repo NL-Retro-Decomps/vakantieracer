@@ -12,9 +12,12 @@ name: Build and compare
 # inside a container without network. Branches of this repository (people with
 # write access) are built with all of their changes.
 #
-# The merge queue (merge_group) builds main with the queued pull requests merged
-# in. It can hold code from forks, so it is treated like a fork: main's scripts
-# (the queue's base) and only src/ from the queue commit. GitHub does take this
+# The merge queue (merge_group) builds main with the queued pull request merged
+# in. When that is a branch of this repository, it is built with all of its
+# changes, as it was before it entered the queue: source can need a compiler
+# option that only its own tools/build/build.py has. Anything else can hold code
+# from forks and is treated like a fork: main's scripts (the queue's base) and
+# only src/ from the queue commit. GitHub does take this
 # workflow file from the queue commit; CODEOWNERS makes a maintainer review any
 # change to .github/ before a pull request can enter the queue.
 #
@@ -28,8 +31,8 @@ name: Build and compare
 #    docs) passes at once, without a build.
 #  - A build of main doesn't build again what the merge queue just built: the
 #    queue entry's commit is the commit main moves to, so its report is main's.
-#    It builds when the pull request changed the tools (the queue builds with
-#    main's tools) or when there is no such report; without build inputs changed
+#    It builds when the pull request changed the tools (for a fork the queue
+#    builds with main's) or when there is no such report; without build inputs changed
 #    since the previous build of main, it takes that build's report.
 
 on:
@@ -110,18 +113,40 @@ jobs:
           echo "Built on main at $base"
           echo "sha=$base" >> "$GITHUB_OUTPUT"
 
+      # May the queue use the tools of what it builds? Only when the commit is
+      # exactly the queue's base with the head of one pull request merged in, and
+      # that pull request is a branch of this repository. In every other case, and
+      # when GitHub does not answer, it counts as a fork.
+      - name: Whose tools the merge queue uses
+        id: queue
+        if: github.event_name == 'merge_group'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.merge_group.base_sha }}
+          HEAD_REF: ${{ github.event.merge_group.head_ref }}
+        run: |
+          own=false
+          pr=$(printf '%s\n' "$HEAD_REF" | sed -n 's|^refs/heads/gh-readonly-queue/main/pr-\([0-9][0-9]*\)-[0-9a-f]*$|\1|p')
+          if [ -n "$pr" ]; then
+            head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" \
+                   --jq "select(.head.repo.full_name == \"$GITHUB_REPOSITORY\") | .head.sha") || head=
+            parents=$(git -C .pr cat-file -p HEAD | sed '/^$/q' | sed -n 's/^parent //p' | tr '\n' ' ')
+            if [ -n "$head" ] && [ "$parents" = "$BASE $head " ]; then own=true; fi
+          fi
+          echo "Pull request ${pr:-unknown}: with its own tools: $own"
+          echo "own=$own" >> "$GITHUB_OUTPUT"
+
       - name: Take the pull request's changes
         if: github.event_name == 'pull_request_target' || github.event_name == 'merge_group'
         env:
-          # The merge queue counts as a fork: it can hold fork code.
-          SAME_REPO: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository }}
+          SAME_REPO: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository || steps.queue.outputs.own == 'true' }}
         run: |
           if [ "$SAME_REPO" = true ]; then
             # A branch of this repository: everything, including the tools.
             find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .pr -exec rm -rf {} +
             (cd .pr && tar --exclude=./.git -cf - .) | tar -xf -
           else
-            # A fork or the merge queue: only regular files under src/, no links out of it.
+            # A fork: only regular files under src/, no links out of it.
             rm -rf src
             (cd .pr && find src -type f -print0 | tar --null -T - -cf -) | tar -xf -
           fi
