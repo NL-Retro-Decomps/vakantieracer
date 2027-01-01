@@ -119,7 +119,7 @@ void StartTankRepair()
     ResetTimer(2);
     g_tank.m_point = g_tank.m_pointCount - 1;
     if (g_turboLevel)
-        SetUnk0x0054d00c(100);
+        SetTurboAmount(100);
 }
 
 // FUNCTION: SPEL 0x0042a380
@@ -139,7 +139,7 @@ int UpdateTank()
         {
             if (IsTimerExpired(2))
             {
-                SubtractUnk0x0054cff8(10);
+                SubtractPlayerDamage(10);
                 SetTimerLimit(2, 200);
             }
         }

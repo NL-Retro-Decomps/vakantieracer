@@ -78,14 +78,14 @@ void ExitSound()
 void SetSoundVolume()
 {
     int groups = g_sndEngine.ParseGroups("MUSIC|COPS");
-    g_sndEngine.SetGroupVolume(~groups, GetUnk0x81());
+    g_sndEngine.SetGroupVolume(~groups, GetSfxVolumeSetting());
 }
 
 // FUNCTION: SPEL 0x0043c960
 void SetMusicVolume()
 {
     int group = g_sndEngine.GetGroup("MUSIC");
-    g_sndEngine.SetGroupVolume(group, GetUnk0x7d());
+    g_sndEngine.SetGroupVolume(group, GetMusicVolumeSetting());
 }
 
 // The copies of the arguments are needed for the match.
@@ -205,7 +205,7 @@ void StartMusic()
 {
     if (g_music < 0 || g_music >= g_musicCount)
         FatalError("%s (%d) Illegal index music (%d of %d)!", SOURCE, 381, g_music, g_musicCount);
-    if (GetUnk0x7d() > 0)
+    if (GetMusicVolumeSetting() > 0)
     {
         if (g_totalMemory > MUSIC_MEMORY)
         {
@@ -214,7 +214,7 @@ void StartMusic()
         }
         else
         {
-            SetUnk0x7d(0);
+            SetMusicVolumeSetting(0);
             Log("%d total memory: %d needed for music -> disabling music\n", g_totalMemory, MUSIC_MEMORY);
         }
     }
@@ -223,7 +223,7 @@ void StartMusic()
 // FUNCTION: SPEL 0x0043ced0
 void StopMusic()
 {
-    if (GetUnk0x7d())
+    if (GetMusicVolumeSetting())
     {
         int sample = FindSample(g_musicNames[g_music]);
         if (sample == -1)

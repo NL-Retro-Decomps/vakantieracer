@@ -111,7 +111,7 @@ void CheckTimeLeft()
 // FUNCTION: SPEL 0x00438e80
 void CheckPlayerDamage()
 {
-    if (GetUnk0x0054cff8() >= 99 && !g_gameState)
+    if (GetPlayerDamage() >= 99 && !g_gameState)
     {
         g_gameOverCause = 0;
         SetGameState(6);

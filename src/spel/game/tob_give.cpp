@@ -19,7 +19,7 @@ void EndMoney()
 // FUNCTION: SPEL 0x0043d060
 void GiveRepair()
 {
-    SubtractUnk0x0054cff8(30);
+    SubtractPlayerDamage(30);
 }
 
 // FUNCTION: SPEL 0x0043d070
@@ -28,13 +28,13 @@ void EndRepair()
 }
 
 // FUNCTION: SPEL 0x0043d080
-void GiveUnk0x0054d00c()
+void GiveTurbo()
 {
-    AddUnk0x0054d00c(10);
+    AddTurboAmount(10);
 }
 
 // FUNCTION: SPEL 0x0043d090
-void EndUnk0x0054d00c()
+void EndTurbo()
 {
 }
 

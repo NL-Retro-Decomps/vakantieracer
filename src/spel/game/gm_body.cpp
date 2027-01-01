@@ -176,37 +176,37 @@ int GetSoundBuffers()
 }
 
 // FUNCTION: SPEL 0x00433fa0
-void SetUnk0x7d(int value)
+void SetMusicVolumeSetting(int value)
 {
     g_settings.m_unk0x7d = value;
 }
 
 // FUNCTION: SPEL 0x00433fb0
-int GetUnk0x7d()
+int GetMusicVolumeSetting()
 {
     return g_settings.m_unk0x7d;
 }
 
 // FUNCTION: SPEL 0x00433fc0
-void SetUnk0x81(int value)
+void SetSfxVolumeSetting(int value)
 {
     g_settings.m_unk0x81 = value;
 }
 
 // FUNCTION: SPEL 0x00433fd0
-int GetUnk0x81()
+int GetSfxVolumeSetting()
 {
     return g_settings.m_unk0x81;
 }
 
 // FUNCTION: SPEL 0x00433fe0
-void SetUnk0x85(int value)
+void SetPoliceVolumeSetting(int value)
 {
     g_settings.m_unk0x85 = value;
 }
 
 // FUNCTION: SPEL 0x00433ff0
-int GetUnk0x85()
+int GetPoliceVolumeSetting()
 {
     return g_settings.m_unk0x85;
 }
@@ -512,9 +512,9 @@ void LoadSkeletSettings(const char* section)
     skelet2d_set_mouse_type(read_ini_value_setting("MOUSE", "TYPE"));
     skelet2d_set_sound_buffers(read_ini_value_setting("SOUND", "BUFFERS"));
     skelet2d_set_sound(read_ini_value_setting("SOUND", "ON"));
-    SetUnk0x7d(read_ini_value_setting("SOUND", "MUSICVOLUME"));
-    SetUnk0x81(read_ini_value_setting("SOUND", "SFXVOLUME"));
-    SetUnk0x85(read_ini_value_setting("SOUND", "POLICEVOLUME"));
+    SetMusicVolumeSetting(read_ini_value_setting("SOUND", "MUSICVOLUME"));
+    SetSfxVolumeSetting(read_ini_value_setting("SOUND", "SFXVOLUME"));
+    SetPoliceVolumeSetting(read_ini_value_setting("SOUND", "POLICEVOLUME"));
     read_ini_string_setting("IMG", "RCSFILE", text, 31);
     skelet2d_set_image_filename(text);
 

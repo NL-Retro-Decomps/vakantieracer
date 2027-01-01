@@ -131,27 +131,27 @@ void FUN_0043c0f0()
 }
 
 // FUNCTION: SPEL 0x0043c100
-int GetUnk0x0054d00c()
+int GetTurboAmount()
 {
     return g_unk0x0054d00c;
 }
 
 // FUNCTION: SPEL 0x0043c110
-void SetUnk0x0054d00c(int value)
+void SetTurboAmount(int value)
 {
     g_unk0x0054d00c = value;
     Clamp(&g_unk0x0054d00c, 0, 100);
 }
 
 // FUNCTION: SPEL 0x0043c130
-void AddUnk0x0054d00c(int value)
+void AddTurboAmount(int value)
 {
     g_unk0x0054d00c += value;
     Clamp(&g_unk0x0054d00c, 0, 100);
 }
 
 // FUNCTION: SPEL 0x0043c160
-void SubtractUnk0x0054d00c(int value)
+void SubtractTurboAmount(int value)
 {
     g_unk0x0054d00c -= value;
     Clamp(&g_unk0x0054d00c, 0, 100);
@@ -282,13 +282,13 @@ void FUN_0043c400()
 }
 
 // FUNCTION: SPEL 0x0043c410
-int GetUnk0x0054cff8()
+int GetPlayerDamage()
 {
     return g_unk0x0054cff8;
 }
 
 // FUNCTION: SPEL 0x0043c420
-void SetUnk0x0054cff8(int value)
+void SetPlayerDamage(int value)
 {
     g_unk0x0054cff8 = value;
     Clamp(&g_unk0x0054cff8, 0, 100);
@@ -316,7 +316,7 @@ void MakeHitSparks()
 }
 
 // FUNCTION: SPEL 0x0043c5b0
-void AddUnk0x0054cff8(int value)
+void AddPlayerDamage(int value)
 {
     if (!g_isBonusInvulnerable && !g_gameState && !g_isInvulnerable)
     {
@@ -327,7 +327,7 @@ void AddUnk0x0054cff8(int value)
 
 // This one and the next three lie between plr_main.cpp and snd_main.cpp, so the file is a guess.
 // FUNCTION: SPEL 0x0043c5f0
-void SubtractUnk0x0054cff8(int value)
+void SubtractPlayerDamage(int value)
 {
     g_unk0x0054cff8 -= value;
     Clamp(&g_unk0x0054cff8, 0, 100);

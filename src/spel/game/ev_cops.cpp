@@ -110,7 +110,7 @@ int PlayArrestSample()
 {
     int sample = -1;
 
-    if (!GetUnk0x81())
+    if (!GetSfxVolumeSetting())
         return -1;
     switch (g_times_caught)
     {

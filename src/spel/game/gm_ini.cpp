@@ -721,7 +721,7 @@ void load_player_info()
     SetMoney(read_ini_value_setting("PLAYER", "money"));
     SetFinishPosition(0);
     SetTimeBonus(0);
-    SetUnk0x0054d00c(read_ini_value_setting("PLAYER", "turbo_amount"));
+    SetTurboAmount(read_ini_value_setting("PLAYER", "turbo_amount"));
     Log("set_game_playercar\n");
     g_playerCar = read_ini_value_setting("PLAYER", "CAR");
     if (g_playerCar < 0 || g_playerCar > 10)
@@ -734,7 +734,7 @@ void load_player_info()
         g_playerPosition = g_opponentCount;
     if (!g_hasOpponents)
         g_playerPosition = 0;
-    SetUnk0x0054cff8(read_ini_value_setting("PLAYER", "DAMAGE"));
+    SetPlayerDamage(read_ini_value_setting("PLAYER", "DAMAGE"));
 
     sprintf(key, "DAMAGE_MESH");
     read_ini_string_setting("PLAYER", key, text, 199);
@@ -890,10 +890,10 @@ void write_player_info()
     if (g_isFinished)
     {
         write_ini_value_setting("PLAYER", "money", GetMoney());
-        write_ini_value_setting("PLAYER", "turbo_amount", GetUnk0x0054d00c());
+        write_ini_value_setting("PLAYER", "turbo_amount", GetTurboAmount());
         write_ini_value_setting("PLAYER", "radarbonus", GetFinishPosition());
         write_ini_value_setting("PLAYER", "checkpoint_money", GetTimeBonus());
-        write_ini_value_setting("PLAYER", "damage", GetUnk0x0054cff8());
+        write_ini_value_setting("PLAYER", "damage", GetPlayerDamage());
         write_ini_value_setting("PLAYER", "tracktime", g_raceTime);
         write_ini_value_setting("PLAYER", "position", g_playerPosition);
         sprintf(key, "DAMAGE_MESH");

@@ -2,15 +2,15 @@
 #ifndef GM_BODY_H
 #define GM_BODY_H
 
-int GetResolution();                // 0x00433d70
-void skelet2d_set_sound(int sound); // 0x00433f00
-int GetSound();                     // 0x00433f40
-int GetSoundBuffers();              // 0x00433f90
-void SetUnk0x7d(int value);         // 0x00433fa0
-int GetUnk0x7d();                   // 0x00433fb0: the volume of the music
-int GetUnk0x81();                   // 0x00433fd0: the volume of the other sounds
-int GetDebug();                     // 0x00434130
-int GetRenderfocus();               // 0x00434220: the screen that is drawn on
+int GetResolution();                   // 0x00433d70
+void skelet2d_set_sound(int sound);    // 0x00433f00
+int GetSound();                        // 0x00433f40
+int GetSoundBuffers();                 // 0x00433f90
+void SetMusicVolumeSetting(int value); // 0x00433fa0
+int GetMusicVolumeSetting();           // 0x00433fb0: the volume of the music
+int GetSfxVolumeSetting();             // 0x00433fd0: the volume of the other sounds
+int GetDebug();                        // 0x00434130
+int GetRenderfocus();                  // 0x00434220: the screen that is drawn on
 
 void LoadSkeletSettings(const char* section);
 void LoadPalettes();                          // 0x00434710
