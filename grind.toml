@@ -12,7 +12,7 @@ path = "toolchain/vs6sp3"
 exe = "orig/spel.dat"
 csv = "data/spel.csv"
 src = "src/spel"
-flags = ["/O2", "/ML", "/W3", "/Zi", "/DWIN32", "/DNDEBUG", "/D_WINDOWS", "/GX", "/GR"]
+flags = ["/O2", "/ML", "/W3", "/Zi", "/DWIN32", "/DNDEBUG", "/D_WINDOWS", "/GX"]
 annotation = '//\s*(?:FUNCTION|STUB|TEMPLATE|LIBRARY|SYNTHETIC):\s*SPEL\s+0x0*{addr:x}\b'
 
 [targets.vracer]

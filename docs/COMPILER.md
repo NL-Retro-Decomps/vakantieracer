@@ -32,7 +32,7 @@ You need the Visual C++ 6.0 Professional or Enterprise CD (the Standard edition 
 
 ### Options
 
-`cl /O2 /ML /GX /GR`
+`cl /O2 /ML /GX`
 
 | Option | Evidence |
 |---|---|
@@ -41,7 +41,14 @@ You need the Visual C++ 6.0 Professional or Enterprise CD (the Standard edition 
 | `/Ob2` for `RED\Engine\prog` and `davi_script` | STRONGLY SUPPORTED: a start-up function there has the constructor, the call of `atexit` and the guard of a template's static member in one piece (0x476980, 0x4a0f20), and in `src/spel/game` each is a function. Of the options we tried only `/Ob2` does that; it copies functions into a caller without `inline`. `Object3d.cpp` and what follows it are from another library, without `/Ob2`. It does not copy a function above a certain size, so how a small function is written can decide whether its caller matches (`ClipStep`, 0x47df10), and a function it should have copied but that the original calls may be in another file (`ReadType`, called in 0x4afd10). `obj_main.cpp` needs `#pragma auto_inline(off)` below its variables as well: its start-up functions (0x472e30, 0x472e70) are in one piece, but `Object::Draw` and `Object::UpdateColor` call three small functions that `/Ob2` copies. With both everything in the file matches; that the original had the pragma is SPECULATIVE. |
 | no `/G6` | CONFIRMED: `/G6` breaks `ChunkDistance` (`spel.dat` 0x4773c0) and `Road::GetRecord` (0x47b9f0) |
 | `/ML` | CONFIRMED: 342 blocks of `LIBC.LIB` are in `spel.dat` and 90 in `VRacer.exe`; of the multithreaded `LIBCMT.LIB` 253 and 59 |
-| `/GX`, `/GR` | LIKELY: `spel.dat` has exception handling code and run-time type information. No function that needs them matches yet |
+| `/GX` | CONFIRMED: functions with exception handling code match, such as `CHudPropString::Layout` (0x468b00) |
+| no `/GR` | CONFIRMED: with `/GR` the compiler puts a pointer to type information before each vtable. Of the 137 vtables in `src/spel` 14 have one, all of classes of Microsoft's library; none of Davilex's classes has it |
+
+### The order of linking
+
+`tools/build/build.py` links the files of a program in the order that they have in the original, which it takes from the addresses in `src/`. CONFIRMED for `spel.dat`: its table of start-up functions has 143 of our files, each in one piece and in that order.
+
+The order matters when the program runs, because the global objects are made in it. In alphabetical order `spel.dat` stops before its first line of `debug.txt`: a log copies a stream that is not there yet. Linked like the original it starts under Wine and drives a race.
 
 ### What we learned about its output
 
