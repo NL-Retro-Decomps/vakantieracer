@@ -105,3 +105,6 @@ std::ostream& operator<<(std::ostream& out, const ScriptVariableType& type)
 {
     return out << type.GetName();
 }
+
+// SYNTHETIC: SPEL 0x004a8e50
+// $CRT_CPP_Initializer
