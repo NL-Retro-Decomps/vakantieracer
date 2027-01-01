@@ -65,9 +65,10 @@ int g_raceTime = 0;
 // GLOBAL: SPEL 0x0054d03c
 int g_playerPosition = 0;
 
+// 1 with difficulty 0, the easiest: hits do half the damage of difficulty 1, and some of the AI cars are slower.
 // Nothing reads it.
 // GLOBAL: SPEL 0x00516e18
-int g_unk0x00516e18 = 0;
+int g_isEasy = 0;
 
 // The counterpart of t_ai_state::m_chunksDriven.
 // GLOBAL: SPEL 0x0054d04c
@@ -120,7 +121,7 @@ void ResetPlayer()
     FUN_0043c2c0();
     FUN_0043c0f0();
     CreateRaceTimer();
-    g_unk0x00516e18 = g_difficulty == 0;
+    g_isEasy = g_difficulty == 0;
     g_playerChunksDriven = 0;
     g_objects[g_playerObject].m_previousChunk = g_objects[g_playerObject].m_chunk;
 }

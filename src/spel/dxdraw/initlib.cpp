@@ -154,8 +154,9 @@ int g_hasBuffer = 0;
 // GLOBAL: SPEL 0x0058b4a4
 int g_isCooperative = 0;
 
+// m_cannotLockFront of the display mode.
 // GLOBAL: SPEL 0x0058b4a8
-int g_unk0x0058b4a8 = 0;
+int g_cannotLockFront = 0;
 
 // GLOBAL: SPEL 0x0058b4ac
 bool g_isWindowed = false;
@@ -351,7 +352,7 @@ int SetVariable(int variable, int value, int add)
         g_screenWidth = g_displayModes[value].m_width;
         g_screenHeight = g_displayModes[value].m_height;
         g_screenBits = g_displayModes[value].m_bits;
-        g_unk0x0058b4a8 = g_displayModes[value].m_cannotLockFront;
+        g_cannotLockFront = g_displayModes[value].m_cannotLockFront;
         break;
     case VARIABLE_FLAGS:
         if (add == 1)
@@ -549,7 +550,7 @@ void CreateScreens()
                 Log("locking done\n");
                 break;
             }
-            if (!g_canFlip || g_unk0x0058b4a8)
+            if (!g_canFlip || g_cannotLockFront)
                 break;
             g_frontSurface->Release();
             g_frontSurface2->Release();

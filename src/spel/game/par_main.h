@@ -38,9 +38,10 @@ public:
     Vector3 m_rotation;
     float m_mass;
     Vector3 m_speed;
-    float m_unk0x40;
-    float m_unk0x44;
-    float m_unk0x48;
+    // Likely the color: it stands in front of m_alpha and goes from 0.5 to 1. Nothing reads it.
+    float m_red;
+    float m_green;
+    float m_blue;
     float m_alpha; // goes down to 0 in the second half of its life
     float m_unk0x50;
     float m_unk0x54;

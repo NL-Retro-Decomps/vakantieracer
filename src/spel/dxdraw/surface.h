@@ -22,7 +22,7 @@ extern IDirectDrawSurface* g_backSurface;  // 0x0058b478
 extern int g_canLockFront;                 // 0x0058b484
 extern int g_canLockBack;                  // 0x0058b488
 extern int g_canLockBuffer;                // 0x0058b48c
-extern int g_unk0x0058b4a8;
+extern int g_cannotLockFront;              // 0x0058b4a8
 extern int g_isActive; // 0x00590918, in msg.cpp: 0 while the window is not in front
 
 // After a call to LockSurface or LockScreen the pixels can be read and written, until the surface is unlocked.

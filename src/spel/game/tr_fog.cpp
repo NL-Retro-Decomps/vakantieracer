@@ -27,11 +27,12 @@ int g_fogGreen = 0;
 // GLOBAL: SPEL 0x0054e300
 int g_fogBlue = 0;
 
+// Likely the start and the end of the fog: TriggerFogEnd gives SetFogStart the same 3.5. Nothing reads the two.
 // GLOBAL: SPEL 0x0054e304
-float g_unk0x0054e304 = 0;
+float g_fogStart = 0;
 
 // GLOBAL: SPEL 0x0054e308
-float g_unk0x0054e308 = 0;
+float g_fogEnd = 0;
 
 // FUNCTION: SPEL 0x00440770
 void StartFogChange()
@@ -48,8 +49,8 @@ void TriggerFog(int object)
         g_fogRed = 0;
         g_fogGreen = 0;
         g_fogBlue = 255;
-        g_unk0x0054e304 = 3.5f;
-        g_unk0x0054e308 = 2000.0f;
+        g_fogStart = 3.5f;
+        g_fogEnd = 2000.0f;
         g_fogInterval = 1;
         g_fogFrame = 0;
     }

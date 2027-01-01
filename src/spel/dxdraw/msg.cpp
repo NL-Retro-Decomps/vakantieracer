@@ -24,8 +24,9 @@ int g_isMinimized = 0;
 // GLOBAL: SPEL 0x00590918
 int g_isActive = 0;
 
+// The high half of wParam of WM_ACTIVATEAPP. Nothing reads it.
 // GLOBAL: SPEL 0x0059091c
-int g_unk0x0059091c = 0;
+int g_activationHighWord = 0;
 
 // GLOBAL: SPEL 0x00590920
 int g_ignoreQuit = 0;
@@ -183,7 +184,7 @@ LRESULT CALLBACK HandleWindowMessage(HWND window, UINT message, WPARAM wParam, L
         return 0;
     case WM_ACTIVATEAPP:
         g_isActive = LOWORD(wParam);
-        g_unk0x0059091c = HIWORD(wParam);
+        g_activationHighWord = HIWORD(wParam);
         return 0;
     case WM_PAINT:
         if (g_onPaint)

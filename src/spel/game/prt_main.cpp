@@ -46,11 +46,11 @@ int DrawEmitter(Emitter* emitter);
 // FUNCTION: SPEL 0x0044b620
 int InitEmitter(Emitter* emitter)
 {
-    emitter->m_unk0x00 = 0;
+    emitter->m_id = 0;
     strcpy(emitter->m_name, "Emitter");
-    emitter->m_unk0x54.x = 0.0f;
-    emitter->m_unk0x54.y = 0.0f;
-    emitter->m_unk0x54.z = 0.0f;
+    emitter->m_position.x = 0.0f;
+    emitter->m_position.y = 0.0f;
+    emitter->m_position.z = 0.0f;
     emitter->m_matrix = g_identityMatrix;
     emitter->m_yaw = 0.0f;
     emitter->m_yawRange = 6.2831855f;

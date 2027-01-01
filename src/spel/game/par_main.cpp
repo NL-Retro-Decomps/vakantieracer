@@ -433,9 +433,9 @@ CParticle::CParticle(float lifeTime, float mass, Vector3* speed, Vector3* positi
     m_rotation.x = 0.0f;
     m_rotation.y = 0.0f;
     m_rotation.z = 0.0f;
-    m_unk0x40 = 1.0f;
-    m_unk0x44 = 1.0f;
-    m_unk0x48 = 1.0f;
+    m_red = 1.0f;
+    m_green = 1.0f;
+    m_blue = 1.0f;
     m_alpha = 1.0f;
     m_unk0x50 = 1.0f;
     m_unk0x54 = 1.0f;
@@ -609,9 +609,9 @@ void CParticle::Reset()
     m_rotation.x = 0.0f;
     m_rotation.y = 0.0f;
     m_rotation.z = 0.0f;
-    m_unk0x40 = GetRandom(0.5f, 1.0f);
-    m_unk0x44 = GetRandom(0.5f, 1.0f);
-    m_unk0x48 = GetRandom(0.5f, 1.0f);
+    m_red = GetRandom(0.5f, 1.0f);
+    m_green = GetRandom(0.5f, 1.0f);
+    m_blue = GetRandom(0.5f, 1.0f);
     m_alpha = 1.0f;
     m_unk0x50 = 1.0f;
     m_unk0x54 = 1.0f;

@@ -48,9 +48,9 @@ enum CarMesh
 // GLOBAL: SPEL 0x00519c44
 // _Wios_init
 
-// Written here, never read.
+// Made by InitWaypointDrawing, never read.
 // GLOBAL: SPEL 0x00519c48
-int g_unk0x00519c48;
+int g_waypointObjectType;
 
 // GLOBAL: SPEL 0x00519c4c
 int g_drawWaypoints;
@@ -509,7 +509,7 @@ void InitWaypointDrawing()
     Vector3 angle(0.0f, 0.0f, 0.0f);
     // Without use, also in the original.
     g_objects[g_playerObject].GetSubObject(0);
-    g_unk0x00519c48 = CreateObjectType(position, angle, 1, 0, DoNothing);
+    g_waypointObjectType = CreateObjectType(position, angle, 1, 0, DoNothing);
     set_ini_filename(g_configFiles.Find("Game Settings")->c_str());
     g_drawWaypoints = read_ini_value_setting("OPTIONS", "DRAWWP");
 }

@@ -352,16 +352,16 @@ void Chunk::SetDirection(Vector3* previous, Vector3* next)
     m_normal = CrossProduct(m_direction, m_side);
     m_normal = Normalize(m_normal);
     m_distance = m_normal.x * m_position.x + m_normal.y * m_position.y + m_normal.z * m_position.z;
-    m_unk0x5c = g_identityMatrix;
-    m_unk0x5c(0, 0) = m_side.x;
-    m_unk0x5c(0, 1) = m_side.x;
-    m_unk0x5c(0, 2) = m_side.x;
-    m_unk0x5c(1, 0) = m_normal.y;
-    m_unk0x5c(1, 1) = m_normal.y;
-    m_unk0x5c(1, 2) = m_normal.y;
-    m_unk0x5c(2, 0) = m_direction.z;
-    m_unk0x5c(2, 1) = m_direction.z;
-    m_unk0x5c(2, 2) = m_direction.z;
+    m_axesMatrix = g_identityMatrix;
+    m_axesMatrix(0, 0) = m_side.x;
+    m_axesMatrix(0, 1) = m_side.x;
+    m_axesMatrix(0, 2) = m_side.x;
+    m_axesMatrix(1, 0) = m_normal.y;
+    m_axesMatrix(1, 1) = m_normal.y;
+    m_axesMatrix(1, 2) = m_normal.y;
+    m_axesMatrix(2, 0) = m_direction.z;
+    m_axesMatrix(2, 1) = m_direction.z;
+    m_axesMatrix(2, 2) = m_direction.z;
 }
 
 inline int GetQuadrant(D3DLVERTEX* vertex, Vector3* point)

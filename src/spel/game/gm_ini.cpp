@@ -87,8 +87,9 @@ int g_fuelPrice = 0;
 // GLOBAL: SPEL 0x0054cbb2
 int g_isRaceRunning = 0;
 
+// SetGameState sets it at the finish, at game over and at an arrest. Nothing reads it; the name is likely.
 // GLOBAL: SPEL 0x0054cbb6
-int g_unk0x0054cbb6 = 0;
+int g_isRaceStopped = 0;
 
 // GLOBAL: SPEL 0x0054cbba
 int g_textureCopy = 0;

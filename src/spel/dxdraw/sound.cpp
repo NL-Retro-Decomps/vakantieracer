@@ -49,10 +49,10 @@ struct WaveHeader
     char m_unk0x00[0x16];
     short m_channels;
     int m_frequency;
-    char m_unk0x1c[4];
+    char m_bytesPerSecond[4];
     short m_blockAlign;
     short m_bits;
-    char m_unk0x24[4];
+    char m_dataName[4]; // "data"
     int m_length;
 };
 
