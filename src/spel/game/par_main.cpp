@@ -364,7 +364,7 @@ void DrawParticleSystems(D3DMATRIX matrix)
 {
     try
     {
-        if (g_unk0x0054cbc2 && g_alphaBlending)
+        if (g_isHighColor && g_alphaBlending)
         {
             GetDevice()->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1);
             GetDevice()->SetRenderState(D3DRENDERSTATE_SRCBLEND, g_blends[1].m_source);
@@ -376,7 +376,7 @@ void DrawParticleSystems(D3DMATRIX matrix)
             emitter->Draw(matrix);
             emitter = emitter->GetNext();
         }
-        if (g_unk0x0054cbc2 && g_alphaBlending)
+        if (g_isHighColor && g_alphaBlending)
             GetDevice()->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0);
     }
     catch (const char* message)

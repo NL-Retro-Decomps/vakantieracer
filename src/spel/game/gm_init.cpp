@@ -53,7 +53,7 @@
 // GLOBAL: SPEL 0x00563538
 AnimTypes g_animTypes;
 
-extern EngineSound g_unk0x0054cf48;
+extern EngineSound g_engineSound; // 0x0054cf48
 
 int FindStart();                                                                            // 0x004414a0
 void CheckAnimationFiles();                                                                 // 0x00450110
@@ -137,7 +137,7 @@ void LogBlends()
 // FUNCTION: SPEL 0x00437f20
 int FindBlends()
 {
-    if (!g_unk0x0054cbc2)
+    if (!g_isHighColor)
         return 0;
 
     Log("Checking alpha blending capabalities...\n");
@@ -166,7 +166,7 @@ int FindBlends()
 // FUNCTION: SPEL 0x00437ff0
 void CheckAlphaBlending()
 {
-    if (g_unk0x0054cbc2 && FindBlends())
+    if (g_isHighColor && FindBlends())
         LogBlends();
     else
         g_alphaBlending = 0;
@@ -179,16 +179,16 @@ void InitGraphics()
     AllocateMeshes(1000);
     CreateDamages(1000);
     Log("Initing textures %d\n", 100);
-    if (!g_unk0x0054cbc2)
+    if (!g_isHighColor)
     {
         SetMainTextureParts(6.0f);
         g_animSystem.SetUseMainTexture(1);
     }
     InitTextures(100);
     Log("loading background pic\n");
-    if (!g_unk0x0054cbc2)
+    if (!g_isHighColor)
         LoadMainTexture("init.pcx");
-    if (g_unk0x0054cbc2)
+    if (g_isHighColor)
     {
         if (g_gamma)
             SetDarkColors(0);
@@ -217,7 +217,7 @@ void LoadAnimationTypes()
 void set_game_render_states()
 {
     Log("set_game_render_states\n");
-    if (g_unk0x0054cbc2)
+    if (g_isHighColor)
         g_d3dDevice.SetTextureBlend(D3DTBLEND_MODULATE);
     else
         g_d3dDevice.SetTextureBlend(D3DTBLEND_COPY);
@@ -225,14 +225,14 @@ void set_game_render_states()
     set_ini_filename(g_configFiles.Find("Game Settings")->c_str());
     if (read_ini_value_setting("OPTIONS", "FILTER") == 2)
     {
-        if (g_unk0x0054cbc2)
+        if (g_isHighColor)
             g_d3dDevice.SetTextureFilter(2);
     }
     else
     {
         g_d3dDevice.SetTextureFilter(0);
     }
-    if (g_unk0x0054cbc2)
+    if (g_isHighColor)
         g_d3dDevice.SetShadeMode(D3DSHADE_GOURAUD);
 }
 
@@ -243,51 +243,51 @@ void set_game_display()
     {
     case 0:
         g_resolution = 0;
-        g_unk0x0054cbc2 = 0;
+        g_isHighColor = 0;
         g_isPaletteMode = 1;
         break;
     case 1:
         g_resolution = 1;
-        g_unk0x0054cbc2 = 0;
+        g_isHighColor = 0;
         g_isPaletteMode = 1;
         break;
     case 2:
     case 3:
         g_resolution = 1;
-        g_unk0x0054cbc2 = 1;
+        g_isHighColor = 1;
         g_isPaletteMode = 0;
         break;
     case 4:
         g_resolution = 2;
-        g_unk0x0054cbc2 = 1;
+        g_isHighColor = 1;
         g_isPaletteMode = 0;
         break;
     case 7:
         g_resolution = 3;
-        g_unk0x0054cbc2 = 1;
+        g_isHighColor = 1;
         g_isPaletteMode = 0;
         break;
     case 8:
         g_resolution = 4;
-        g_unk0x0054cbc2 = 1;
+        g_isHighColor = 1;
         g_isPaletteMode = 0;
         break;
     case 9:
         g_resolution = 5;
-        g_unk0x0054cbc2 = 1;
+        g_isHighColor = 1;
         g_isPaletteMode = 0;
         break;
     case 5:
     case 6:
         g_resolution = 0;
-        g_unk0x0054cbc2 = 1;
+        g_isHighColor = 1;
         g_isPaletteMode = 0;
         break;
     default:
         FatalError("(set_game_display) %s(%d) : Invalid resolution GAME supports only 320x200 OR 640x480",
                    "D:\\Work\\RED\\Game\\prog\\gm_init.cpp", 462);
     }
-    SetRoadUnk0x9a(g_unk0x0054cbc2);
+    SetRoadUnk0x9a(g_isHighColor);
 }
 
 // How long a distance may take at a speed, in milliseconds. Easier races give more time.
@@ -295,7 +295,7 @@ void set_game_display()
 int GetTimeForDistance(float speed, int distance)
 {
     int length = distance * 10.0f;
-    if (!g_unk0x0054cbc6)
+    if (!g_difficulty)
         return (int)(length / (speed * 0.4f)) * 1000;
     return (int)(length / (speed * 0.65f)) * 1000;
 }
@@ -377,7 +377,7 @@ void InitGame()
     LoadSettings();
     Log("init_3d_library ( )\n");
     InitGraphics();
-    if (g_unk0x0054cbc6)
+    if (g_difficulty)
     {
         g_maxTrafficRight = 10;
         g_maxTrafficLeft = 14;
@@ -407,7 +407,7 @@ void InitGame()
     InitSound();
     int type = g_vehicles.Get(FormatString("RACER_%d", g_playerCar)).m_type;
     g_configFiles.Register("CAR_SND.INI", "Car Sound Settings");
-    g_unk0x0054cf48.Load(type, "Car Sound Settings");
+    g_engineSound.Load(type, "Car Sound Settings");
     FindArrestSamples();
     Log("init_3d_anim_config ( )\n");
     LoadAnimationTypes();
@@ -418,10 +418,10 @@ void InitGame()
     g_animTypes.Load("Animation Definitions");
     Log("check_texture_copy ( )\n");
     Log("rceng_init_engine ( )\n");
-    int texture1 = LoadTextureOnce(g_stages[g_stage].m_textures[0], g_unk0x0054cbc2, 1);
-    int texture2 = LoadTextureOnce(g_stages[g_stage].m_textures[1], g_unk0x0054cbc2, 1);
-    int texture3 = LoadTextureOnce(g_stages[g_stage].m_textures[3], g_unk0x0054cbc2, 1);
-    int texture4 = LoadTextureOnce(g_stages[g_stage].m_textures[2], g_unk0x0054cbc2, 1);
+    int texture1 = LoadTextureOnce(g_stages[g_stage].m_textures[0], g_isHighColor, 1);
+    int texture2 = LoadTextureOnce(g_stages[g_stage].m_textures[1], g_isHighColor, 1);
+    int texture3 = LoadTextureOnce(g_stages[g_stage].m_textures[3], g_isHighColor, 1);
+    int texture4 = LoadTextureOnce(g_stages[g_stage].m_textures[2], g_isHighColor, 1);
     SetEngine(2500, texture1, texture2, texture3, texture4);
     ShowNextStep();
     Log("init_track_object_types()\n");
@@ -449,7 +449,7 @@ void InitGame()
     if (g_radar)
     {
         Log("init_radar()\n");
-        g_radarPicture.Create(g_unk0x0054cbc2, g_hasOpponents);
+        g_radarPicture.Create(g_isHighColor, g_hasOpponents);
     }
     Log("init_sparks()\n");
     init_sparks();

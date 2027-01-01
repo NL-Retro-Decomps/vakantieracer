@@ -121,7 +121,7 @@ void COverlayRequestors::StartFade()
 // FUNCTION: SPEL 0x0046f210
 void COverlayRequestors::UpdateFrozenFrame()
 {
-    if (g_unk0x0054cbc2 && g_alphaBlending)
+    if (g_isHighColor && g_alphaBlending)
     {
         switch (m_fadeState)
         {

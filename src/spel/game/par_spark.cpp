@@ -219,7 +219,7 @@ void CSparkEmitter::DoDraw(D3DMATRIX matrix)
 {
     try
     {
-        if (g_unk0x0054cbc2)
+        if (g_isHighColor)
         {
             g_materials[g_defaultMaterial]->SetTexture(m_texture);
             g_d3dDevice.SetTexture(m_texture);

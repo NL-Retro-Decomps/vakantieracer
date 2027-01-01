@@ -256,25 +256,25 @@ float GetLeadFactor(int record)
         {
             if (lead > 50.0f)
                 lead = 50.0f;
-            if (lead <= g_leadRules[g_unk0x0054cbc6][g_difficultyModifier][record].m_ahead)
+            if (lead <= g_leadRules[g_difficulty][g_difficultyModifier][record].m_ahead)
             {
-                if (g_unk0x0054cbc6 == 0)
+                if (g_difficulty == 0)
                     factor = easyAhead[record];
                 else
                     factor = ahead[record];
             }
             else
-                factor = 1.0f - lead * g_leadRules[g_unk0x0054cbc6][g_difficultyModifier][record].m_change * 0.02f;
+                factor = 1.0f - lead * g_leadRules[g_difficulty][g_difficultyModifier][record].m_change * 0.02f;
         }
         else
         {
             if (lead < -50.0f)
                 lead = -50.0f;
-            if (lead < g_leadRules[g_unk0x0054cbc6][g_difficultyModifier][record].m_behind)
-                factor = 1.0f - lead * g_leadRules[g_unk0x0054cbc6][g_difficultyModifier][record].m_change * 0.02f;
+            if (lead < g_leadRules[g_difficulty][g_difficultyModifier][record].m_behind)
+                factor = 1.0f - lead * g_leadRules[g_difficulty][g_difficultyModifier][record].m_change * 0.02f;
             else
             {
-                if (g_unk0x0054cbc6 == 0)
+                if (g_difficulty == 0)
                     factor = easyBehind[record];
                 else
                     factor = behind[record];

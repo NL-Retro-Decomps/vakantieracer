@@ -857,7 +857,7 @@ void EndChase(int record)
     g_objects[g_aiRecords[record].m_object].m_unk0x58 = 0;
     if (g_aiRecords[record].m_target == g_playerObject)
     {
-        g_unk0x0054d050 = 1.0f;
+        g_timeSinceChase = 1.0f;
     }
     else
     {

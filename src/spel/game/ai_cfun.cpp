@@ -247,7 +247,7 @@ int IsTooFar(int record)
         {
             if (g_racers[record].m_position < g_playerPosition)
                 return 2;
-            if (g_unk0x0054cbc6)
+            if (g_difficulty)
                 return 3;
             return 1;
         }
@@ -304,7 +304,7 @@ int IsTargetBackOnOwnSide(int record)
 int GivesUp(int record)
 {
     float time;
-    if (!g_unk0x0054cbc6)
+    if (!g_difficulty)
         time = g_chaseTimeEasy;
     else
         time = g_chaseTimeHard;

@@ -305,7 +305,7 @@ void InitGameOver()
 // FUNCTION: SPEL 0x00429930
 int UpdateGameOver()
 {
-    if (g_unk0x0054cff8 >= 99)
+    if (g_playerDamage >= 99)
         SmokeFromCar();
     float x = Cosine(g_orbitAngle) * g_orbitDistance;
     float z = Sine(g_orbitAngle) * g_orbitDistance;

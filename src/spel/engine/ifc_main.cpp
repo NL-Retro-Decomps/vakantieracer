@@ -48,7 +48,7 @@ float g_addedRed = 0;
 
 // Called for the objects that are drawn. The game sets it to the function that draws their shadow.
 // GLOBAL: SPEL 0x00565224
-void (*g_unk0x00565224)(int object) = 0;
+void (*g_drawShadow)(int object) = 0;
 
 // GLOBAL: SPEL 0x00565228
 StaticHandler g_staticHandlers[HANDLER_COUNT] = {0};
@@ -60,7 +60,7 @@ float g_addedGreen = 0;
 float g_addedBlue = 0;
 
 // GLOBAL: SPEL 0x00565a30
-int g_unk0x00565a30 = 0;
+int g_collisionsOn = 0;
 
 // GLOBAL: SPEL 0x00565a34
 int g_engineIsReady = 0;
@@ -97,7 +97,7 @@ void SetEngine(int objectCount, int material1, int material2, int material3, int
         g_staticHandlers[i].m_collisionHandler = 0;
     }
     memset(g_triggerHandlers, 0, sizeof(g_triggerHandlers));
-    g_unk0x00565224 = 0;
+    g_drawShadow = 0;
     AllocateObjects(objectCount);
     for (i = 0; i < MOVING_OBJECT_COUNT; i++)
         g_movingObjects[i].m_isUsed = 0;
@@ -118,7 +118,7 @@ void SetPlayerObject(int object)
 // FUNCTION: SPEL 0x00476b10
 void SetUnk0x00565a30(int unknown)
 {
-    g_unk0x00565a30 = unknown;
+    g_collisionsOn = unknown;
 }
 
 // FUNCTION: SPEL 0x00476b20
@@ -145,14 +145,14 @@ void ReleaseObjects()
 // FUNCTION: SPEL 0x00476b80
 void SetUnk0x00565224(void (*function)(int object))
 {
-    g_unk0x00565224 = function;
+    g_drawShadow = function;
 }
 
 // FUNCTION: SPEL 0x00476b90
 void CallUnk0x00565224(int object)
 {
-    if (g_unk0x00565224)
-        g_unk0x00565224(object);
+    if (g_drawShadow)
+        g_drawShadow(object);
 }
 
 // FUNCTION: SPEL 0x00476bb0

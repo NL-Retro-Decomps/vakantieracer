@@ -204,7 +204,7 @@ void COverlayDashboard::Init()
 // FUNCTION: SPEL 0x0046c100
 Vector3 COverlayDashboard::GetIndicatorRotation()
 {
-    float speed = g_unk0x0054cffc;
+    float speed = g_playerSpeed;
     Vector3 rotation(0.0f, 0.0f, 0.0f);
     if (speed < 0.0f)
         return rotation;
@@ -217,7 +217,7 @@ Vector3 COverlayDashboard::GetIndicatorRotation()
 // FUNCTION: SPEL 0x0046c170
 Vector3 COverlayDashboard::GetDamageRotation()
 {
-    float damage = g_unk0x0054cff8;
+    float damage = g_playerDamage;
     Vector3 rotation(0.0f, 0.0f, 0.0f);
     if (damage < 0.0f)
         return rotation;
@@ -228,7 +228,7 @@ Vector3 COverlayDashboard::GetDamageRotation()
 // FUNCTION: SPEL 0x0046c1d0
 Vector3 COverlayDashboard::GetTurboRotation()
 {
-    float turbo = g_unk0x0054d00c;
+    float turbo = g_turboAmount;
     Vector3 rotation(0.0f, 0.0f, 0.0f);
     if (turbo < 0.0f)
         return rotation;

@@ -185,7 +185,7 @@ void CheckCopTriggers(int record)
 // FUNCTION: SPEL 0x0040a450
 void HandleAIObject(int record)
 {
-    if (!g_unk0x0054cbb2 || !g_unk0x0054cb8e)
+    if (!g_isRaceRunning || !g_isRunning)
         return;
     if (record < 0)
         FatalError("(%s):%d. Illegal entry in FSM Table", SOURCE, 415);

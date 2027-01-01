@@ -52,7 +52,7 @@ struct CarData
 extern int g_skid;                       // 0x00516e14
 extern AiCarData g_aiCarData[CAR_COUNT]; // 0x00516e28
 extern CarData g_carData[CAR_COUNT];     // 0x005177e0
-extern int g_unk0x00518aa0;
+extern int g_isBraking; // 0x00518aa0
 
 int CountWheelsOnGround(int object); // 0x0041c960
 

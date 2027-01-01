@@ -46,8 +46,8 @@
 const int HIT_COUNT = 3;
 
 extern float g_rpm;                 // 0x005177d8
-extern EngineSound g_unk0x0054cf48; // 0x0054cf48
-extern int g_unk0x0054d034;         // 0x0054d034
+extern EngineSound g_engineSound; // 0x0054cf48
+extern int g_canPlayerMove;         // 0x0054d034
 
 int handle_basic_ai(int object);                                        // 0x00408e80
 void UpdatePlaces();                                                    // 0x0040a650
@@ -78,11 +78,13 @@ int g_playerAi = -1;
 // GLOBAL: SPEL 0x004fd61c
 int g_turboSample = -1;
 
+// Degrees when the car stands still, and below at high speed. The result of the formula is only printed, so these
+// names are likely, not certain. A2 Racer II has the same formula.
 // GLOBAL: SPEL 0x00516e10
-float g_unk0x00516e10 = 0.0f;
+float g_maxSteerAngle = 0.0f;
 
 // GLOBAL: SPEL 0x00516e24
-float g_unk0x00516e24 = 0.0f;
+float g_minSteerAngle = 0.0f;
 
 // GLOBAL: SPEL 0x0054ce18
 float g_steer = 0.0f;
@@ -104,8 +106,9 @@ int g_hitSamples[HIT_COUNT][2] = {0};
 // GLOBAL: SPEL 0x0054cfa4
 int g_playerTrailer = 0;
 
+// How fast the steering angle falls with the speed. The name is likely, like those of the angles above.
 // GLOBAL: SPEL 0x0054cfa8
-float g_unk0x0054cfa8 = 0.0f;
+float g_steerFalloff = 0.0f;
 
 // SCHUUR, Dutch for scrape. A soft hit plays it when the last hit was less than 0.3 seconds ago.
 // GLOBAL: SPEL 0x0054cfac
@@ -134,8 +137,10 @@ int g_brake = 0;
 // GLOBAL: SPEL 0x0054cfcc
 int g_brakeLight = 0;
 
+// Follows g_isBraking, but nothing reads it. The name is likely: A2 Racer II switches the brake lights in this place.
+// g_brakeLight is the one that works.
 // GLOBAL: SPEL 0x0054cfd4
-int g_unk0x0054cfd4 = 0;
+int g_isBrakeLightOn = 0;
 
 // GLOBAL: SPEL 0x0054cfd8
 int g_smokeTickTime = 0;
@@ -159,7 +164,7 @@ int g_playerObject = 0;
 int g_playerCar = 0;
 
 // GLOBAL: SPEL 0x0054cffc
-int g_unk0x0054cffc = 0;
+int g_playerSpeed = 0;
 
 // GLOBAL: SPEL 0x0054d014
 int g_playerChunk = 0;
@@ -168,16 +173,17 @@ int g_playerChunk = 0;
 int g_isDrivenByAi = 0;
 
 // Nothing sets it.
+// The name is likely: A2 Racer II divides by the top speed of the player in this formula.
 // GLOBAL: SPEL 0x0054d044
-float g_unk0x0054d044 = 0.0f;
+float g_playerTopSpeed = 0.0f;
 
 // Set by trigger 9. Nothing reads it.
 // GLOBAL: SPEL 0x0054d048
 int g_isAtZeroChunk = 0;
 
-// Set to 1 when a chase of the player starts and when it ends.
+// Counts the seconds. Set to 1 when a chase of the player starts and when it ends.
 // GLOBAL: SPEL 0x0054d050
-float g_unk0x0054d050 = 0;
+float g_timeSinceChase = 0;
 
 // The upgrades of the car, 0 to 2.
 // GLOBAL: SPEL 0x0054d0a0
@@ -342,13 +348,13 @@ void StopPlayerAi()
 // FUNCTION: SPEL 0x0043a6e0
 void FUN_0043a6e0()
 {
-    if (g_unk0x00518aa0 == 1 || g_unk0x0054cfb0 == 1)
+    if (g_isBraking == 1 || g_unk0x0054cfb0 == 1)
     {
-        if (!g_unk0x0054cfd4)
-            g_unk0x0054cfd4 = 1;
+        if (!g_isBrakeLightOn)
+            g_isBrakeLightOn = 1;
     }
-    else if (g_unk0x0054cfd4)
-        g_unk0x0054cfd4 = 0;
+    else if (g_isBrakeLightOn)
+        g_isBrakeLightOn = 0;
 }
 
 // FUNCTION: SPEL 0x0043a720
@@ -423,7 +429,7 @@ void UseTurbo(int object, int on)
         if (now - g_turboTickTime >= 100)
         {
             g_turboTickTime = now;
-            if (g_unk0x0054d00c > 0)
+            if (g_turboAmount > 0)
             {
                 if (!g_sndEngine.m_sources.Get(g_turboSample)->IsPlaying() && !g_isTurboHeard)
                 {
@@ -431,7 +437,7 @@ void UseTurbo(int object, int on)
                     g_isTurboHeard = 1;
                 }
                 g_turbo = 1;
-                g_unk0x0054d00c--;
+                g_turboAmount--;
             }
             else
                 g_turbo = 0;
@@ -458,13 +464,13 @@ int player_handler(int object)
         else
             g_playerChunksDriven -= ChunkDistance(g_objects[object].m_chunk, g_objects[object].m_unk0x34);
     }
-    g_unk0x0054cffc = g_objects[g_playerObject].m_speed * 3.6f;
+    g_playerSpeed = g_objects[g_playerObject].m_speed * 3.6f;
     g_playerChunk = g_objects[object].m_chunk;
     g_playerMotion.m_position = g_objectTypes[g_objects[object].m_type].m_position;
     FUN_0043b080();
     FUN_0043a6e0();
     UpdateTurboTime();
-    g_unk0x0054cf48.Update(GetGear(), (int)g_rpm, g_unk0x0054cffc);
+    g_engineSound.Update(GetGear(), (int)g_rpm, g_playerSpeed);
     HandleTriggers(object);
     UpdatePlaces();
     HandleSteeredWheels(g_playerObject, g_brakeLight);
@@ -478,7 +484,7 @@ int player_handler(int object)
         g_skid = 0;
         g_objectTypes[g_objects[object].m_type].m_roll = 0.0f;
     }
-    else if (!g_unk0x0054d034)
+    else if (!g_canPlayerMove)
     {
         g_rpm = 0.0f;
         g_skid = 0;
@@ -487,7 +493,7 @@ int player_handler(int object)
         g_objects[g_playerObject].m_speed = 0.0f;
         g_objects[g_playerObject].m_turnSpeed = 0.0f;
     }
-    else if (g_unk0x0054cbb2)
+    else if (g_isRaceRunning)
     {
         GetControls()->HandleInput(object);
         MoveSky((Cosine((int)g_objectTypes[g_objects[object].m_type].m_angle)));
@@ -495,15 +501,15 @@ int player_handler(int object)
         {
         case CONTROLS_KEYBOARD:
         case CONTROLS_JOYSTICK:
-            g_unk0x0054cfa8 = 3.0f;
-            g_unk0x00516e24 = 5.0f;
-            g_unk0x00516e10 = 25.0f;
+            g_steerFalloff = 3.0f;
+            g_minSteerAngle = 5.0f;
+            g_maxSteerAngle = 25.0f;
             break;
         case CONTROLS_ANALOG_JOYSTICK:
         case 4:
-            g_unk0x0054cfa8 = 3.0f;
-            g_unk0x00516e24 = 3.0f;
-            g_unk0x00516e10 = 20.0f;
+            g_steerFalloff = 3.0f;
+            g_minSteerAngle = 3.0f;
+            g_maxSteerAngle = 20.0f;
             break;
         }
         if (!g_steeringModel)
@@ -515,13 +521,13 @@ int player_handler(int object)
         }
         else
         {
-            float power = -(abs((int)g_objects[object].m_speed) * (g_unk0x0054cfa8 / g_unk0x0054d044));
+            float power = -(abs((int)g_objects[object].m_speed) * (g_steerFalloff / g_playerTopSpeed));
             PrintText(0, 10, 430, "%3.3f",
-                      (powf(2.71828f, power) * (g_unk0x00516e10 - g_unk0x00516e24) + g_unk0x00516e24) *
+                      (powf(2.71828f, power) * (g_maxSteerAngle - g_minSteerAngle) + g_minSteerAngle) *
                           (g_steer - 30.0f) * PI * (1.0f / 5400.0f));
         }
         TurnSteeredWheels(object);
-        g_unk0x0054d050 += (g_timing.GetElapsed());
+        g_timeSinceChase += (g_timing.GetElapsed());
         if (GetInputManager()->IsCommandIncreasing("CM_KEYB_T", "Keyboard0"))
             g_copRadio.Say(9, g_playerObject);
     }
@@ -871,7 +877,7 @@ int GetHitDamage()
         force = 35000;
     int percentage = force * (1.0f / 350.0f);
     int maximum;
-    if (g_unk0x0054cbc6 == 1)
+    if (g_difficulty == 1)
         maximum = 12;
     else
         maximum = 6;

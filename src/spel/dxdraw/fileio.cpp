@@ -43,7 +43,7 @@ int g_archiveIsOpen = 0;
 
 // With 1, files are not looked for in the archive.
 // GLOBAL: SPEL 0x00590430
-int g_unk0x00590430 = 0;
+int g_ignoreArchive = 0;
 
 // The list has the number of files, and the name and the place of each. The size of a file follows from
 // where the next one starts.
@@ -156,7 +156,7 @@ FILE* OpenFileForReading(const char* name)
 {
     FILE* file;
     int i;
-    if (!g_archiveIsOpen || g_unk0x00590430 == 1)
+    if (!g_archiveIsOpen || g_ignoreArchive == 1)
     {
         file = fopen(name, "rb");
         if (!file)
@@ -222,7 +222,7 @@ int FileExists(const char* name)
 {
     FILE* file;
     int i;
-    if (!g_archiveIsOpen || g_unk0x00590430 == 1)
+    if (!g_archiveIsOpen || g_ignoreArchive == 1)
     {
         file = fopen(name, "rb");
         if (!file)

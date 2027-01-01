@@ -57,7 +57,7 @@ float g_angleScale = 0.0015339807f;
 float g_gearRatios[6] = {8.7f, 4.9f, 3.7f, 2.5f, 2.0f, 1.6f};
 
 // GLOBAL: SPEL 0x00518aa0
-int g_unk0x00518aa0 = 0;
+int g_isBraking = 0;
 
 // Whether the player's car has braked until it stood still.
 // GLOBAL: SPEL 0x00518aa4
@@ -288,7 +288,7 @@ void DrivePlayer(int object, float throttle, float brake)
     g_objects[object].m_speed = (acceleration * throttle + brakePower * brake) * time + speed;
     if (brake > 0.0f)
     {
-        g_unk0x00518aa0 = 1;
+        g_isBraking = 1;
         if (fabs(g_objects[object].m_speed) < 0.4f && !g_isStopped)
         {
             g_objects[object].m_speed = 0.0f;
@@ -301,14 +301,14 @@ void DrivePlayer(int object, float throttle, float brake)
         pitch -= g_timing.GetElapsed() * brake * 0.5f;
     }
     else
-        g_unk0x00518aa0 = 0;
+        g_isBraking = 0;
     if (g_objects[object].m_speed <= 0.0f)
     {
-        g_unk0x00518aa0 = 0;
+        g_isBraking = 0;
         g_rpm = 800.0f;
     }
     if (g_objects[object].m_speed < 0.0f && throttle > 0.0f)
-        g_unk0x00518aa0 = 1;
+        g_isBraking = 1;
     if (g_objects[object].m_speed < -13.333f)
         g_objects[object].m_speed = -13.333f;
 }

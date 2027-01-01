@@ -199,7 +199,7 @@ ScriptValue GetShadeMode(int* bonus)
 // FUNCTION: SPEL 0x0045afa0
 void SetShadeMode(int* bonus, ScriptValue* value)
 {
-    if (g_unk0x0054cbc2 && g_alphaBlending)
+    if (g_isHighColor && g_alphaBlending)
     {
         ObjectType* type = &g_objectTypes[g_objects[*bonus].m_type];
         type->m_shadeMode = value->GetInt();

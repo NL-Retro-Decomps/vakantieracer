@@ -19,7 +19,7 @@
 #include "raceconsole.h"
 #include "settings.h"
 
-extern EngineSound g_unk0x0054cf48; // 0x0054cf48
+extern EngineSound g_engineSound; // 0x0054cf48
 
 void CloseRacers();           // 0x0040f990
 void CloseGameCars();         // 0x004198f0
@@ -47,7 +47,7 @@ void CloseGame()
 {
     CloseRacers();
     DeleteParticleSystems();
-    g_unk0x0054cf48.Stop();
+    g_engineSound.Stop();
     ExitSound();
     WriteResults();
     DeleteDamages();
