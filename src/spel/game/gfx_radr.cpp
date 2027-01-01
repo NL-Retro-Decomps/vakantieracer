@@ -353,7 +353,7 @@ void Radar::Draw()
         return;
     g_materials[g_defaultMaterial]->SetTexture(m_texture);
     g_d3dDevice.SetTexture(m_texture);
-    if (g_unk0x0054cbc2 && g_alphaBlending)
+    if (g_isHighColor && g_alphaBlending)
     {
         g_d3dDevice.m_device->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1);
         g_d3dDevice.m_device->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_INVSRCALPHA);
@@ -417,7 +417,7 @@ void RadarItem::Create(int x, int y, int width, int height, int kind, bool isFir
     int count = g_meshes[mesh].m_vertexCount;
     if (count != RADAR_VERTEX_COUNT)
         FatalError("%s (%d) Number of vertices of radar item object != NR_RADAR_ITEM_VERTICES", SOURCE, 573);
-    if (!g_unk0x0054cbc2 && isFirst)
+    if (!g_isHighColor && isFirst)
         g_meshes[mesh].MoveToMainTexture(m_texture);
     for (int i = 0; i < count; i++)
     {
@@ -429,7 +429,7 @@ void RadarItem::Create(int x, int y, int width, int height, int kind, bool isFir
 // FUNCTION: SPEL 0x0042f720
 void RadarItem::Draw()
 {
-    if (g_unk0x0054cbc2)
+    if (g_isHighColor)
     {
         g_materials[g_defaultMaterial]->SetTexture(m_texture);
         g_d3dDevice.SetTexture(m_texture);
@@ -439,7 +439,7 @@ void RadarItem::Draw()
         g_materials[g_defaultMaterial]->SetTexture(0);
         g_d3dDevice.SetTexture(0);
     }
-    if (g_unk0x0054cbc2 && g_alphaBlending)
+    if (g_isHighColor && g_alphaBlending)
         g_d3dDevice.m_device->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0);
     if (GetDevice()->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DVT_TLVERTEX, m_vertices, RADAR_VERTEX_COUNT, D3DDP_WAIT))
         FatalError("%s(%d) DramPrimitive error\n", SOURCE, 614);

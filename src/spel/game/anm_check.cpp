@@ -90,7 +90,7 @@ void AnimationCheck::SetTextureExtension(char* name)
     char extension[8];
     _splitpath(name, drive, folder, file, extension);
     strcpy(name, file);
-    if (g_unk0x0054cbc2)
+    if (g_isHighColor)
         strcat(name, ".TGA");
     else
         strcat(name, ".PCX");

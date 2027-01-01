@@ -398,7 +398,7 @@ int HandlePart(int object)
     int record = FindAiRecord(parent);
     int damage, chunk;
     if (record == -1)
-        damage = g_unk0x0054cff8;
+        damage = g_playerDamage;
     else
         damage = g_aiRecords[record].m_unk0x54;
     if (g_objects[object].m_unk0x44 == -1)

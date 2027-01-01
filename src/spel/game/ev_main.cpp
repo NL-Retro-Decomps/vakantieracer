@@ -37,7 +37,7 @@ int g_isCop = 0;
 int g_startLights = -1;
 
 // GLOBAL: SPEL 0x0054cf48
-EngineSound g_unk0x0054cf48;
+EngineSound g_engineSound;
 
 int CheckActionIndex(const char* source, int line, int index);
 void DeleteAction(int index);
@@ -144,7 +144,7 @@ void InitStartEngines()
     PlaySample("START_ENGINES", 0);
     if (g_startLights != -1)
         g_startLights = 1;
-    g_unk0x0054cf48.Start();
+    g_engineSound.Start();
 }
 
 // FUNCTION: SPEL 0x00429e60

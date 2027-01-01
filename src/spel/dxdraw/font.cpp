@@ -56,7 +56,7 @@ WindowsFont g_windowsFonts[WINDOWS_FONT_COUNT] = {
 
 // Always 0: nothing in the program sets it, or fills in the fonts above.
 // GLOBAL: SPEL 0x00590434
-int g_unk0x00590434 = 0;
+int g_useWindowsFont = 0;
 
 // The text starts at the left top of the window, also for the front screen of a program in a window.
 // FUNCTION: SPEL 0x004938c0
@@ -89,7 +89,7 @@ int PrintText(int focus, int x, int y, const char* format, ...)
         RestoreSurface(g_frontSurface);
         if (g_frontSurface->GetDC(&dc) == DD_OK)
         {
-            if (g_unk0x00590434)
+            if (g_useWindowsFont)
             {
                 SelectObject(dc, g_windowsFonts[g_windowsFont].m_font);
                 SetTextColor(dc, g_windowsFonts[g_windowsFont].m_color);
@@ -114,7 +114,7 @@ int PrintText(int focus, int x, int y, const char* format, ...)
         RestoreSurface(g_backSurface);
         if (g_backSurface->GetDC(&dc) == DD_OK)
         {
-            if (g_unk0x00590434)
+            if (g_useWindowsFont)
             {
                 SelectObject(dc, g_windowsFonts[g_windowsFont].m_font);
                 SetTextColor(dc, g_windowsFonts[g_windowsFont].m_color);
@@ -139,7 +139,7 @@ int PrintText(int focus, int x, int y, const char* format, ...)
         RestoreSurface(g_bufferScreen);
         if (g_bufferScreen->GetDC(&dc) == DD_OK)
         {
-            if (g_unk0x00590434)
+            if (g_useWindowsFont)
             {
                 SelectObject(dc, g_windowsFonts[g_windowsFont].m_font);
                 SetTextColor(dc, g_windowsFonts[g_windowsFont].m_color);

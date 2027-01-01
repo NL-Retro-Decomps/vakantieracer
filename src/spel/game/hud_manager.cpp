@@ -13,12 +13,12 @@
 #define SOURCE "D:\\Work\\RED\\Game\\prog\\Hud_Manager.cpp"
 
 // Init reads these from memory, so they are variables, not numbers in the code: VC6 folds a product of two
-// numbers, so PI * 0.5 is the only one it computes at run time.
+// numbers, so PI * 0.5 is the only one it computes at run time. The names are likely: a size of 4:3.
 // GLOBAL: SPEL 0x004e0ba8
-extern const float g_unk0x4e0ba8 = 0.75f;
+extern const float g_hudHeight = 0.75f;
 
 // GLOBAL: SPEL 0x004e0bac
-extern const float g_unk0x4e0bac = 1.0f;
+extern const float g_hudWidth = 1.0f;
 
 // FUNCTION: SPEL 0x00466340
 CHudManager::CHudManager() : m_root(NULL), m_isColored(false), m_isAlphaBlendOn(true)
@@ -46,9 +46,9 @@ void CHudManager::Init()
     m_transform.m_position = Vector3(0.0f, 0.0f, 0.0f);
     m_transform.m_scale = Vector3(1.0f, 1.0f, 1.0f);
     m_transform.m_rotation = Vector3(0.0f, 0.0f, 0.0f);
-    m_transform.m_width = g_unk0x4e0bac;
-    m_transform.m_screenWidth = g_unk0x4e0bac;
-    m_transform.m_height = g_unk0x4e0ba8;
+    m_transform.m_width = g_hudWidth;
+    m_transform.m_screenWidth = g_hudWidth;
+    m_transform.m_height = g_hudHeight;
 
     m_root = new CHudComposite(std::string("Screen"));
     CheckPointer(m_root, std::string("Unable to create overlay top"), std::string(SOURCE), 80);

@@ -18,7 +18,7 @@ extern float g_addedRed;   // 0x00565220
 extern float g_addedGreen; // 0x00565a28
 extern float g_addedBlue;  // 0x00565a2c
 
-extern int g_unk0x00565a30;
+extern int g_collisionsOn; // 0x00565a30
 extern int g_enginePlayer; // 0x00565a38
 
 void ShowError(int unknown, const char* format, ...);

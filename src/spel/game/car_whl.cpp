@@ -339,7 +339,7 @@ void HandleTrafficLights(int object, int isBraking)
         g_alphaObjects.Add(g_objects[object].GetSubObject(2));
         g_alphaObjects.Add(g_objects[object].GetSubObject(3));
     }
-    if (!g_alphaBlending || !g_unk0x0054cbc2)
+    if (!g_alphaBlending || !g_isHighColor)
     {
         SUB_OBJECT(0).m_isVisible = 0;
         SUB_OBJECT(1).m_isVisible = 0;
@@ -377,7 +377,7 @@ void HandleLights(int object, int isBraking)
         g_alphaObjects.Add(g_objects[object].GetSubObject(6));
         g_alphaObjects.Add(g_objects[object].GetSubObject(7));
     }
-    if (!g_alphaBlending || !g_unk0x0054cbc2)
+    if (!g_alphaBlending || !g_isHighColor)
     {
         SUB_OBJECT(4).m_isVisible = 0;
         SUB_OBJECT(5).m_isVisible = 0;
@@ -429,7 +429,7 @@ void HandleCopLights(int object, int isOn)
     }
     SUB_OBJECT(0).m_isVisible = isOn;
     SUB_OBJECT(1).m_isVisible = isOn;
-    if (!g_alphaBlending || !g_unk0x0054cbc2)
+    if (!g_alphaBlending || !g_isHighColor)
     {
         SUB_OBJECT(0).m_isVisible = 0;
         SUB_OBJECT(1).m_isVisible = 0;
@@ -498,7 +498,7 @@ void HandleWindow(int object)
         }
     }
     g_objectTypes[type].UpdateMatrix();
-    if (!g_alphaBlending || !g_unk0x0054cbc2)
+    if (!g_alphaBlending || !g_isHighColor)
         SUB_OBJECT(8).m_isVisible = 0;
 }
 

@@ -72,7 +72,7 @@ void TriggerFogEnd(int object)
 // FUNCTION: SPEL 0x00440a90
 void StartFog()
 {
-    if (g_unk0x0054cbc2)
+    if (g_isHighColor)
     {
         g_d3dDevice.EnableFog(1);
         g_d3dDevice.SetFogColor(0xb4b4c8);
@@ -85,7 +85,7 @@ void StartFog()
 // FUNCTION: SPEL 0x00440dc0
 void StopFog()
 {
-    if (g_unk0x0054cbc2)
+    if (g_isHighColor)
     {
         g_d3dDevice.EnableFog(0);
         g_d3dDevice.SetFogColor(0xb4b4c8);

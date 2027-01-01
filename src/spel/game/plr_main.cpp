@@ -31,7 +31,7 @@ void MakeSparks(Vector3 position, Vector3 speed); // 0x004329a0
 const int MAX_MONEY = 999999;
 
 // GLOBAL: SPEL 0x0054cff8
-int g_unk0x0054cff8;
+int g_playerDamage;
 
 // GLOBAL: SPEL 0x0054d000
 int g_money;
@@ -45,7 +45,7 @@ int g_finishPosition;
 int g_timeBonus;
 
 // GLOBAL: SPEL 0x0054d00c
-int g_unk0x0054d00c;
+int g_turboAmount;
 
 // GLOBAL: SPEL 0x0054d010
 int g_unk0x0054d010;
@@ -120,7 +120,7 @@ void ResetPlayer()
     FUN_0043c2c0();
     FUN_0043c0f0();
     CreateRaceTimer();
-    g_unk0x00516e18 = g_unk0x0054cbc6 == 0;
+    g_unk0x00516e18 = g_difficulty == 0;
     g_playerChunksDriven = 0;
     g_objects[g_playerObject].m_unk0x34 = g_objects[g_playerObject].m_chunk;
 }
@@ -133,28 +133,28 @@ void FUN_0043c0f0()
 // FUNCTION: SPEL 0x0043c100
 int GetUnk0x0054d00c()
 {
-    return g_unk0x0054d00c;
+    return g_turboAmount;
 }
 
 // FUNCTION: SPEL 0x0043c110
 void SetUnk0x0054d00c(int value)
 {
-    g_unk0x0054d00c = value;
-    Clamp(&g_unk0x0054d00c, 0, 100);
+    g_turboAmount = value;
+    Clamp(&g_turboAmount, 0, 100);
 }
 
 // FUNCTION: SPEL 0x0043c130
 void AddUnk0x0054d00c(int value)
 {
-    g_unk0x0054d00c += value;
-    Clamp(&g_unk0x0054d00c, 0, 100);
+    g_turboAmount += value;
+    Clamp(&g_turboAmount, 0, 100);
 }
 
 // FUNCTION: SPEL 0x0043c160
 void SubtractUnk0x0054d00c(int value)
 {
-    g_unk0x0054d00c -= value;
-    Clamp(&g_unk0x0054d00c, 0, 100);
+    g_turboAmount -= value;
+    Clamp(&g_turboAmount, 0, 100);
 }
 
 // FUNCTION: SPEL 0x0043c190
@@ -178,7 +178,7 @@ int GetPrizeMoney()
     int prize = prizes[g_playerPosition];
     if (g_stage == g_stageCount - 1)
         prize *= 4;
-    if (g_playerPosition == g_opponentCount && !g_unk0x0054cbc6)
+    if (g_playerPosition == g_opponentCount && !g_difficulty)
         prize = 5000;
     return prize;
 }
@@ -284,14 +284,14 @@ void FUN_0043c400()
 // FUNCTION: SPEL 0x0043c410
 int GetUnk0x0054cff8()
 {
-    return g_unk0x0054cff8;
+    return g_playerDamage;
 }
 
 // FUNCTION: SPEL 0x0043c420
 void SetUnk0x0054cff8(int value)
 {
-    g_unk0x0054cff8 = value;
-    Clamp(&g_unk0x0054cff8, 0, 100);
+    g_playerDamage = value;
+    Clamp(&g_playerDamage, 0, 100);
 }
 
 // Sparks fly away from the place where the player's car was hit. Nothing calls it.
@@ -320,8 +320,8 @@ void AddUnk0x0054cff8(int value)
 {
     if (!g_isBonusInvulnerable && !g_gameState && !g_isInvulnerable)
     {
-        g_unk0x0054cff8 += value;
-        Clamp(&g_unk0x0054cff8, 0, 100);
+        g_playerDamage += value;
+        Clamp(&g_playerDamage, 0, 100);
     }
 }
 
@@ -329,8 +329,8 @@ void AddUnk0x0054cff8(int value)
 // FUNCTION: SPEL 0x0043c5f0
 void SubtractUnk0x0054cff8(int value)
 {
-    g_unk0x0054cff8 -= value;
-    Clamp(&g_unk0x0054cff8, 0, 100);
+    g_playerDamage -= value;
+    Clamp(&g_playerDamage, 0, 100);
 }
 
 // FUNCTION: SPEL 0x0043c620

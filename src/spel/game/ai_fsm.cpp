@@ -183,14 +183,14 @@ inline bool IsChasing(int record, int target)
 inline float GetUnk0x68(int racer)
 {
     if (racer == -1)
-        return g_unk0x0054d050;
+        return g_timeSinceChase;
     return g_aiRecords[racer].m_unk0x68;
 }
 
 inline void SetUnk0x68(int racer, float value)
 {
     if (racer == -1)
-        g_unk0x0054d050 = value;
+        g_timeSinceChase = value;
     else
         g_aiRecords[racer].m_unk0x68 = value;
 }
@@ -210,7 +210,7 @@ int StartChase(int cop, int target)
     int maximum;
     if (target == g_playerObject)
     {
-        if (g_unk0x0054cbc6 == 0)
+        if (g_difficulty == 0)
             maximum = g_copsPerPlayerEasy;
         else
             maximum = g_copsPerPlayerHard;

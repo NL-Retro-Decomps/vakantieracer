@@ -35,7 +35,7 @@ void CRaceOverlay::Init(int state)
     {
         m_state = state;
         m_manager.Init();
-        m_manager.SetColored(g_unk0x0054cbc2 != 0);
+        m_manager.SetColored(g_isHighColor != 0);
         m_manager.SetAlphaBlend(g_alphaBlending != 0);
         CHudIniFiller filler(&m_manager, std::string("overlay.ini"));
         filler.Fill();

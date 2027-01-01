@@ -175,7 +175,7 @@ void CPolygon::Draw(unsigned int color)
         vertices[i].tv = m_textures[i].y;
     }
     int texture = g_animSystem.FindTexture("S_SHADOW.PCX");
-    if (g_unk0x0054cbc2)
+    if (g_isHighColor)
     {
         g_materials[g_defaultMaterial]->SetTexture(texture);
         g_d3dDevice.SetTexture(texture);

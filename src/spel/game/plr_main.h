@@ -4,8 +4,8 @@
 
 #include "ai.h"
 
-extern int g_unk0x0054cff8; // the damage, 0 to 100
-extern int g_unk0x0054d00c;
+extern int g_playerDamage; // 0x0054cff8, 0 to 100
+extern int g_turboAmount; // 0x0054d00c
 extern int g_isFinished;                                // 0x0054d030
 extern int g_raceTime;                                  // 0x0054d038
 extern int g_playerChunksDriven;                        // 0x0054d04c
