@@ -44,7 +44,7 @@ inline void SubtractRollSpeed(int object, float speed)
     g_objects[object].m_rollSpeed -= speed;
 }
 
-inline void SetUnk0xb4(int object, float value)
+inline void SetUpSpeed(int object, float value)
 {
     g_objects[object].m_unk0xb4 = value;
 }
@@ -171,8 +171,8 @@ void CollideWithObject(Collision* collision)
     otherNormal = TurnVector(normal, -otherAngle);
     g_objects[other].m_pitchSpeed += -((GetInverseMass(other) * otherNormal.z * impulse) * 16.0f);
     g_objects[other].m_rollSpeed += GetInverseMass(other) * otherNormal.x * impulse * 16.0f;
-    SetUnk0xb4(object, GetInverseMass(other) * impulse * 1.5f);
-    SetUnk0xb4(other, GetInverseMass(other) * impulse * 1.5f);
+    SetUpSpeed(object, GetInverseMass(other) * impulse * 1.5f);
+    SetUpSpeed(other, GetInverseMass(other) * impulse * 1.5f);
 }
 
 // Pushes the object off the rail when it moves towards it.
@@ -210,7 +210,7 @@ void CollideWithRail(Collision* collision)
     AddTurnSpeed(object, turn * 0.25f);
     AddPitchSpeed(object, GetInverseMass(object) * collision->m_normal.z * impulse * 16.0f);
     SubtractRollSpeed(object, GetInverseMass(object) * collision->m_normal.x * impulse * 16.0f);
-    SetUnk0xb4(object, GetInverseMass(object) * impulse * 1.5f);
+    SetUpSpeed(object, GetInverseMass(object) * impulse * 1.5f);
 }
 
 // FUNCTION: SPEL 0x0047b1e0

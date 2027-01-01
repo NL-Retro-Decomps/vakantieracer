@@ -137,7 +137,7 @@ void ConnectedType::SetOffset(const Vector3& offset)
 }
 
 // FUNCTION: SPEL 0x0041a1d0
-void ConnectedType::SetUnk0x20(int value)
+void ConnectedType::SetDamageLimit(int value)
 {
     m_unk0x20 = value;
 }
@@ -169,7 +169,7 @@ Vector3 ConnectedType::GetOffset()
 }
 
 // FUNCTION: SPEL 0x0041a270
-int ConnectedType::GetUnk0x20()
+int ConnectedType::GetDamageLimit()
 {
     return m_unk0x20;
 }
@@ -223,11 +223,11 @@ void ConnectedTypes::SetOffset(int index, const Vector3& offset)
 }
 
 // FUNCTION: SPEL 0x0041a3f0
-void ConnectedTypes::SetUnk0x20(int index, int value)
+void ConnectedTypes::SetDamageLimit(int index, int value)
 {
     if (index < 0 || index >= CONNECTED_TYPE_COUNT)
         FatalError(TOO_MANY, SOURCE, 475, CONNECTED_TYPE_COUNT);
-    m_types[index].SetUnk0x20(value);
+    m_types[index].SetDamageLimit(value);
 }
 
 // FUNCTION: SPEL 0x0041a430
@@ -255,11 +255,11 @@ Vector3 ConnectedTypes::GetOffset(int index)
 }
 
 // FUNCTION: SPEL 0x0041a510
-int ConnectedTypes::GetUnk0x20(int index)
+int ConnectedTypes::GetDamageLimit(int index)
 {
     if (index < 0 || index >= CONNECTED_TYPE_COUNT)
         FatalError(TOO_MANY, SOURCE, 591, CONNECTED_TYPE_COUNT);
-    return m_types[index].GetUnk0x20();
+    return m_types[index].GetDamageLimit();
 }
 
 // The check lets one index too many through.
@@ -298,7 +298,7 @@ bool ConnectedTypes::ReadTypes()
         ReadFloatArgument(2, &offset.y);
         ReadFloatArgument(3, &offset.z);
         m_types[i].SetOffset(offset);
-        m_types[i].SetUnk0x20(get_ini_argument_value(4));
+        m_types[i].SetDamageLimit(get_ini_argument_value(4));
     }
     return true;
 }
@@ -329,7 +329,7 @@ void ConnectedTypes::AddPart(int object, int index, int (*handler)(int))
             g_objects[last].m_unk0x40 = part;
         g_objects[part].m_unk0x44 = object;
         Object& connected = g_objects[part];
-        connected.m_gravity = (float)types->GetUnk0x20(index); // here: how much damage it can take
+        connected.m_gravity = (float)types->GetDamageLimit(index); // here: how much damage it can take
         SetObjectBody(part, g_objects[part].GetVelocity(), (g_objects[part].m_turnSpeed), LOOSE_MASS, 0.2f, 5.0f,
                       5.0f);
         AddMovingObject(part);

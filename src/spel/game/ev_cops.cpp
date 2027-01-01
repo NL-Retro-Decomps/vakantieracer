@@ -93,8 +93,9 @@ void SayCopGaveUp(int object)
     g_copRadio.Say(2, object);
 }
 
+// Never plays anything. PlayArrestSample does the same work for message 3 of the radio.
 // FUNCTION: SPEL 0x00428400
-int FUN_00428400(int)
+int PlayGaveUpSample(int)
 {
     return -1;
 }

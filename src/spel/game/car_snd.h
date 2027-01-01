@@ -42,7 +42,7 @@ public:
     void UpdateCylinders(int rpm, int gear);
     void PlayLoop(int source);
     void PlayLoops();
-    void Update(int gear, int rpm, int unknown);
+    void Update(int gear, int rpm, int speed);
 
     void PlayOnce(int source) { g_sndEngine.m_sources.Get(source)->Play(0); }
 

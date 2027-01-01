@@ -36,7 +36,7 @@ const int PLACE_COUNT = 50;
 int GetPoliceVolumeSetting();                              // 0x00433ff0
 int FindChasingCop(int target);                            // 0x00403320
 int GetObjectBehindPlayer();                               // 0x0040a980
-int FUN_00428400(int object);                              // 0x00428400
+int PlayGaveUpSample(int object);                          // 0x00428400
 int PlayArrestSample();                                    // 0x00428420
 int FileExists(const char* name);                          // 0x004937e0
 
@@ -501,7 +501,7 @@ void CopRadio::Update()
             Reset();
         return;
     case 8:
-        m_sample = FUN_00428400(m_object);
+        m_sample = PlayGaveUpSample(m_object);
         if (m_sample != -1)
         {
             SetVolumes();

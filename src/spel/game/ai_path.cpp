@@ -32,7 +32,7 @@
 // The waypoints and the objects on them. Defined in ai_wmap.cpp.
 int AddWay(int object, int, int, int, int);                   // 0x00413b20
 int RemoveWay(int index);                                     // 0x00413bd0
-int GetWayUnk0x08(int index);                                 // 0x00413c20
+int GetWayWaypoint(int index);                                // 0x00413c20
 int GetWayLink(int index, int waypoint, int link);            // 0x00413c40
 int GetWaypointPosition(int waypoint, Vector3* position);     // 0x00414000
 int GetWaypointObjects(int waypoint, int* objects);           // 0x00414030
@@ -778,7 +778,7 @@ void FollowWayOfTarget(int record)
     int way = AddWay(g_aiRecords[record].m_target, 1, g_aiRecords[record].m_waypoint, 5, 3);
     if (way < 0)
         FatalError("Could not initialize the world mapper: Error value %d", way);
-    int start = GetWayUnk0x08(way);
+    int start = GetWayWaypoint(way);
     int old = g_aiRecords[record].m_waypoint;
     g_aiRecords[record].m_waypoint = ScanPath(record, way, 5, start, position, nextPosition);
     if (g_aiRecords[record].m_waypoint > -1)

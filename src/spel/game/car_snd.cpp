@@ -316,7 +316,7 @@ void EngineSound::PlayLoops()
 }
 
 // FUNCTION: SPEL 0x0041e550
-void EngineSound::Update(int gear, int rpm, int unknown)
+void EngineSound::Update(int gear, int rpm, int speed)
 {
     if (!m_isStarted)
         return;
