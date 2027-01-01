@@ -12,7 +12,7 @@ type
   TOtherRacer = class
   private
     FCharacter: TCharacterIndex;
-    FUnk8: Integer;
+    FPlace: Integer; // likely: the game writes the car, the place and the time; nothing in Menu.exe uses it
     FTime: Integer;
   public
     property Character: TCharacterIndex read FCharacter write FCharacter;

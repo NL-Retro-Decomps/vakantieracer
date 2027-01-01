@@ -101,7 +101,7 @@ DelphiX is a free DirectX library by Hiroyuki Hori. Version 2000.07.17, his own 
 
 So these units do not count. No code of `Wave` was found. The names of `DXClass` and `DXSounds` follow from the order in which the program starts its units.
 
-**The game has another version of `DIB`.** `TDIB` is 8 bytes larger, `TDIB.Create` sets a member at 0x84 to 0x20000000, and functions such as 0x45ea24, 0x45eaf8, 0x45ec9c and 0x45ef40 have no counterpart. `Menu.exe` is dated 30 March 2000, so it is an earlier release, or Davilex changed it: OPEN. An older DelphiX would tell. If Davilex wrote those functions, they should count.
+**The game has another version of `DIB`.** `TDIB` is 8 bytes larger: it has a transparent color (0x84, `clDefault` from `TDIB.Create`) and a transparent mode (0x88). 0x45de28, 0x45e904 and 0x45e958 get and set them as `GetTransparentColor`, `SetTransparentColor` and `SetTransparentMode` of Delphi's `TBitmap` do (CONFIRMED). The other fields have the order of DelphiX (`SetImage`, 0x45e62c, copies them one by one); for the five `FProgress…` only their number and place say so (STRONGLY SUPPORTED). Functions such as 0x45ea24, 0x45eaf8, 0x45ec9c and 0x45ef40 have no counterpart. `Menu.exe` is dated 30 March 2000, so it is an earlier release, or Davilex changed it: OPEN. An older DelphiX would tell. If Davilex wrote those functions, they should count.
 
 The later [unDelphiX](https://github.com/danielmarschall/unDelphiX) is further away: 42 of 84 functions.
 
