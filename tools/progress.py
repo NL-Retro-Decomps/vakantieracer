@@ -55,8 +55,10 @@ def status_of(entry):
     return 'matched' if entry['matching'] >= 1.0 else 'partial'
 
 
-def percent(part, whole):
-    return 100 * part / whole if whole else 0.0
+def status_percent(part, whole):
+    """The percentage with two decimals, rounded down: 100.00% only when everything matches."""
+    hundredths = 10000 * part // whole if whole else 0
+    return f'{hundredths // 100}.{hundredths % 100:02}%'
 
 
 def record(matched, total):
@@ -64,7 +66,7 @@ def record(matched, total):
                        + ''.join(f'{x}\n' for x in sorted(matched)))
     readme = ROOT / 'README.md'
     row = (f'| {total["matched_functions"]:,} of {total["functions"]:,} functions, '
-           f'{percent(total["matched_bytes"], total["bytes"]):.1f}% of the bytes ')
+           f'{status_percent(total["matched_bytes"], total["bytes"])} of the bytes ')
     readme.write_text(re.sub(r'(<!-- status -->\n.*\n.*\n)\|[^|]*', lambda m: m[1] + row, readme.read_text(), count=1))
 
 
@@ -107,7 +109,7 @@ def main():
 
     for label, p in [*((p['file'], p) for p in programs.values()), ('Total', total)]:
         print(f'{label:11}{p["matched_functions"]:5} of {p["functions"]:5} functions  '
-              f'{p["matched_bytes"]:7} of {p["bytes"]:7} bytes  {percent(p["matched_bytes"], p["bytes"]):6.2f}%')
+              f'{p["matched_bytes"]:7} of {p["bytes"]:7} bytes  {status_percent(p["matched_bytes"], p["bytes"]):>7}')
 
     before = {line for line in MATCHED.read_text().splitlines() if line and line[0] != '#'} if MATCHED.exists() else set()
     key = lambda line: tuple(line.split()[:2])  # noqa: E731  a new name is not a new match
