@@ -4194,6 +4194,7 @@ spel 0x0049f960 std::basic_ostream<char,std::char_traits<char> >::put
 spel 0x0049fad0 std::basic_ostream<char,std::char_traits<char> >::sentry::~sentry
 spel 0x0049fb40 std::basic_ostream<char,std::char_traits<char> >::opfx
 spel 0x0049fbc0 std::operator<<
+spel 0x0049fe50 $CRT_CPP_Initializer(931)
 spel 0x0049fe90 Sin
 spel 0x0049ff10 Cos
 spel 0x0049ff90 Acos
@@ -4288,6 +4289,7 @@ spel 0x004a3b90 $CRT_CPP_Initializer(934)
 spel 0x004a3bf0 $CRT_CPP_Initializer(void)
 spel 0x004a3c00 LogScript
 spel 0x004a3c30 WriteScriptLog
+spel 0x004a3d10 $CRT_CPP_Initializer(936)
 spel 0x004a3d50 ScriptClass::Print
 spel 0x004a3df0 ScriptClass::Write
 spel 0x004a3e20 ScriptClass::Read
