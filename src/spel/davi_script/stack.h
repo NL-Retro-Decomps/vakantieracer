@@ -45,11 +45,6 @@ public:
     void Calculate(ScriptType type, int operation); // 0x004a5f00
 
 private:
-    int TakeInt();
-    double TakeDouble();
-    bool IsTrue(int value);
-    bool IsTrue(double value);
-
     std::vector<ScriptStackValue> m_values;
 };
 

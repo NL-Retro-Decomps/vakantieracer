@@ -205,6 +205,8 @@ public:
 
 std::ostream& operator<<(std::ostream& out, const ScriptInstructionList& list); // 0x004aac00
 ScriptInstruction* ReadInstruction(std::istream& in, ScriptLinks& links); // 0x004adf90
+void WriteOperator(std::ostream& out, int operation);                     // 0x004afd80
+void ReadOperator(std::istream& in, int& operation);                      // 0x004afd90
 std::string GetOperatorName(int operation);                               // 0x004afda0
 
 #endif

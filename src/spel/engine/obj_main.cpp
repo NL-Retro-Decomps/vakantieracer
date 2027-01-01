@@ -136,6 +136,10 @@ inline void Object::SetSubObject(int index, int type)
     m_subObjects[index] = type;
 }
 
+// The start-up functions of the variables above are in one piece, as /Ob2 makes them, but below this line the
+// original calls small functions that /Ob2 copies. How the original got both is not known; this pragma is a guess.
+#pragma auto_inline(off)
+
 // FUNCTION: SPEL 0x00472c60
 void AlphaObjects::Add(int type)
 {
@@ -180,12 +184,9 @@ void AlphaObjects::Draw()
     m_count = 0;
 }
 
-// name guessed
-// FUNCTION: SPEL 0x00472f60
-void DeleteObjectArray()
-{
-    g_objectArray.Delete();
-}
+// The destructor of g_objectArray, which the compiler calls at the end of the program.
+// SYNTHETIC: SPEL 0x00472f60
+// $CRT_CPP_Initializer
 
 // FUNCTION: SPEL 0x00472fe0
 int GetTriangleCount()
@@ -1052,3 +1053,8 @@ void Object::IntegrateRk4(int object, float time, float part, int isHit, int sli
 
 // TEMPLATE: SPEL 0x00476820
 // T_ARRAY<Object>::Allocate
+
+#pragma auto_inline(on)
+
+// SYNTHETIC: SPEL 0x00476980
+// $CRT_CPP_Initializer

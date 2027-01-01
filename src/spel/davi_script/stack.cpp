@@ -22,19 +22,6 @@ ScriptStackValue ScriptStack::Pop()
     return value;
 }
 
-// The code of PopInt and PopDouble again: Calculate and Compare have it in them and do not call those.
-inline int ScriptStack::TakeInt()
-{
-    ScriptStackValue value = Pop();
-    return value.GetInt();
-}
-
-inline double ScriptStack::TakeDouble()
-{
-    ScriptStackValue value = Pop();
-    return value.GetDouble();
-}
-
 // FUNCTION: SPEL 0x004a5630
 int ScriptStack::PopInt()
 {
@@ -134,142 +121,131 @@ void ScriptStack::Calculate(ScriptType type, int operation)
         switch (operation)
         {
         case OPERATOR_ADD:
-            m_values.push_back(ScriptStackValue(leftText + rightText));
+            Push(ScriptStackValue(leftText + rightText));
             break;
         case OPERATOR_GREATER_EQUAL:
-            m_values.push_back(ScriptStackValue(leftText >= rightText));
+            Push(ScriptStackValue(leftText >= rightText));
             break;
         case OPERATOR_LESS_EQUAL:
-            m_values.push_back(ScriptStackValue(leftText <= rightText));
+            Push(ScriptStackValue(leftText <= rightText));
             break;
         case OPERATOR_GREATER:
-            m_values.push_back(ScriptStackValue(leftText > rightText));
+            Push(ScriptStackValue(leftText > rightText));
             break;
         case OPERATOR_LESS:
-            m_values.push_back(ScriptStackValue(leftText < rightText));
+            Push(ScriptStackValue(leftText < rightText));
             break;
         case OPERATOR_EQUAL:
-            m_values.push_back(ScriptStackValue(leftText == rightText));
+            Push(ScriptStackValue(leftText == rightText));
             break;
         case OPERATOR_NOT_EQUAL:
-            m_values.push_back(ScriptStackValue(leftText != rightText));
+            Push(ScriptStackValue(leftText != rightText));
             break;
         }
         break;
     case SCRIPT_DOUBLE:
     {
-        double right = TakeDouble();
-        double left = TakeDouble();
+        double right = PopDouble();
+        double left = PopDouble();
         switch (operation)
         {
         case OPERATOR_ADD:
-            m_values.push_back(ScriptStackValue(left + right));
+            Push(ScriptStackValue(left + right));
             break;
         case OPERATOR_MULTIPLY:
-            m_values.push_back(ScriptStackValue(left * right));
+            Push(ScriptStackValue(left * right));
             break;
         case OPERATOR_SUBTRACT:
-            m_values.push_back(ScriptStackValue(left - right));
+            Push(ScriptStackValue(left - right));
             break;
         case OPERATOR_DIVIDE:
-            m_values.push_back(ScriptStackValue(left / right));
+            Push(ScriptStackValue(left / right));
             break;
         case OPERATOR_GREATER_EQUAL:
-            m_values.push_back(ScriptStackValue(left >= right));
+            Push(ScriptStackValue(left >= right));
             break;
         case OPERATOR_LESS_EQUAL:
-            m_values.push_back(ScriptStackValue(left <= right));
+            Push(ScriptStackValue(left <= right));
             break;
         case OPERATOR_GREATER:
-            m_values.push_back(ScriptStackValue(left > right));
+            Push(ScriptStackValue(left > right));
             break;
         case OPERATOR_LESS:
-            m_values.push_back(ScriptStackValue(left < right));
+            Push(ScriptStackValue(left < right));
             break;
         case OPERATOR_EQUAL:
-            m_values.push_back(ScriptStackValue(left == right));
+            Push(ScriptStackValue(left == right));
             break;
         case OPERATOR_NOT_EQUAL:
-            m_values.push_back(ScriptStackValue(left != right));
+            Push(ScriptStackValue(left != right));
             break;
         case OPERATOR_POWER:
-            m_values.push_back(ScriptStackValue(pow(left, right)));
+            Push(ScriptStackValue(pow(left, right)));
             break;
         case OPERATOR_MOD:
-            m_values.push_back(ScriptStackValue(left - (int)(left / right) * right));
+            Push(ScriptStackValue(left - (int)(left / right) * right));
             break;
         case OPERATOR_DIV:
-            m_values.push_back(ScriptStackValue((int)(left / right)));
+            Push(ScriptStackValue((int)(left / right)));
             break;
         }
         break;
     }
     case SCRIPT_INT:
     {
-        int right = TakeInt();
-        int left = TakeInt();
+        int right = PopInt();
+        int left = PopInt();
         switch (operation)
         {
         case OPERATOR_ADD:
-            m_values.push_back(ScriptStackValue(left + right));
+            Push(ScriptStackValue(left + right));
             break;
         case OPERATOR_MULTIPLY:
-            m_values.push_back(ScriptStackValue(left * right));
+            Push(ScriptStackValue(left * right));
             break;
         case OPERATOR_SUBTRACT:
-            m_values.push_back(ScriptStackValue(left - right));
+            Push(ScriptStackValue(left - right));
             break;
         case OPERATOR_DIVIDE:
-            m_values.push_back(ScriptStackValue(left / right));
+            Push(ScriptStackValue(left / right));
             break;
         case OPERATOR_GREATER_EQUAL:
-            m_values.push_back(ScriptStackValue(left >= right));
+            Push(ScriptStackValue(left >= right));
             break;
         case OPERATOR_LESS_EQUAL:
-            m_values.push_back(ScriptStackValue(left <= right));
+            Push(ScriptStackValue(left <= right));
             break;
         case OPERATOR_GREATER:
-            m_values.push_back(ScriptStackValue(left > right));
+            Push(ScriptStackValue(left > right));
             break;
         case OPERATOR_LESS:
-            m_values.push_back(ScriptStackValue(left < right));
+            Push(ScriptStackValue(left < right));
             break;
         case OPERATOR_EQUAL:
-            m_values.push_back(ScriptStackValue(left == right));
+            Push(ScriptStackValue(left == right));
             break;
         case OPERATOR_NOT_EQUAL:
-            m_values.push_back(ScriptStackValue(left != right));
+            Push(ScriptStackValue(left != right));
             break;
         case OPERATOR_AND:
-            m_values.push_back(ScriptStackValue(left && right));
+            Push(ScriptStackValue(left && right));
             break;
         case OPERATOR_OR:
-            m_values.push_back(ScriptStackValue(left || right));
+            Push(ScriptStackValue(left || right));
             break;
         case OPERATOR_POWER:
-            m_values.push_back(ScriptStackValue((int)pow((double)left, (double)right)));
+            Push(ScriptStackValue((int)pow((double)left, (double)right)));
             break;
         case OPERATOR_MOD:
-            m_values.push_back(ScriptStackValue(left % right));
+            Push(ScriptStackValue(left % right));
             break;
         case OPERATOR_DIV:
-            m_values.push_back(ScriptStackValue(left / right));
+            Push(ScriptStackValue(left / right));
             break;
         }
         break;
     }
     }
-}
-
-// Whether the result of a calculation counts as true. The helpers are a guess.
-inline bool ScriptStack::IsTrue(int value)
-{
-    return value != 0;
-}
-
-inline bool ScriptStack::IsTrue(double value)
-{
-    return value != 0;
 }
 
 // Compares the two values on the top of the stack and takes them off.
@@ -301,18 +277,18 @@ bool ScriptStack::Compare(ScriptType type, int operation)
         break;
     case SCRIPT_DOUBLE:
     {
-        double right = TakeDouble();
-        double left = TakeDouble();
+        double right = PopDouble();
+        double left = PopDouble();
         switch (operation)
         {
         case OPERATOR_ADD:
-            return IsTrue(left + right);
+            return (left + right) != 0;
         case OPERATOR_MULTIPLY:
-            return IsTrue(left * right);
+            return (left * right) != 0;
         case OPERATOR_SUBTRACT:
-            return IsTrue(left - right);
+            return (left - right) != 0;
         case OPERATOR_DIVIDE:
-            return IsTrue(left / right);
+            return (left / right) != 0;
         case OPERATOR_GREATER_EQUAL:
             return left >= right;
         case OPERATOR_LESS_EQUAL:
@@ -326,28 +302,28 @@ bool ScriptStack::Compare(ScriptType type, int operation)
         case OPERATOR_NOT_EQUAL:
             return left != right;
         case OPERATOR_POWER:
-            return IsTrue(pow(left, right));
+            return pow(left, right) != 0;
         case OPERATOR_MOD:
-            return IsTrue(left - (int)(left / right) * right);
+            return (left - (int)(left / right) * right) != 0;
         case OPERATOR_DIV:
-            return IsTrue((int)(left / right));
+            return (int)(left / right) != 0;
         }
         break;
     }
     case SCRIPT_INT:
     {
-        int right = TakeInt();
-        int left = TakeInt();
+        int right = PopInt();
+        int left = PopInt();
         switch (operation)
         {
         case OPERATOR_ADD:
-            return IsTrue(left + right);
+            return (left + right) != 0;
         case OPERATOR_MULTIPLY:
-            return IsTrue(left * right);
+            return (left * right) != 0;
         case OPERATOR_SUBTRACT:
-            return IsTrue(left - right);
+            return (left - right) != 0;
         case OPERATOR_DIVIDE:
-            return IsTrue(left / right);
+            return (left / right) != 0;
         case OPERATOR_GREATER_EQUAL:
             return left >= right;
         case OPERATOR_LESS_EQUAL:
@@ -365,11 +341,11 @@ bool ScriptStack::Compare(ScriptType type, int operation)
         case OPERATOR_OR:
             return left || right;
         case OPERATOR_POWER:
-            return IsTrue((int)pow((double)left, (double)right));
+            return (int)pow((double)left, (double)right) != 0;
         case OPERATOR_MOD:
-            return IsTrue(left % right);
+            return (left % right) != 0;
         case OPERATOR_DIV:
-            return IsTrue(left / right);
+            return (left / right) != 0;
         }
         break;
     }
@@ -407,3 +383,6 @@ bool ScriptStack::Compare(ScriptType type, int operation)
 
 // TEMPLATE: SPEL 0x004a8900
 // ?_Ufill@?$vector@VScriptStackValue@@V?$allocator@VScriptStackValue@@@std@@@std@@IAEXPAVScriptStackValue@@IABV3@@Z
+
+// SYNTHETIC: SPEL 0x004a8930
+// $CRT_CPP_Initializer

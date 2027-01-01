@@ -20,11 +20,11 @@ const int BOX_COUNT = 200;
 float ClipCorners(Vector3* inside, Vector3* corners, Vector3 step, int* corner, int* edge);
 void GetTurnedCorners(Vector3* corners, Box* box);
 void TurnCorners(Vector3* corners, int angle);
+void TurnVector(Vector3* result, Vector3* vector, int angle);
 bool HasCornerInside(Box* box, Box* other);
 bool HasEdgeInside(Box* box, Box* other);
 float SweepBox(Box* box, Box* other, Vector3* step);
 int HitBox(Box* box, Box* other);
-void DoNothing(Box* box, Box* other, BoxHit* hit);
 
 extern BoxHit g_boxHit; // 0x00565b68
 
@@ -36,13 +36,6 @@ int g_boxCount;
 
 // GLOBAL: SPEL 0x005696f4
 int g_unk0x005696f4; // only set to 0
-
-inline void Turn(Vector3* result, Vector3* vector, int angle)
-{
-    result->x = Cosine(angle) * vector->x - Sine(angle) * vector->z;
-    result->y = 0.0f;
-    result->z = Sine(angle) * vector->x + Cosine(angle) * vector->z;
-}
 
 // How far something turns in this time, in steps of the table of sines. The result goes through speed: SweepBox
 // does not match when it is returned at once.
@@ -177,7 +170,7 @@ float SweepBox(int object, int* isHit, float time)
     {
         Box& box = g_boxes[i];
         Vector3 velocity;
-        Turn(&velocity, &g_objects[object].GetVelocity(), own.m_angle - box.m_angle);
+        TurnVector(&velocity, &g_objects[object].GetVelocity(), own.m_angle - box.m_angle);
         Vector3 step = velocity * time * 10.0f;
         g_unk0x005696f4 = 0;
         g_boxHit.m_isHit = 0;
@@ -199,7 +192,7 @@ float SweepBox(int object, int* isHit, float time)
         }
     }
 
-    Turn(&turned, &g_objects[object].GetVelocity(), own.m_angle);
+    TurnVector(&turned, &g_objects[object].GetVelocity(), own.m_angle);
     own.m_position += turned * (part * time * 10.0f);
     own.m_angle += (int)(g_objects[object].m_turnSpeed > 0.0f ? ceil(GetTurn(g_objects[object].m_turnSpeed, time))
                                                               : floor(GetTurn(g_objects[object].m_turnSpeed, time)));
@@ -313,16 +306,12 @@ int HitBox(Box* box, Box* other)
     return 0;
 }
 
-// Does nothing with the hit. The original has one function for all empty ones, 0x004b80b0, and that one has
-// another name here.
-void DoNothing(Box* box, Box* other, BoxHit* hit)
-{
-}
-
 // FUNCTION: SPEL 0x0047dd20
 void TurnVector(Vector3* result, Vector3* vector, int angle)
 {
-    Turn(result, vector, angle);
+    result->x = Cosine(angle) * vector->x - Sine(angle) * vector->z;
+    result->y = 0.0f;
+    result->z = Sine(angle) * vector->x + Cosine(angle) * vector->z;
 }
 
 // The corners of a box, turned by its angle. The y is not set. The brackets are needed for the same code.
@@ -366,6 +355,8 @@ void TurnCorners(Vector3* corners, int angle)
 }
 
 // One step of the clipping of a line, after Liang and Barsky. It gives 0 when nothing is left.
+// The form is a guess: with "else if" instead of the checks of isLeft, /Ob2 copies this into ClipLine, where the
+// original calls it.
 // FUNCTION: SPEL 0x0047df10
 int ClipStep(float step, float distance, float* first, float* last)
 {
@@ -375,22 +366,52 @@ int ClipStep(float step, float distance, float* first, float* last)
         float part = distance / step;
         if (part > *last)
             isLeft = 0;
-        else if (part > *first)
-            *first = part;
+        if (isLeft)
+        {
+            if (part > *first)
+                *first = part;
+        }
     }
     else if (step < 0.0f)
     {
         float part = distance / step;
         if (part < *first)
             isLeft = 0;
-        else if (part < *last)
-            *last = part;
+        if (isLeft)
+        {
+            if (part < *last)
+                *last = part;
+        }
     }
     else if (distance > 0.0f)
     {
         isLeft = 0;
     }
     return isLeft;
+}
+
+// The edge that is nearest to a place in the box from low to high, or -1 for a place outside it. The original only has
+// its code in ClipLine, twice; that it was a function is a guess.
+inline int GetNearestEdge(const Vector3& place, const Vector3& low, const Vector3& high)
+{
+    float distances[4];
+    distances[3] = place.x - low.x;
+    distances[1] = high.x - place.x;
+    distances[0] = place.z - low.z;
+    distances[2] = high.z - place.z;
+    if (distances[3] <= 0.0f || distances[1] <= 0.0f || distances[0] <= 0.0f || distances[2] <= 0.0f)
+        return -1;
+    float nearest = FLT_MAX;
+    int nearestEdge = -1;
+    for (int i = 0; i < 4; i++)
+    {
+        if (distances[i] < nearest)
+        {
+            nearest = distances[i];
+            nearestEdge = i;
+        }
+    }
+    return nearestEdge;
 }
 
 // The part of a line that lies before the box from low to high, from 0 to 1, and the edge where it
@@ -403,50 +424,15 @@ float ClipLine(Vector3 from, Vector3 to, Vector3 low, Vector3 high, int* edge)
     if (dx == 0.0f && dz == 0.0f)
         return 1.0f;
 
-    int i;
-    float distances[4];
-    distances[3] = from.x - low.x;
-    distances[1] = high.x - from.x;
-    distances[0] = from.z - low.z;
-    distances[2] = high.z - from.z;
-    if (distances[3] > 0.0f && distances[1] > 0.0f && distances[0] > 0.0f && distances[2] > 0.0f)
+    int edgeFrom = GetNearestEdge(from, low, high);
+    if (edgeFrom != -1)
     {
-        float nearest = FLT_MAX;
-        int edgeFrom = -1;
-        for (i = 0; i < 4; i++)
+        if (GetNearestEdge(to, low, high) != -1)
         {
-            if (distances[i] < nearest)
-            {
-                nearest = distances[i];
-                edgeFrom = i;
-            }
+            *edge = edgeFrom;
+            return 0.0f;
         }
-        if (edgeFrom != -1)
-        {
-            distances[3] = to.x - low.x;
-            distances[1] = high.x - to.x;
-            distances[0] = to.z - low.z;
-            distances[2] = high.z - to.z;
-            if (distances[3] > 0.0f && distances[1] > 0.0f && distances[0] > 0.0f && distances[2] > 0.0f)
-            {
-                float nearestTo = FLT_MAX;
-                int edgeTo = -1;
-                for (i = 0; i < 4; i++)
-                {
-                    if (distances[i] < nearestTo)
-                    {
-                        nearestTo = distances[i];
-                        edgeTo = i;
-                    }
-                }
-                if (edgeTo != -1)
-                {
-                    *edge = edgeFrom;
-                    return 0.0f;
-                }
-            }
-            return 1.0f;
-        }
+        return 1.0f;
     }
 
     float first = 0.0f;
@@ -637,3 +623,6 @@ bool HasEdgeInside(Box* box, Box* other)
     }
     return false;
 }
+
+// SYNTHETIC: SPEL 0x0047e940
+// $CRT_CPP_Initializer

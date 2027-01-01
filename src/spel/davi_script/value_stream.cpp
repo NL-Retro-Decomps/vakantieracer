@@ -27,7 +27,7 @@ std::ostream& operator<<(std::ostream& out, const ScriptValue& value)
 // FUNCTION: SPEL 0x004a9fb0
 void ScriptValue::Write(std::ostream& out) const
 {
-    WriteByte(out, m_type);
+    WriteType(out, m_type);
     switch (m_type)
     {
     case SCRIPT_INT:
@@ -49,7 +49,7 @@ void ScriptValue::Write(std::ostream& out) const
 void ScriptValue::Read(std::istream& in)
 {
     std::string text;
-    ReadByte(in, (int&)m_type);
+    ReadType(in, m_type);
     switch (m_type)
     {
     case SCRIPT_INT:

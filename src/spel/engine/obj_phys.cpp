@@ -267,9 +267,19 @@ void ClearCollision()
     g_collision.m_isHit = 0;
 }
 
+// Does nothing with the hit. The original has one function for all empty ones, 0x004b80b0, and that one has
+// another name here. That it lies in this file is a guess: bbox.cpp calls it, and if it were there the compiler would
+// have left the call out.
+void DoNothing(Box* box, Box* other, BoxHit* hit)
+{
+}
+
 // ClearCollision and IsCollision lie between obj_phys.cpp and Rd_main.cpp, so the file is a guess.
 // FUNCTION: SPEL 0x0047b3d0
 int IsCollision()
 {
     return g_collision.m_isHit;
 }
+
+// SYNTHETIC: SPEL 0x0047b3e0
+// $CRT_CPP_Initializer

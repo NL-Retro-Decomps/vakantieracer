@@ -31,10 +31,9 @@ CFLAGS = ['/O2', '/ML', '/W3', '/Zi', '/DWIN32', '/DNDEBUG', '/D_WINDOWS']
 OPTIMIZE = {
     'spel/game': ['/Ox', '/Gy'],
     'spel/davi_script': ['/O2', '/Ob2'],
-    **{f'spel/davi_script/{name}.cpp': ['/O2'] for name in ('binary_instruction', 'stack')},
     **{f'spel/engine/{name}.cpp': ['/O2', '/Ob2'] for name in (
-        'cam_main', 'ifc_main', 'obj_dmg', 'obj_mstx', 'obj_mstx_cache', 'obj_phys', 'rd_chunk', 'rd_drmap', 'rd_main',
-        'rd_plane', 'rd_rail', 'rd_triangle', 'tmg_main', 'touch')},
+        'bbox', 'cam_main', 'ifc_main', 'obj_dmg', 'obj_main', 'obj_mstx', 'obj_mstx_cache', 'obj_phys', 'rd_chunk',
+        'rd_drmap', 'rd_main', 'rd_plane', 'rd_rail', 'rd_triangle', 'tmg_main', 'touch')},
 }
 LIBS = ['kernel32.lib', 'user32.lib', 'gdi32.lib', 'winmm.lib', 'advapi32.lib']
 TARGETS = {

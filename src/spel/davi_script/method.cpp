@@ -30,3 +30,6 @@ ScriptMethod::ScriptMethod(std::istream& in, ScriptLinks& links, ScriptSymbol* p
 {
     CodeFunction::Read(in, links, parent, index);
 }
+
+// SYNTHETIC: SPEL 0x004a9690
+// $CRT_CPP_Initializer

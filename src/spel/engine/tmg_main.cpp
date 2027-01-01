@@ -138,3 +138,6 @@ void Timing::Reset()
     ClearElapsed();
     m_elapsed = 0.0f;
 }
+
+// SYNTHETIC: SPEL 0x004778c0
+// $CRT_CPP_Initializer

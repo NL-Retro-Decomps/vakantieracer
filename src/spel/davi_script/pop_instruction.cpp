@@ -7,14 +7,14 @@
 void PopInstruction::Write(std::ostream& out) const
 {
     ScriptInstruction::Write(out);
-    WriteByte(out, m_type);
+    WriteType(out, m_type);
 }
 
 // FUNCTION: SPEL 0x004afb10
 void PopInstruction::Read(std::istream& in, ScriptLinks& links)
 {
     ScriptInstruction::Read(in, links);
-    ReadByte(in, (int&)m_type);
+    ReadType(in, m_type);
 }
 
 // FUNCTION: SPEL 0x004afb40

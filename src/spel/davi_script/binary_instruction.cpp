@@ -7,21 +7,22 @@
 BinaryInstruction::BinaryInstruction(std::istream& in, ScriptLinks& links) : ScriptInstruction(OPCODE_BINARY)
 {
     ScriptInstruction::Read(in, links);
-    m_operator = in.get();
-    ReadByte(in, (int&)m_type);
+    ReadOperator(in, m_operator);
+    ReadType(in, m_type);
 }
 
-// This one and the next work on any stream, but they lie between the functions of this class.
+// With /Ob2 the constructor gets a copy of ReadOperator. For the type it calls a function with the same code, so that one
+// is in another file (ReadType), and the linker kept only one of the two. WriteOperator and WriteType are the same.
 // FUNCTION: SPEL 0x004afd80
-void WriteByte(std::ostream& out, int value)
+void WriteOperator(std::ostream& out, int operation)
 {
-    out.put(value);
+    out.put(operation);
 }
 
 // FUNCTION: SPEL 0x004afd90
-void ReadByte(std::istream& in, int& value)
+void ReadOperator(std::istream& in, int& operation)
 {
-    value = in.get();
+    operation = in.get();
 }
 
 // The function only matches with the cast to the enum and with the default that does nothing.
@@ -80,3 +81,6 @@ void BinaryInstruction::Execute(ScriptFrame& frame)
 {
     frame.m_stack->Calculate(m_type, m_operator);
 }
+
+// SYNTHETIC: SPEL 0x004b03e0
+// $CRT_CPP_Initializer
