@@ -234,8 +234,9 @@ void CHudIniFiller::FillCompositePosition(CHudComposite* composite)
     if (!ReadVector(composite->GetName(), KEY_POSITION, &position))
         return;
 
-    int horizontal = 0;
-    int vertical = 0;
+    int horizontal;
+    int vertical;
+    vertical = horizontal = 0; // as two initialisations, a declaration in a header can swap their registers
     std::string alignment = ReadIniString(composite->GetName(), KEY_ALIGNMENT);
     if (get_ini_arguments_online(alignment.c_str(), "&") == 2)
     {

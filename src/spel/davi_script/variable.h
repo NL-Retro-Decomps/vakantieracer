@@ -2,9 +2,8 @@
 #ifndef DAVI_SCRIPT_VARIABLE_H
 #define DAVI_SCRIPT_VARIABLE_H
 
+#include "node.h"
 #include "symbol.h"
-
-class ScriptNode;
 
 // VTABLE: SPEL 0x004e123c
 class ScriptVariable : public ScriptSymbol
@@ -17,6 +16,9 @@ public:
         m_used = false;
     }
 
+    // FUNCTION: SPEL 0x004a9a20
+    ~ScriptVariable() { delete m_unk0x28; }
+
     virtual std::ostream& Print(std::ostream& out) const; // 0x004a9b20
     virtual void Pop(ScriptFrame& frame) = 0;
     virtual void Set(ScriptFrame& frame, const ScriptValue& value) = 0;
@@ -24,7 +26,7 @@ public:
     virtual void Update(int operation, ScriptFrame& frame, const ScriptValue& value) = 0;
 
 protected:
-    ScriptNode* m_unk0x28; // the destructor (0x004a9a20, not written yet) deletes it; nothing found so far sets it
+    ScriptNode* m_unk0x28; // nothing found so far sets it
     bool m_used;
     bool m_assigned;
 };

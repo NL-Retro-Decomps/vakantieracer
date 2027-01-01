@@ -164,6 +164,8 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 00406990|200|game||||ai_fsm.cpp-ai_main.CPP|1|00406840||
 00406a60|12|game||||ai_fsm.cpp-ai_main.CPP|0|00401020||
 00406a70|96|game||||ai_fsm.cpp-ai_main.CPP|1|00406920||
+00406ad0|722|game||||ai_fsm.cpp-ai_main.CPP|1|||
+00406db0|750|game||||ai_fsm.cpp-ai_main.CPP|1|||
 004070a0|3154|game||||ai_fsm.cpp-ai_main.CPP|3|||
 00407d00|950|game||||ai_fsm.cpp-ai_main.CPP|6|||
 004080c0|292|game|ai_main.CPP||||4|||
@@ -1624,6 +1626,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 004423e0|12|game||||lan_main.cpp-Par_Birds.cpp|0|00401020||
 004423f0|300|game||||lan_main.cpp-Par_Birds.cpp|3|||
 00442520|592|game||||lan_main.cpp-Par_Birds.cpp|4|||
+00442770|17|game||||lan_main.cpp-Par_Birds.cpp|0|||
 00442790|149|game||||lan_main.cpp-Par_Birds.cpp|3|||
 00442830|32|game|Par_Birds.cpp||||0|||
 00442850|340|game|Par_Birds.cpp||||7|||
@@ -1634,7 +1637,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 00442b60|49|game||||Par_Birds.cpp-Par_CarParts.cpp|1|||
 00442ba0|285|game||||Par_Birds.cpp-Par_CarParts.cpp|0|||
 00442cc0|678|game|Par_CarParts.cpp||||9|||
-00442f70|17|game|Par_CarParts.cpp||||0|||
+00442f70|17|game|Par_CarParts.cpp||||0|00442770||
 00442f90|102|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|3|||
 00443000|32|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|0|00442830||
 00443020|247|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|7|||
@@ -1648,7 +1651,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 004434d0|12|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|0|00401020||
 004434e0|385|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|3|||
 00443670|543|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|7|||
-00443890|17|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|0|00442f70||
+00443890|17|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|0|00442770||
 004438b0|180|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|6|||
 00443970|32|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|0|00442830||
 00443990|331|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|8|||
@@ -1661,6 +1664,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 00443c90|12|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|0|00401020||
 00443ca0|338|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|2|||
 00443e00|640|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|7|||
+00444080|17|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|0|00442770||
 004440a0|218|game||||Par_CarParts.cpp-Par_Dirtpieces.cpp|6|||
 00444180|32|game|Par_Dirtpieces.cpp||||0|00442830||
 004441a0|435|game|Par_Dirtpieces.cpp||||10|||
@@ -1692,7 +1696,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 00445140|12|game||||Par_Dirtpieces.cpp-Par_Leafs.cpp|0|00401020||
 00445150|335|game||||Par_Dirtpieces.cpp-Par_Leafs.cpp|3|||
 004452a0|916|game||||Par_Dirtpieces.cpp-Par_Leafs.cpp|7|||
-00445640|17|game||||Par_Dirtpieces.cpp-Par_Leafs.cpp|0|00442f70||
+00445640|17|game||||Par_Dirtpieces.cpp-Par_Leafs.cpp|0|00442770||
 00445660|218|game||||Par_Dirtpieces.cpp-Par_Leafs.cpp|6|004440a0||
 00445740|32|game|Par_Leafs.cpp||||0|00442830||
 00445760|399|game|Par_Leafs.cpp||||9|||
@@ -1703,7 +1707,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 00445a70|49|game||||Par_Leafs.cpp-Par_Mail.cpp|1|00442b60||
 00445ab0|274|game||||Par_Leafs.cpp-Par_Mail.cpp|3|||
 00445bd0|690|game||||Par_Leafs.cpp-Par_Mail.cpp|7|||
-00445e90|17|game||||Par_Leafs.cpp-Par_Mail.cpp|0|00442f70||
+00445e90|17|game||||Par_Leafs.cpp-Par_Mail.cpp|0|00442770||
 00445eb0|173|game||||Par_Leafs.cpp-Par_Mail.cpp|3|||
 00445f60|32|game|Par_Mail.cpp||||0|00442830||
 00445f80|399|game|Par_Mail.cpp||||9|||
@@ -1746,14 +1750,14 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 00447a30|7|game||||Par_Main.cpp-Par_Paper.cpp|0|||
 00447a40|76|game||||Par_Main.cpp-Par_Paper.cpp|0|||
 00447a90|710|game||||Par_Main.cpp-Par_Paper.cpp|8|||
-00447d60|17|game||||Par_Main.cpp-Par_Paper.cpp|0|00442f70||
+00447d60|17|game||||Par_Main.cpp-Par_Paper.cpp|0|00442770||
 00447d80|32|game||||Par_Main.cpp-Par_Paper.cpp|0|00442830||
 00447da0|209|game||||Par_Main.cpp-Par_Paper.cpp|5|||
 00447e80|25|game||||Par_Main.cpp-Par_Paper.cpp|1|00401d70||
 00447ea0|12|game||||Par_Main.cpp-Par_Paper.cpp|0|00401020||
 00447eb0|318|game||||Par_Main.cpp-Par_Paper.cpp|2|||
 00447ff0|706|game||||Par_Main.cpp-Par_Paper.cpp|7|||
-004482c0|17|game||||Par_Main.cpp-Par_Paper.cpp|0|00442f70||
+004482c0|17|game||||Par_Main.cpp-Par_Paper.cpp|0|00442770||
 004482e0|218|game||||Par_Main.cpp-Par_Paper.cpp|6|004440a0||
 004483c0|32|game|Par_Paper.cpp||||0|00442830||
 004483e0|399|game|Par_Paper.cpp||||9|||
@@ -1772,6 +1776,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 004487a0|10|game||||Par_Paper.cpp-par_spark.cpp|0|00401010||
 004487b0|707|game||||Par_Paper.cpp-par_spark.cpp|3|||
 00448a80|1104|game||||Par_Paper.cpp-par_spark.cpp|8|||
+00448ed0|17|game||||Par_Paper.cpp-par_spark.cpp|0|00442770||
 00448ef0|145|game||||Par_Paper.cpp-par_spark.cpp|3|||
 00448f90|32|game|par_spark.cpp||||0|00442830||
 00448fb0|455|game|par_spark.cpp||||6|||
@@ -1798,7 +1803,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 00449a50|272|game||||par_spark.cpp-Par_Trash.cpp|5|||
 00449b60|375|game||||par_spark.cpp-Par_Trash.cpp|3|||
 00449ce0|690|game||||par_spark.cpp-Par_Trash.cpp|7|||
-00449fa0|17|game||||par_spark.cpp-Par_Trash.cpp|0|00442f70||
+00449fa0|17|game||||par_spark.cpp-Par_Trash.cpp|0|00442770||
 00449fc0|219|game||||par_spark.cpp-Par_Trash.cpp|6|||
 0044a0a0|32|game|Par_Trash.cpp||||0|00442830||
 0044a0c0|399|game|Par_Trash.cpp||||9|||
@@ -1809,7 +1814,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 0044a420|49|game||||Par_Trash.cpp-prt_main.cpp|1|00442b60||
 0044a460|385|game||||Par_Trash.cpp-prt_main.cpp|3|004434e0||
 0044a5f0|543|game||||Par_Trash.cpp-prt_main.cpp|7|||
-0044a810|17|game||||Par_Trash.cpp-prt_main.cpp|0|00442f70||
+0044a810|17|game||||Par_Trash.cpp-prt_main.cpp|0|00442770||
 0044a830|180|game||||Par_Trash.cpp-prt_main.cpp|6|004438b0||
 0044a8f0|32|game||||Par_Trash.cpp-prt_main.cpp|0|00442830||
 0044a910|331|game||||Par_Trash.cpp-prt_main.cpp|8|00443990||
@@ -1822,7 +1827,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 0044ac10|12|game||||Par_Trash.cpp-prt_main.cpp|0|00401020||
 0044ac20|393|game||||Par_Trash.cpp-prt_main.cpp|3|||
 0044adb0|663|game||||Par_Trash.cpp-prt_main.cpp|7|||
-0044b050|17|game||||Par_Trash.cpp-prt_main.cpp|0|00442f70||
+0044b050|17|game||||Par_Trash.cpp-prt_main.cpp|0|00442770||
 0044b070|219|game||||Par_Trash.cpp-prt_main.cpp|6|00449fc0||
 0044b150|32|game||||Par_Trash.cpp-prt_main.cpp|0|00442830||
 0044b170|331|game||||Par_Trash.cpp-prt_main.cpp|8|00443990||
@@ -2390,6 +2395,8 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 00466800|625|game|Hud_Manager.cpp||||9||hud_add_element|creates an element (CHudElement) and adds it to a composite
 00466a80|631|game|Hud_Manager.cpp||||9||hud_add_composite|creates a composite (CHudComposite) and adds it to a composite
 00466d00|608|game|Hud_Manager.cpp||||11||hud_add_to_composite|adds an object to a composite; a name may be used only once in the overlay
+00466f60|359|game|Hud_Manager.cpp||||4|||
+004670d0|354|game|Hud_Manager.cpp||||4|||
 00467240|354|game|Hud_Manager.cpp||||4||hud_find|finds an object of the overlay by name
 004673b0|27|game|Hud_Manager.cpp||||1||hud_find_element_const|finds an element of the overlay by name (const)
 004673d0|27|game|Hud_Manager.cpp||||1||hud_find_element|finds an element of the overlay by name
@@ -2428,6 +2435,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 00469400|728|game|Hud_String.cpp||||8|||
 004696e0|277|game|Hud_String.cpp||||5|||
 00469800|96|game||||Hud_String.cpp-Hud_Utils.cpp|3|||
+00469860|7|game||||Hud_String.cpp-Hud_Utils.cpp|0|||
 00469870|7|game||||Hud_String.cpp-Hud_Utils.cpp|0|||
 00469880|7|game||||Hud_String.cpp-Hud_Utils.cpp|0|||
 00469890|28|game||||Hud_String.cpp-Hud_Utils.cpp|0|||
@@ -2674,6 +2682,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 00472ff0|6|game|obj_main.CPP||||0|004187f0||
 00473000|130|game|obj_main.CPP||||0|||
 00473090|16|game|obj_main.CPP||||1|||
+004730a0|127|game|obj_main.CPP||||1|00472f60||
 00473120|275|game|obj_main.CPP||||2||object_create|creates an object in the engine
 00473240|298|game|obj_main.CPP||||3|||
 00473370|250|game|obj_main.CPP||||2||object_set_body|gives an object its mass and bounce
@@ -2761,6 +2770,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 004784e0|127|game||||rd_drmap.cpp-Rd_chunk.cpp|1|||
 00478560|27|game||||rd_drmap.cpp-Rd_chunk.cpp|2|||
 00478580|224|game||||rd_drmap.cpp-Rd_chunk.cpp|4|||
+00478660|26|game||||rd_drmap.cpp-Rd_chunk.cpp|0|||
 00478680|419|game|Rd_chunk.cpp||||1|||
 00478830|28|game|Rd_chunk.cpp||||0|||
 00478850|397|game|Rd_chunk.cpp||||3|||
@@ -3676,6 +3686,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 004a97c0|193|game||||Forms.cpp-CInputManager.cpp|2|||
 004a9890|356|game||||Forms.cpp-CInputManager.cpp|5|||
 004a9a00|32|game||||Forms.cpp-CInputManager.cpp|0|00476980||
+004a9a20|96|game||||Forms.cpp-CInputManager.cpp|0|||
 004a9a80|151|game||||Forms.cpp-CInputManager.cpp|2|||
 004a9b20|66|game||||Forms.cpp-CInputManager.cpp|2|||
 004a9b70|432|game||||Forms.cpp-CInputManager.cpp|6|||
@@ -4248,6 +4259,7 @@ address|size|region|hint|symbol|type|near|calls|twin|suggested|purpose
 004be91e|12|library||?swfun@std@@YAXAAVios_base@1@H@Z|library|||||
 004be92a|42|library||||||||
 004be954|12|library||||||||
+004be960|12|library||||||||
 004be96c|274|library||__Mbrtowc|library|||||
 004bea7e|65|library||_btowc|library|||||
 004beabf|75|library||?_Nomemory@std@@YAXXZ|library|||||

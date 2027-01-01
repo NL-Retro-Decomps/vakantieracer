@@ -51,6 +51,7 @@ class CSparkEmitter : public CEmitter
 public:
     CSparkEmitter(int count, D3DMATRIX matrix, Vector3 velocity, Vector3* direction);
 
+    bool Update(float time, float ground);
     virtual bool DoUpdate(float time, float ground);
     void Draw(D3DMATRIX matrix);
     virtual void DoDraw(D3DMATRIX matrix);
@@ -181,6 +182,12 @@ CSparkEmitter::CSparkEmitter(int count, D3DMATRIX matrix, Vector3 velocity, Vect
         first->Add(new CSparkParticle(first->GetLifeTime(), GetRandom(0.5f, 2.0f), &speed, &position));
         second = (CSparkParticle*)first->GetNext();
     }
+}
+
+// FUNCTION: SPEL 0x00448ed0
+bool CSparkEmitter::Update(float time, float ground)
+{
+    return DoUpdate(time, ground);
 }
 
 // FUNCTION: SPEL 0x00448ef0

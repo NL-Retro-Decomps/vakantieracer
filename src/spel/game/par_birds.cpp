@@ -36,6 +36,7 @@ class CBirdEmitter : public CEmitter
 public:
     CBirdEmitter(int count, D3DMATRIX matrix, Vector3 velocity, Vector3* direction);
 
+    bool Update(float time, float ground);
     virtual bool DoUpdate(float time, float ground);
     void Draw(D3DMATRIX matrix);
     virtual void DoDraw(D3DMATRIX matrix);
@@ -88,6 +89,12 @@ CBirdEmitter::CBirdEmitter(int count, D3DMATRIX matrix, Vector3 velocity, Vector
         speed.z = position.z * 4.0f;
         first->Add(new CBird(GetRandom(4.0f, 8.0f), 1.0f, &speed, &position));
     }
+}
+
+// FUNCTION: SPEL 0x00442770
+bool CBirdEmitter::Update(float time, float ground)
+{
+    return DoUpdate(time, ground);
 }
 
 // FUNCTION: SPEL 0x00442790

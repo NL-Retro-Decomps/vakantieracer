@@ -28,9 +28,12 @@ enum ScriptNodeType
     NODE_CLASS_POINTER
 };
 
+// VTABLE: SPEL 0x004e122c
 class ScriptNode
 {
 public:
+    ~ScriptNode() {}
+
     virtual std::ostream& Print(std::ostream& out, int unknown) const; // 0x004a9a80
 
 private:

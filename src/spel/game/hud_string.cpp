@@ -18,6 +18,12 @@ CHudString::CHudString(const std::string& name, int length, CHudFont* font, int 
         HUD_THROW(34, "Empty string " + name);
 }
 
+// FUNCTION: SPEL 0x00469860
+const std::string& CHudString::GetText() const
+{
+    return m_text;
+}
+
 // FUNCTION: SPEL 0x00469870
 CHudFont* CHudString::GetFont() const
 {

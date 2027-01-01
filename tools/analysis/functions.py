@@ -259,8 +259,9 @@ class Analyzer:
                 g = e
                 while g < nxt and self.code[g - self.tva] in PAD:
                     g += 1
-                # A switch table can end right where the next function starts, without padding.
-                after_code = g > e or a in tabled
+                # A switch table can end right where the next function starts, without padding. So can
+                # a function that fills its last 16 bytes.
+                after_code = g > e or a in tabled or self.ends_at(a, e, starts)
                 if g < nxt and g not in funcs and g % 16 == 0 and after_code and self.insn(g) is not None:
                     starts.add(g)
                     _, calls, end = self.trace(g, starts)
@@ -271,6 +272,11 @@ class Analyzer:
         self.clamp(funcs)
         self.trim_padding(funcs)
         return funcs
+
+    def ends_at(self, a, e, starts):
+        """True if the function at a has a return or a jump that ends at e."""
+        return any(x + self.insn(x).size == e and self.insn(x).mnemonic in ('ret', 'jmp')
+                   for x in self.trace(a, starts)[0])
 
     def split_far_jumps(self, funcs, starts):
         """Give a function its own entry when only jumps from behind other functions reach it.

@@ -23,6 +23,7 @@ public:
     virtual void SetText(const std::string& text) = 0;
     virtual void Refresh();                              // 0x004698c0
 
+    const std::string& GetText() const;        // 0x00469860
     CHudFont* GetFont() const;                 // 0x00469870
     int GetAlignment() const;                  // 0x00469880
     CHudList<CHudElement*>& GetCharacters();   // 0x004698b0
