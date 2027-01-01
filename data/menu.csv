@@ -4229,7 +4229,7 @@ address|size|region|hint|symbol
 0048d698|20|game|FormIntro|
 0048d6ac|46|library|FormIntro|generated
 0048d6dc|8|library|FormIntro|generated
-0048d884|263|game|MainForm|
+0048d89c|239|game|MainForm|
 0048d9ac|81|game|MainForm|
 0048da24|64|game|MainForm|
 0048da84|328|game|MainForm|

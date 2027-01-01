@@ -235,6 +235,8 @@ def find_functions(menu, borland, units):
             continue
         if menu.bytes(t - 8, 4) == b'\xff\xff\xff\xff' or not re.match(rb'[\x50-\x57\xff\x33\x8b\x83\xc3\xb0-\xbf\xe8\xe9]', menu.bytes(t, 1)):
             continue
+        if re.match(rb'[\x20-\x7e]{4,}\0', menu.bytes(t, 64)):  # the text of a PChar constant
+            continue
         routine = walk(menu, t, limit(t))
         if routine and all(menu.start <= c < menu.end for c in routine[3]):
             follow([t])

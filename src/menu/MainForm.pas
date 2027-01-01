@@ -47,8 +47,7 @@ const
   TaskBarClass: PChar = 'Shell_TrayWnd';
 
 // Covers the whole screen and hides the desktop and the task bar.
-// Equal, but not compared: data/menu.csv has the start at 0x0048d884, where the two class names are.
-// STUB: MENU 0x0048d89c
+// FUNCTION: MENU 0x0048d89c
 procedure TfrmMain.FormCreate(Sender: TObject);
 begin
   Debug.InProc('TfrmMain.FormCreate', []);
