@@ -53,7 +53,7 @@ void TriggerNothing(int)
 // FUNCTION: SPEL 0x00441250
 void TriggerSpeedCamera(int object)
 {
-    if (g_unk0x0054cffc > g_speedLimit && g_objects[object].m_unk0x34 < g_objects[object].m_chunk)
+    if (g_playerSpeed > g_speedLimit && g_objects[object].m_unk0x34 < g_objects[object].m_chunk)
     {
         PlaySample("FLITS", 0);
         StartAction(0, InitFlash, UpdateFlash, EndFlash);

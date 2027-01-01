@@ -444,7 +444,7 @@ int MakeTrailer(int object, std::string name)
     InitWheels(type, index);
     SetVisible(g_objects[index].GetSubObject(0), false);
     SetVisible(g_objects[index].GetSubObject(1), false);
-    if (g_alphaBlending && g_unk0x0054cbc2)
+    if (g_alphaBlending && g_isHighColor)
         SetShadeMode(g_objects[index].m_type, 3);
     GetTrailer(trailer).Attach(index, object, 16000.0f, 8000.0f);
     return index;

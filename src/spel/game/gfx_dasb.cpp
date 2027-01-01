@@ -169,7 +169,7 @@ void DrawGauges(int focus)
     if (g_overlayDetail <= 1)
         return;
     int y;
-    if (!g_unk0x0054cbc2)
+    if (!g_isHighColor)
         y = g_resolution * 240;
     else
         y = 0;
@@ -182,9 +182,9 @@ void DrawGauges(int focus)
     DrawOverlayText(focus, 7, GET_FONT(10), 0, 0, y, GET_TEXT(55));
     // In miles for the British.
     if (g_isBritish)
-        DrawOverlayText(focus, 56, GET_FONT(0), 0, 0, y, "%03d", (int)(abs(g_unk0x0054cffc) * 0.625f));
+        DrawOverlayText(focus, 56, GET_FONT(0), 0, 0, y, "%03d", (int)(abs(g_playerSpeed) * 0.625f));
     else
-        DrawOverlayText(focus, 56, GET_FONT(0), 0, 0, y, "%03d", abs(g_unk0x0054cffc));
+        DrawOverlayText(focus, 56, GET_FONT(0), 0, 0, y, "%03d", abs(g_playerSpeed));
     DrawTurboGauge(focus, 0, y);
     DrawDamageGauge(focus, 0, y);
 }
@@ -214,10 +214,10 @@ void DrawCountdown(int focus)
             FatalError("%s[%d]: countdown speed = 0\n");
         DrawOverlayText(focus, 75, GET_FONT(11), 1, 0, 0, "%d", GetTimer(11) / g_checkpointSpeed);
     }
-    if (g_unk0x0054e3ec)
+    if (g_isCheckpointPassed)
     {
         g_unk0x0051a7cc = GetTickCount();
-        g_unk0x0054e3ec = 0;
+        g_isCheckpointPassed = 0;
     }
 }
 
@@ -225,10 +225,10 @@ void DrawCountdown(int focus)
 // FUNCTION: SPEL 0x0042c1f0
 void DrawLapTimeDifference(int focus)
 {
-    if (g_unk0x0054e3ec)
+    if (g_isCheckpointPassed)
     {
         g_differenceTime = GetTickCount();
-        g_unk0x0054e3ec = 0;
+        g_isCheckpointPassed = 0;
     }
     if (GetTickCount() - g_differenceTime > 2000)
         return;
@@ -316,7 +316,7 @@ void DrawDashboard()
 {
     Log("draw_dashboard()\n");
     int focus = GetRenderfocus();
-    if (g_unk0x0054cbca)
+    if (g_pauseMode)
         FUN_0042aed0(focus);
     if (g_tweakMode)
     {
@@ -365,7 +365,7 @@ void DrawWrongSideSign(int focus)
     if (GetTickCount() / 300 & 1)
     {
         int x, y;
-        if (!g_unk0x0054cbc2)
+        if (!g_isHighColor)
         {
             x = -(g_screenWidth / 4) * g_resolution;
             y = g_screenHeight / 4 * g_resolution;

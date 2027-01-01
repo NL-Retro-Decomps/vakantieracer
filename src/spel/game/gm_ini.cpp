@@ -58,7 +58,7 @@ int g_isPaletteMode = 0;
 int g_stage = 0;
 
 // GLOBAL: SPEL 0x0054cb8e
-int g_unk0x0054cb8e = 0;
+int g_isRunning = 0;
 
 // GLOBAL: SPEL 0x0054cb92
 int g_gameState = 0;
@@ -76,7 +76,7 @@ int g_startChunk = 0;
 int g_visibleChunks = 0;
 
 // GLOBAL: SPEL 0x0054cba6
-int g_unk0x0054cba6 = 0;
+int g_shadowType = 0;
 
 // GLOBAL: SPEL 0x0054cbaa
 int g_sound3d = 0;
@@ -85,7 +85,7 @@ int g_sound3d = 0;
 int g_fuelPrice = 0;
 
 // GLOBAL: SPEL 0x0054cbb2
-int g_unk0x0054cbb2 = 0;
+int g_isRaceRunning = 0;
 
 // GLOBAL: SPEL 0x0054cbb6
 int g_unk0x0054cbb6 = 0;
@@ -97,13 +97,13 @@ int g_textureCopy = 0;
 int g_collisionsOff = 0;
 
 // GLOBAL: SPEL 0x0054cbc2
-int g_unk0x0054cbc2 = 0;
+int g_isHighColor = 0;
 
 // GLOBAL: SPEL 0x0054cbc6
-int g_unk0x0054cbc6 = 0;
+int g_difficulty = 0;
 
 // GLOBAL: SPEL 0x0054cbca
-int g_unk0x0054cbca = 0;
+int g_pauseMode = 0;
 
 // The messages of ai_main.CPP call it FRAME.
 // GLOBAL: SPEL 0x0054cbce
@@ -218,7 +218,7 @@ int g_isInvulnerable = 0;
 int g_radar = 0;
 
 // GLOBAL: SPEL 0x0054cc62
-float g_unk0x0054cc62 = 0.0f;
+float g_fieldOfView = 0.0f;
 
 // How many milliseconds that are left of the countdown earn one of money. It lies next to the data
 // of the triggers, so the file is a guess.
@@ -435,7 +435,7 @@ void LoadGraphicsOptions()
     g_gamma = read_ini_value_setting("GFX OPTIONS", "gamma");
     g_alphaBlending = read_ini_value_setting("GFX OPTIONS", "alpha_blending");
     g_radar = read_ini_value_setting("GFX OPTIONS", "radar");
-    g_unk0x0054cc62 = 0.45f;
+    g_fieldOfView = 0.45f;
 }
 
 // FUNCTION: SPEL 0x00436360
@@ -535,7 +535,7 @@ void LoadFog()
 void LoadDifficulty()
 {
     set_ini_filename(g_configFiles.Find("Game Settings")->c_str());
-    g_unk0x0054cbc6 = read_ini_value_setting("OPTIONS", "difficulty");
+    g_difficulty = read_ini_value_setting("OPTIONS", "difficulty");
 }
 
 // FUNCTION: SPEL 0x004367c0

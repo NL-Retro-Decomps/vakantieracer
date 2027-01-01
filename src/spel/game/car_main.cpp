@@ -120,20 +120,20 @@ void MakeShadow()
     Vector3 angle(0.0f, 0.0f, 0.0f);
     Vector3 position(0.0f, 0.0f, 0.0f);
     int type = g_animSystem.Find("S_SHADOW");
-    g_unk0x0054cba6 = CreateObjectType(position, angle, type, 0, 0);
-    g_objectTypes[g_unk0x0054cba6].m_unk0xa1 = 2;
+    g_shadowType = CreateObjectType(position, angle, type, 0, 0);
+    g_objectTypes[g_shadowType].m_unk0xa1 = 2;
 }
 
 // FUNCTION: SPEL 0x00419c80
 void SetShadow(int object)
 {
-    g_objects[object].m_unk0x3c = g_unk0x0054cba6;
+    g_objects[object].m_unk0x3c = g_shadowType;
 }
 
 // FUNCTION: SPEL 0x00419ca0
 void DeleteShadow()
 {
-    DeleteObjectType(g_unk0x0054cba6);
+    DeleteObjectType(g_shadowType);
 }
 
 // FUNCTION: SPEL 0x00419cb0

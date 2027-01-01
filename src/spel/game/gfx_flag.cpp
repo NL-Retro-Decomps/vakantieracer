@@ -158,7 +158,7 @@ void DrawFlag()
         GetDevice()->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
         GetDevice()->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
     }
-    if (g_textureFilter == 2 && g_unk0x0054cbc2)
+    if (g_textureFilter == 2 && g_isHighColor)
         g_d3dDevice.SetTextureFilter(0);
     MoveFlag();
     g_d3dDevice.SetWorld(g_flag.m_matrix);
@@ -169,7 +169,7 @@ void DrawFlag()
     }
     if (!g_isPaletteMode && g_alphaBlending)
         GetDevice()->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
-    if (g_textureFilter == 2 && g_unk0x0054cbc2)
+    if (g_textureFilter == 2 && g_isHighColor)
         g_d3dDevice.SetTextureFilter(2);
     g_d3dDevice.SetZBuffer(1);
 }

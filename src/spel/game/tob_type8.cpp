@@ -4,7 +4,7 @@
 #include "gm_clock.h"
 
 // GLOBAL: SPEL 0x0054d344
-int g_unk0x0054d344 = 0;
+int g_type8Phase = 0;
 
 void UpdateType8();
 
@@ -13,7 +13,7 @@ int HandleType8(int object)
 {
     g_objects[object].GetVelocity() *= 0.95f;
     g_objects[object].m_turnSpeed *= 0.95f;
-    switch (g_unk0x0054d344)
+    switch (g_type8Phase)
     {
     case 1:
         g_objectTypes[g_objects[object].m_type].m_index = 0;
@@ -31,14 +31,14 @@ void UpdateType8()
 {
     if (IsTimerExpired(7))
     {
-        if (!g_unk0x0054d344)
+        if (!g_type8Phase)
         {
-            g_unk0x0054d344 = 1;
+            g_type8Phase = 1;
             SetTimerLimit(7, 1000);
         }
         else
         {
-            g_unk0x0054d344 = 0;
+            g_type8Phase = 0;
             SetTimerLimit(7, 500);
         }
     }

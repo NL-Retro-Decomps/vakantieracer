@@ -61,7 +61,7 @@ void MakeSky(int mesh, int texture)
 // FUNCTION: SPEL 0x0042aad0
 void InitSkyMesh()
 {
-    if (g_unk0x0054cbc2)
+    if (g_isHighColor)
     {
         MeshList& meshes = g_meshLists[g_animSystem.Find("SKY")];
         int mesh = g_meshItems[meshes.m_items[0]].m_mesh;
@@ -86,7 +86,7 @@ void InitSkyMesh()
 // FUNCTION: SPEL 0x0042ac70
 void DrawSkyMesh()
 {
-    if (g_unk0x0054cbc2 && g_isSkyMade)
+    if (g_isHighColor && g_isSkyMade)
     {
         g_objectTypes[g_skyType].m_scale = g_skyScale;
         g_objectTypes[g_skyType].m_position = g_cameras[g_raceCameras.m_numbers[g_cameraKind]].m_position;

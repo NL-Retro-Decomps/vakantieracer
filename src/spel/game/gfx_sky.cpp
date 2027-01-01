@@ -64,7 +64,7 @@ void SetSkyParts();
 void init_moving_sky()
 {
     g_sky = 0;
-    if (!g_unk0x0054cbc2 && !g_background)
+    if (!g_isHighColor && !g_background)
     {
         switch (g_resolution)
         {

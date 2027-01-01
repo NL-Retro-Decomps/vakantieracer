@@ -181,10 +181,10 @@ void UpdateBonusEffects()
     UpdateInvulnerable();
     UpdateFreezeRacers();
     UpdateFastForward();
-    if (g_wantedFieldOfView != g_unk0x0054cc62)
+    if (g_wantedFieldOfView != g_fieldOfView)
     {
-        g_unk0x0054cc62 += g_timing.GetUnk0x0c() * (g_wantedFieldOfView - g_unk0x0054cc62) / g_fieldOfViewDelay;
-        g_d3dDevice.SetProjection(GetProjectionMatrix(0.5f / g_unk0x0054cc62, 12500.0f, PI * g_unk0x0054cc62));
+        g_fieldOfView += g_timing.GetUnk0x0c() * (g_wantedFieldOfView - g_fieldOfView) / g_fieldOfViewDelay;
+        g_d3dDevice.SetProjection(GetProjectionMatrix(0.5f / g_fieldOfView, 12500.0f, PI * g_fieldOfView));
     }
 }
 

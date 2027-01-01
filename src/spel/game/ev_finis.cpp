@@ -43,7 +43,7 @@ int UpdateFinish()
         return 0;
     if (!g_isFinishTextShown)
     {
-        if (g_unk0x0054cbc2)
+        if (g_isHighColor)
             ShowFlag(1);
         g_isFinishTextShown = 1;
         g_overlay.m_state = OVERLAY_FINISH;
