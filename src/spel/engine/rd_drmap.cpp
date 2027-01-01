@@ -196,3 +196,6 @@ void Waypoint::RemoveObject(int object)
 
 // TEMPLATE: SPEL 0x00478270
 // T_ARRAY<Waypoint>::Allocate
+
+// SYNTHETIC: SPEL 0x004783d0
+// $CRT_CPP_Initializer

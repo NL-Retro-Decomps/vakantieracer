@@ -418,3 +418,6 @@ void SetAddedColor(float red, float green, float blue)
     g_addedGreen = green;
     g_addedBlue = blue;
 }
+
+// SYNTHETIC: SPEL 0x00477410
+// $CRT_CPP_Initializer

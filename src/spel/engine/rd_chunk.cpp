@@ -661,3 +661,6 @@ void FindGroundTriangle(int* chunk, int range, Vector3 position, int* index, int
 
 // TEMPLATE: SPEL 0x0047a4b0
 // T_ARRAY<Chunk>::Allocate
+
+// SYNTHETIC: SPEL 0x0047a620
+// $CRT_CPP_Initializer

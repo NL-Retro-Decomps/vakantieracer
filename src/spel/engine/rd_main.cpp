@@ -551,3 +551,6 @@ int GetChunkRange(int chunk, int range, int* first, int* last, int* firstWrapped
     }
     return 0;
 }
+
+// SYNTHETIC: SPEL 0x0047cc00
+// $CRT_CPP_Initializer

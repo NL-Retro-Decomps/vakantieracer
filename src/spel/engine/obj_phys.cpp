@@ -280,3 +280,6 @@ int IsCollision()
 {
     return g_collision.m_isHit;
 }
+
+// SYNTHETIC: SPEL 0x0047b3e0
+// $CRT_CPP_Initializer
