@@ -44,8 +44,28 @@ The build needs two self-hosted runners, labelled `vakantieracer` (pull requests
 | `VAKANTIE_ORIG` | the folder with `spel.dat`, `VRacer.exe` and `Menu.exe` |
 | `MAINTAINERS` | who may change every file |
 | `AUTO_APPROVE_USERS` | whose pull requests are approved automatically once `guard` passes |
+| `RECORD_PROGRESS` | `true` lets CI write `data/matched.txt` and the README's numbers after a build of `main`. Without it nothing is written |
 | `PROGRESS_URL` | where the website takes reports, `https://vakantieracer.retrodecomps.nl/api/ingest`. Without it nothing is sent |
 
 Automatic approval also needs the secrets `APPROVER_APP_CLIENT_ID` and `APPROVER_APP_KEY` of the project's GitHub App.
 
 The website also needs the secret `PROGRESS_TOKEN`, the same value as the site's ingest token. `tools/publish_progress.py` sends the progress after every build of `main`; `--print` shows what it sends.
+
+### Recording the progress
+
+`.github/workflows/record.yml` writes `data/matched.txt` and the README's numbers after a build of `main`, once the merge queue is empty. `main` only takes pull requests, so the workflow has a deploy key of its own that may pass the rules. Everybody with write access can add a workflow on a branch, so the key is not a secret of the repository but of an environment that only `main` can use. Set it up once, in this order:
+
+```sh
+R=NL-Retro-Decomps/vakantieracer
+echo '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' |
+  gh api -X PUT repos/$R/environments/progress --input -
+gh api -X POST repos/$R/environments/progress/deployment-branch-policies -f name=main
+
+D=$(mktemp -d)
+ssh-keygen -q -t ed25519 -N '' -C "$R progress" -f "$D/key"
+gh repo deploy-key add "$D/key.pub" -R $R --title "Record the progress" --allow-write
+gh secret set PROGRESS_DEPLOY_KEY -R $R --env progress < "$D/key"
+rm -r "$D"
+```
+
+Then add **Deploy keys** to the bypass list of `main`'s ruleset (Settings, Rules, Rulesets), with "Always allow", and switch it on with `gh variable set RECORD_PROGRESS -R $R --body true`. The bypass holds for every deploy key with write access, so do not add others.

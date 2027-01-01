@@ -50,7 +50,7 @@ A line with `-` is the original, a line with `+` is ours. Our build links with `
 
 ## Finish
 
-`tools/check.sh` prints `NEW` for each new match and fails with `LOST` when an old one broke. `tools/check.sh --update` records the new ones in `data/matched.txt` and the README.
+`tools/check.sh` prints `NEW` for each new match and fails with `LOST` when an old one broke. After the merge CI records the new ones in `data/matched.txt` and the README; a maintainer can do it by hand with `tools/check.sh --update`.
 
 ## Menu.exe
 

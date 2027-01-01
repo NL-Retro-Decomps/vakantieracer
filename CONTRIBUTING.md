@@ -10,7 +10,7 @@ This needs the game, Wine and Visual C++ 6.0 with Service Pack 3 ([README, Setup
 2. Read its disassembly: `.venv/bin/python -I tools/analysis/disasm.py orig/spel.dat 0x4773c0`.
 3. Write it in the file it belongs to, with its address above it ([docs/MATCHING.md](docs/MATCHING.md)).
    `src/spel/game/gm_clock.cpp` (functions that work on a table), `game/plr_main.cpp` (very small ones) and `dxdraw/inifile.cpp` (Windows calls and texts) are examples.
-4. Run `tools/check.sh`. It reports your function as `NEW`. A maintainer records it in `data/matched.txt`, so leave that file out of your pull request.
+4. Run `tools/check.sh`. It reports your function as `NEW`. CI records it in `data/matched.txt` after the merge, so leave that file out of your pull request.
 
 Delphi programmers: the menu needs you. The compiler's settings are known, the optimizer was off, and the first units match: see [docs/MATCHING.md](docs/MATCHING.md#menuexe).
 
