@@ -153,7 +153,7 @@ void InitFogChange()
 // FUNCTION: SPEL 0x00428f00
 int UpdateFogChange()
 {
-    if (!g_isFogChanging || g_objects[g_playerObject].m_chunk <= g_objects[g_playerObject].m_unk0x34)
+    if (!g_isFogChanging || g_objects[g_playerObject].m_chunk <= g_objects[g_playerObject].m_previousChunk)
         return 0;
     g_fogFrame++;
     if (g_fogFrame == g_fogInterval)

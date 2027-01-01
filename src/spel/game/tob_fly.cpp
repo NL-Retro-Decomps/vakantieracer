@@ -32,7 +32,7 @@ int FlyUpObject(int object, float mass)
             angle -= g_sineCount;
         g_objects[object].m_sideSpeed = Cosine(angle) * speed.x - Sine(angle) * speed.z * 1.5f;
         g_objects[object].m_speed = D3DVAL(Sine(angle) * speed.x) + Cosine(angle) * speed.z * 1.5f;
-        g_objects[object].m_unk0xb4 = (speed.z + speed.x) / mass;
+        g_objects[object].m_upSpeed = (speed.z + speed.x) / mass;
         g_objects[object].m_gravity = 1.0f;
         g_objects[object].m_state = 1;
         return 1;
@@ -55,7 +55,7 @@ int MoveFlyingObject(int object, int angle, float height)
     int isDown = 0;
     g_objects[object].m_sideSpeed *= 0.98f;
     g_objects[object].m_speed *= 0.98f;
-    g_objects[object].m_unk0xb4 -= D3DVAL(g_objects[object].m_gravity);
+    g_objects[object].m_upSpeed -= D3DVAL(g_objects[object].m_gravity);
     Move(g_objectTypes[g_objects[object].m_type].m_position, g_objects[object].GetVelocity());
     UpdateChunk(object);
 
@@ -66,9 +66,9 @@ int MoveFlyingObject(int object, int angle, float height)
     float distance = g_objectTypes[g_objects[object].m_type].m_position.y - ground;
     if (distance * distance < g_meshes[mesh].m_bounds.m_radius * g_meshes[mesh].m_bounds.m_radius)
     {
-        g_objects[object].m_unk0xb4 *= -0.6f;
+        g_objects[object].m_upSpeed *= -0.6f;
         g_objectTypes[g_objects[object].m_type].m_position.y = ground + 1.0f;
-        if (g_objects[object].m_unk0xb4 < 2.0)
+        if (g_objects[object].m_upSpeed < 2.0)
         {
             g_objectTypes[g_objects[object].m_type].m_position.y = ground + height;
             g_objects[object].m_state = 2;
@@ -102,9 +102,9 @@ int HitObject(int object, float mass, float distance)
         FatalError("(object_flyup_check_collision) massa is zero\n");
 
     int isHit = IsHit(object, &other, distance);
-    if (!isHit && g_objects[other].m_unk0x40 != -1)
+    if (!isHit && g_objects[other].m_trailer != -1)
     {
-        other = g_objects[other].m_unk0x40;
+        other = g_objects[other].m_trailer;
         isHit = IsHit(object, &other, distance);
     }
     if (isHit)
@@ -117,9 +117,9 @@ int HitObject(int object, float mass, float distance)
         int angle = (int)g_objectTypes[g_objects[other].m_type].m_angle;
         g_objects[object].m_sideSpeed = Cosine(angle) * speed.x - Sine(angle) * speed.z;
         g_objects[object].m_speed = Cosine(angle) * speed.z + Sine(angle) * speed.x;
-        g_objects[object].m_unk0xb4 = (speed.z + speed.x) * 0.25f;
+        g_objects[object].m_upSpeed = (speed.z + speed.x) * 0.25f;
         g_objects[object].m_sideSpeed *= rand() % 256 / 512.0f + 0.75f;
-        g_objects[object].m_unk0xb4 *= rand() % 256 / 512.0f + 0.75f;
+        g_objects[object].m_upSpeed *= rand() % 256 / 512.0f + 0.75f;
         g_objects[object].m_speed *= rand() % 256 / 512.0f + 0.75f;
 
         angle = -(int)g_objectTypes[g_objects[object].m_type].m_angle;
@@ -148,7 +148,7 @@ int FlyObject(int object, int, float height)
     Vector3 drag = GetDrag(object, 0.6f);
     g_objects[object].m_sideSpeed += g_timing.GetElapsed() * drag.x;
     g_objects[object].m_speed += D3DVAL(g_timing.GetElapsed() * drag.z);
-    float& upSpeed = g_objects[object].m_unk0xb4;
+    float& upSpeed = g_objects[object].m_upSpeed;
     upSpeed += D3DVAL(g_timing.GetElapsed() * g_objects[object].m_gravity);
     g_objectTypes[g_objects[object].m_type].m_position += g_objects[object].GetVelocity();
     UpdateChunk(object);
@@ -160,11 +160,11 @@ int FlyObject(int object, int, float height)
     float distance = g_objectTypes[g_objects[object].m_type].m_position.y - ground;
     if (distance * distance < g_meshes[mesh].m_bounds.m_radius * g_meshes[mesh].m_bounds.m_radius)
     {
-        g_objects[object].m_unk0xb4 *= -0.7f;
+        g_objects[object].m_upSpeed *= -0.7f;
         g_objects[object].m_pitchSpeed *= -1.0f;
         g_objects[object].m_rollSpeed *= -1.0f;
         g_objectTypes[g_objects[object].m_type].m_position.y = ground + height;
-        if (g_objects[object].m_unk0xb4 < height)
+        if (g_objects[object].m_upSpeed < height)
         {
             g_objectTypes[g_objects[object].m_type].m_position.y = ground + height;
             g_objects[object].m_state = 3;

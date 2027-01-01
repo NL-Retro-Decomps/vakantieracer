@@ -59,7 +59,7 @@ inline Box& GetNextBox()
 void AddObjectBox(int object)
 {
     int mesh = g_objects[object].GetMesh();
-    if (g_objects[object].m_unk0x58)
+    if (g_objects[object].m_isOn)
     {
         if (g_boxCount >= BOX_COUNT)
             FatalError("%s[%d] : Max nb of bboxs reached!\n", SOURCE, 82);
@@ -118,7 +118,7 @@ void AddBoxesNear(int object)
 {
     int chunk = g_objects[object].m_chunk;
     int i;
-    if (!g_objects[object].m_unk0x5c)
+    if (!g_objects[object].m_isOnTrack)
     {
         for (i = -1; i < 2; i++)
         {
@@ -132,9 +132,9 @@ void AddBoxesNear(int object)
     {
         if (g_movingObjects[i].m_isUsed && g_movingObjects[i].m_object != object &&
             ChunkDistance(g_objects[object].m_chunk, g_objects[g_movingObjects[i].m_object].m_chunk) < 10 &&
-            g_movingObjects[i].m_object != g_objects[object].m_unk0x40 &&
-            g_movingObjects[i].m_object != g_objects[object].m_unk0x44 &&
-            !(g_objects[g_movingObjects[i].m_object].m_unk0x18 & 8))
+            g_movingObjects[i].m_object != g_objects[object].m_trailer &&
+            g_movingObjects[i].m_object != g_objects[object].m_parent &&
+            !(g_objects[g_movingObjects[i].m_object].m_flags & 8))
             AddObjectBox(g_movingObjects[i].m_object);
     }
 }
@@ -157,7 +157,7 @@ float SweepBox(int object, int* isHit, float time)
         *isHit = 1;
         return 0.0f;
     }
-    if (!g_objects[object].m_unk0x58)
+    if (!g_objects[object].m_isOn)
     {
         *isHit = 0;
         return 1.0f;
@@ -177,7 +177,7 @@ float SweepBox(int object, int* isHit, float time)
         float clip = SweepBox(&box, &own, &step);
         if (clip < part)
         {
-            if (!(g_objects[object].m_unk0x18 & 4) || box.m_object != -1)
+            if (!(g_objects[object].m_flags & 4) || box.m_object != -1)
                 part = clip;
             RecordCollision(&box, &own, &g_boxHit);
         }
@@ -186,7 +186,7 @@ float SweepBox(int object, int* isHit, float time)
         clip = SweepBox(&own, &box, &back);
         if (clip < part)
         {
-            if (!(g_objects[object].m_unk0x18 & 4) || box.m_object != -1)
+            if (!(g_objects[object].m_flags & 4) || box.m_object != -1)
                 part = clip;
             RecordCollision(&own, &box, &g_boxHit);
         }
@@ -221,7 +221,7 @@ float SweepBox(int object, int* isHit, float time)
     {
         hit = 0;
     }
-    *isHit = g_objects[object].m_unk0x18 & 4 ? 0 : hit;
+    *isHit = g_objects[object].m_flags & 4 ? 0 : hit;
     return part;
 }
 

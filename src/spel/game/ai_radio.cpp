@@ -381,7 +381,7 @@ void CopRadio::Say(int message, int object)
         {
             m_state = 15;
             m_sample = 0;
-            m_collision = &m_collisions[g_racers[record].m_unk0x00];
+            m_collision = &m_collisions[g_racers[record].m_car];
         }
         break;
     case 7:
@@ -390,7 +390,7 @@ void CopRadio::Say(int message, int object)
         {
             m_state = 17;
             m_sample = 0;
-            m_passing = &m_passings[g_racers[record].m_unk0x00];
+            m_passing = &m_passings[g_racers[record].m_car];
         }
         break;
     case 8:
@@ -399,7 +399,7 @@ void CopRadio::Say(int message, int object)
         {
             m_state = 19;
             m_sample = 0;
-            m_horn = &m_horns[g_racers[record].m_unk0x00];
+            m_horn = &m_horns[g_racers[record].m_car];
         }
         break;
     case 9:

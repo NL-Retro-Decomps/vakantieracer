@@ -32,7 +32,7 @@ struct DisplayMode
     int m_width;
     int m_height;
     int m_bits;
-    int m_unk0x0c;
+    int m_cannotLockFront;
     int m_isAvailable;
 };
 

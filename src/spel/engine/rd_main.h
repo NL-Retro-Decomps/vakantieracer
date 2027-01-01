@@ -58,7 +58,7 @@ public:
     RoadMesh m_roadMesh;
     RoadMesh m_landMesh;
     RoadMesh m_extraMesh;
-    int m_unk0x9a;
+    int m_hasOwnTextures;
     int m_drawnTriangleCount;
     int m_drawnIndexCount;
 };

@@ -24,21 +24,21 @@ struct AiState
     int m_object;
     int m_state;
     int m_step;
-    float m_unk0x0c;
+    float m_stepTime;
     TacticStep* m_tactic;
-    int m_unk0x14; // 1 or 2 when it has to gain or to lose places
+    int m_paceMode; // 1 or 2 when it has to gain or to lose places
     int m_targetPositions[10]; // for each tenth of the race
     int m_target;
     int m_lapCount;
     int m_unk0x48;
     int m_path;
     int m_lanePreference; // 1 for the right, 2 for the left, 0 for none
-    int m_unk0x54;
-    float m_unk0x58;
+    int m_damage;
+    float m_timer;
     float m_stateTime;
-    float m_unk0x60;
-    float m_unk0x64; // how long the car still slides to a stop sideways, in seconds
-    float m_unk0x68;
+    float m_unstuckTime;
+    float m_hitSlideTime; // how long the car still slides to a stop sideways, in seconds
+    float m_timeSinceChase;
     int m_character; // bits: 1 novice, 2 normal, 4 skilled, 8 irritating, 0x10 aggressive, 0x20 pushing
 };
 
@@ -61,16 +61,16 @@ struct AiCar
 
     int m_car; // its record in g_aiCarData
     float m_steer; // from -100 to 100
-    float m_unk0x8c; // the throttle, up to 100
-    float m_unk0x90; // the brake
-    int m_unk0x94; // 1 while the step HANDBRAKE turns the car
+    float m_throttle; // up to 100
+    float m_brake; // up to 100
+    int m_isHandbrakeOn; // 1 while the step HANDBRAKE turns the car, and for a finished racer; the name is likely
     int m_gear;
     float m_slideTime; // how long it slides, up to 1 second
     float m_slideTurn; // how far it has turned in that time
     float m_slideStart; // its direction when it started to slide
     int m_unk0xa8;
     int m_isStopped; // it has braked until it stood still
-    float m_unk0xb0; // how fast the throttle opens
+    float m_throttleRate; // how fast the throttle opens
     float m_skill;
     float m_unk0xb8;
 };
@@ -91,7 +91,7 @@ struct Racer
 {
     float GetDamageValue(int region) { return m_damageValues[region]; }
 
-    int m_unk0x00;
+    int m_car;
     int m_time; // when it finished, in milliseconds
     int m_position; // 0 is the first
     int m_object;
@@ -119,7 +119,7 @@ struct TrafficRecord
 
     int m_object;
     int m_state;
-    int m_unk0x08;
+    int m_stateBeforeHit;
     int m_chunk;
     int m_flags; // of its type
     int m_point; // of the path that it follows

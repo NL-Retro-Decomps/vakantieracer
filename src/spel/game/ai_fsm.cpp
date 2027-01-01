@@ -56,16 +56,16 @@ void AiRecord::Reset(int state)
 {
     m_state = state;
     m_target = -1;
-    m_unk0x58 = 0;
+    m_timer = 0;
     m_stateTime = -10.0f;
     m_lapCount = 0;
     m_unk0x48 = 0;
     m_path = -1;
     m_lanePreference = 0;
     m_chunk = -1;
-    m_unk0x14 = 0;
-    m_unk0x68 = 1.0f;
-    m_unk0x54 = 0;
+    m_paceMode = 0;
+    m_timeSinceChase = 1.0f;
+    m_damage = 0;
     for (int i = 0; i < 10; i++)
         m_targetPositions[i] = -1;
 }
@@ -109,7 +109,7 @@ void ApplyRules(int record)
     if (record < OPPONENT_COUNT)
     {
         rules = g_opponentRules;
-        g_aiRecords[record].m_unk0x68 += g_timing.GetElapsed();
+        g_aiRecords[record].m_timeSinceChase += g_timing.GetElapsed();
     }
     else
     {
@@ -162,8 +162,8 @@ void AddRoadBlockCop(int object, int target)
             g_aiRecords[i].m_object = object;
             g_aiRecords[i].m_target = target;
             g_aiRecords[i].m_state = 26;
-            g_objects[object].m_unk0x68 = UpdateCop;
-            g_objects[object].m_unk0x5c = 0;
+            g_objects[object].m_frameHandler = UpdateCop;
+            g_objects[object].m_isOnTrack = 0;
             return;
         }
     Log("Could not place roadblock cop %d with target object %d\n", object, target);
@@ -184,7 +184,7 @@ inline float GetTimeSinceChase(int racer)
 {
     if (racer == -1)
         return g_timeSinceChase;
-    return g_aiRecords[racer].m_unk0x68;
+    return g_aiRecords[racer].m_timeSinceChase;
 }
 
 inline void SetTimeSinceChase(int racer, float value)
@@ -192,7 +192,7 @@ inline void SetTimeSinceChase(int racer, float value)
     if (racer == -1)
         g_timeSinceChase = value;
     else
-        g_aiRecords[racer].m_unk0x68 = value;
+        g_aiRecords[racer].m_timeSinceChase = value;
 }
 
 // Lets a police car chase the player or an opponent, when a record is free and not too many police cars do so
@@ -248,17 +248,17 @@ int StartChase(int cop, int target)
             if (target == g_playerObject)
                 g_copRadio.Say(1, g_playerObject);
             SetTimeSinceChase(racer, 1.0f);
-            g_objects[cop].m_unk0x18 |= 3;
+            g_objects[cop].m_flags |= 3;
             g_objects[cop].m_isOpposite = g_objects[g_playerObject].m_isOpposite;
             SetSiren(cop, 1);
             if (FindTraffic(cop) >= 0)
                 g_trafficCars[FindTraffic(cop)].m_flags |= 0x4000;
-            g_objects[cop].m_unk0x68 = UpdateCop;
-            g_objects[cop].m_unk0x5c = 0;
+            g_objects[cop].m_frameHandler = UpdateCop;
+            g_objects[cop].m_isOnTrack = 0;
             g_objects[cop].m_handler = DropOnGround;
             g_aiRecords[record].m_tactic = PickTactic(cop);
             g_aiRecords[record].m_step = 0;
-            g_aiRecords[record].m_unk0x0c = 0.0f;
+            g_aiRecords[record].m_stepTime = 0.0f;
             g_aiRecords[record].m_car = 6 + GetCopType(cop);
             g_aiRecords[record].m_stateTime = -3.0f;
             return 1;
@@ -285,7 +285,7 @@ int AddWaitingCop(int object, int path)
         g_aiRecords[i].m_car = 6;
         g_aiRecords[i].m_path = path;
         g_aiRecords[i].m_waypoint = 0;
-        g_objects[object].m_unk0x18 |= 3;
+        g_objects[object].m_flags |= 3;
         g_objects[object].m_handler = DropOnGround;
         return 1;
     }

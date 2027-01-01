@@ -30,7 +30,7 @@ struct ObjectType
     int m_object;
     D3DMATRIX m_matrix;
     Vector3 m_position;
-    Vector3 m_unk0x5c;
+    Vector3 m_velocity; // only used for wheels; the name is likely
     char m_unk0x68[0x74 - 0x68];
     float m_pitch;
     float m_angle; // 4096 is a full turn
@@ -42,7 +42,7 @@ struct ObjectType
     int m_texture;
     int m_mesh;
     int (*m_handler)();
-    int m_unk0xa1;
+    int m_matrixMode;
     int m_shadeMode; // how it is drawn over what is behind it
 };
 #pragma pack(pop)

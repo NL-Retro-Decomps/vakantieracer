@@ -8,7 +8,7 @@ struct IDirectDrawSurface;
 enum DrawFlags
 {
     DRAW_CLIPPED = 1,     // not outside the limits that are set
-    DRAW_FROM_CORNER = 2, // x and y are the place of the left upper corner, not that of m_unk0x10 and m_unk0x14
+    DRAW_FROM_CORNER = 2, // x and y are the place of the left upper corner, not that of m_originX and m_originY
     DRAW_OPAQUE = 4,      // DrawImage: with the color that is not drawn otherwise
     DRAW_TRANSPARENT = 8  // copying: without that color
 };

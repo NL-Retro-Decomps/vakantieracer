@@ -170,7 +170,7 @@ void InitArrest()
     g_viewBeforeArrest = g_view;
     g_cameraBeforeArrest = g_cameraKind;
     if (g_view == 3)
-        g_objects[g_playerObject].m_unk0x50 = 1;
+        g_objects[g_playerObject].m_isVisible = 1;
     PlaceArrestCamera();
     ShowArrestMessage();
     g_arrestMode = 0;

@@ -288,10 +288,10 @@ void init_player_car()
     }
 
     int waypoint = g_objects[g_playerObject].m_waypoint;
-    int next = g_waypoints[waypoint].m_unk0x14;
+    int next = g_waypoints[waypoint].m_ahead;
     Log("cur: %d, next: %d\n", waypoint, next);
     SetPlayerObject(g_playerObject);
-    g_objects[g_playerObject].m_unk0x18 |= 3;
+    g_objects[g_playerObject].m_flags |= 3;
     g_objects[g_playerObject].m_isHit = 0;
     connectedTypes->AddParts(g_playerObject, name, HandlePart);
     SetSteer(30.0f);
@@ -334,14 +334,14 @@ void StartPlayerAi()
         g_playerAi = g_objects[g_playerObject].m_ai;
     }
     g_aiStates[g_objects[g_playerObject].m_ai].m_waypoint = waypoint;
-    g_objects[g_playerObject].m_unk0x5c = 0;
+    g_objects[g_playerObject].m_isOnTrack = 0;
     g_isDrivenByAi = 1;
 }
 
 // FUNCTION: SPEL 0x0043a6c0
 void StopPlayerAi()
 {
-    g_objects[g_playerObject].m_unk0x5c = 0;
+    g_objects[g_playerObject].m_isOnTrack = 0;
     g_isDrivenByAi = 0;
 }
 
@@ -457,12 +457,12 @@ void UseTurbo(int object, int on)
 int player_handler(int object)
 {
     g_playerMotion.m_velocity = g_objects[object].GetVelocity();
-    if (g_objects[object].m_chunk != g_objects[object].m_unk0x34)
+    if (g_objects[object].m_chunk != g_objects[object].m_previousChunk)
     {
-        if (IsMovedForward(g_objects[object].m_chunk, g_objects[object].m_unk0x34) == 1)
-            g_playerChunksDriven += ChunkDistance(g_objects[object].m_chunk, g_objects[object].m_unk0x34);
+        if (IsMovedForward(g_objects[object].m_chunk, g_objects[object].m_previousChunk) == 1)
+            g_playerChunksDriven += ChunkDistance(g_objects[object].m_chunk, g_objects[object].m_previousChunk);
         else
-            g_playerChunksDriven -= ChunkDistance(g_objects[object].m_chunk, g_objects[object].m_unk0x34);
+            g_playerChunksDriven -= ChunkDistance(g_objects[object].m_chunk, g_objects[object].m_previousChunk);
     }
     g_playerSpeed = g_objects[g_playerObject].m_speed * 3.6f;
     g_playerChunk = g_objects[object].m_chunk;
@@ -479,7 +479,7 @@ int player_handler(int object)
     {
         handle_basic_ai(g_playerObject);
         g_objects[g_playerObject].m_sideSpeed = 0.0f;
-        g_objects[g_playerObject].m_unk0xb4 = 0.0f;
+        g_objects[g_playerObject].m_upSpeed = 0.0f;
         g_rpm = 0.0f;
         g_skid = 0;
         g_objectTypes[g_objects[object].m_type].m_roll = 0.0f;
@@ -489,7 +489,7 @@ int player_handler(int object)
         g_rpm = 0.0f;
         g_skid = 0;
         g_objects[g_playerObject].m_sideSpeed = 0.0f;
-        g_objects[g_playerObject].m_unk0xb4 = 0.0f;
+        g_objects[g_playerObject].m_upSpeed = 0.0f;
         g_objects[g_playerObject].m_speed = 0.0f;
         g_objects[g_playerObject].m_turnSpeed = 0.0f;
     }
@@ -571,19 +571,19 @@ void handle_mesh_damage(int object, Collision* collision)
     float l_z_min;
 
     Log("Entering handle_mesh_damage(%d).\n", object);
-    if (g_objects[object].m_unk0xdc == -1)
+    if (g_objects[object].m_originalMesh == -1)
     {
         Log("Object has no damage frames, returning...\n");
         return;
     }
 
     Log("Checking for previous update in current frame...\n");
-    if (g_objects[object].m_unk0xd8 != g_frame)
+    if (g_objects[object].m_damageFrame != g_frame)
     {
         Log("Storing current frame number.\n");
-        g_objects[object].m_unk0xd8 = g_frame;
+        g_objects[object].m_damageFrame = g_frame;
         Log("Getting original mesh.\n");
-        int mesh = g_objects[object].m_unk0xdc;
+        int mesh = g_objects[object].m_originalMesh;
         Log("Finding edges.\n");
         for (int i = 0; i < 4; i++)
         {
@@ -746,14 +746,14 @@ int mesh_damage_collision_func(int object)
     {
         g_trafficCars[car].m_state = 3;
         g_trafficCars[car].m_timer = 2.0f;
-        g_objects[g_collision.m_object].m_unk0x5c = 0;
+        g_objects[g_collision.m_object].m_isOnTrack = 0;
     }
     car = FindTraffic(g_collision.m_other);
     if (car != -1)
     {
         g_trafficCars[car].m_state = 3;
         g_trafficCars[car].m_timer = 2.0f;
-        g_objects[g_collision.m_other].m_unk0x5c = 0;
+        g_objects[g_collision.m_other].m_isOnTrack = 0;
     }
 
     int record = FindAiRecord(g_collision.m_object);
@@ -761,9 +761,9 @@ int mesh_damage_collision_func(int object)
     {
         if (g_collision.m_other == g_playerObject)
         {
-            g_aiRecords[record].m_unk0x64 = 0.0003f / strength * g_hitForce;
-            if (g_aiRecords[record].m_unk0x64 > maximum)
-                g_aiRecords[record].m_unk0x64 = maximum;
+            g_aiRecords[record].m_hitSlideTime = 0.0003f / strength * g_hitForce;
+            if (g_aiRecords[record].m_hitSlideTime > maximum)
+                g_aiRecords[record].m_hitSlideTime = maximum;
         }
         HandleRacerCollision(g_collision.m_object, g_collision.m_other);
     }
@@ -772,9 +772,9 @@ int mesh_damage_collision_func(int object)
     {
         if (g_collision.m_object == g_playerObject)
         {
-            g_aiRecords[record].m_unk0x64 = 0.0003f / strength * g_hitForce;
-            if (g_aiRecords[record].m_unk0x64 > maximum)
-                g_aiRecords[record].m_unk0x64 = maximum;
+            g_aiRecords[record].m_hitSlideTime = 0.0003f / strength * g_hitForce;
+            if (g_aiRecords[record].m_hitSlideTime > maximum)
+                g_aiRecords[record].m_hitSlideTime = maximum;
         }
         HandleRacerCollision(g_collision.m_other, g_collision.m_object);
     }
@@ -795,12 +795,12 @@ int mesh_damage_collision_func(int object)
     case 1:
         Log("Object-type collision.\n");
         Log("Struct.object1 = %d, Struct.object2 = %d.\n", g_collision.m_object, g_collision.m_other);
-        if (g_objects[g_collision.m_object].m_unk0x70 == mesh_damage_collision_func)
+        if (g_objects[g_collision.m_object].m_collisionHandler == mesh_damage_collision_func)
         {
             Log("Handling damage for object1 [%d].\n", object);
             handle_mesh_damage(g_collision.m_object, &g_collision);
         }
-        if (g_objects[g_collision.m_other].m_unk0x70 == mesh_damage_collision_func)
+        if (g_objects[g_collision.m_other].m_collisionHandler == mesh_damage_collision_func)
         {
             Collision inverted;
             Log("Object2 has collision function...\n");

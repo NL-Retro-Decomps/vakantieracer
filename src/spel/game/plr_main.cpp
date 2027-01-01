@@ -122,7 +122,7 @@ void ResetPlayer()
     CreateRaceTimer();
     g_unk0x00516e18 = g_difficulty == 0;
     g_playerChunksDriven = 0;
-    g_objects[g_playerObject].m_unk0x34 = g_objects[g_playerObject].m_chunk;
+    g_objects[g_playerObject].m_previousChunk = g_objects[g_playerObject].m_chunk;
 }
 
 // FUNCTION: SPEL 0x0043c0f0

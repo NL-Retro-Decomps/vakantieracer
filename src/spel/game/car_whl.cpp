@@ -570,9 +570,9 @@ void DrawChunkWaypoints(int chunk)
         MeshList& meshes = g_meshLists[g_animSystem.Find("TEST_PILON")];
         DrawMesh(g_meshItems[meshes.m_items[0]].m_mesh, g_meshItems[textures.m_items[0]].m_texture);
         int vertexCount = 0;
-        ADD_LINE(m_unk0x14, RGBA_MAKE(255, 0, 0, 255));
-        ADD_LINE(m_unk0x18, RGBA_MAKE(255, 0, 0, 255));
-        ADD_LINE(m_unk0x1c, RGBA_MAKE(255, 0, 0, 255));
+        ADD_LINE(m_ahead, RGBA_MAKE(255, 0, 0, 255));
+        ADD_LINE(m_right, RGBA_MAKE(255, 0, 0, 255));
+        ADD_LINE(m_left, RGBA_MAKE(255, 0, 0, 255));
         ADD_LINE(m_behind, RGBA_MAKE(255, 0, 0, 255));
         D3DMATRIX identity = g_identityMatrix;
         g_d3dDevice.SetWorld(identity);
@@ -601,9 +601,9 @@ void DrawChunkWaypoints(int chunk)
         MeshList& meshes = g_meshLists[g_animSystem.Find("TEST_PILON")];
         DrawMesh(g_meshItems[meshes.m_items[0]].m_mesh, g_meshItems[textures.m_items[0]].m_texture);
         int vertexCount = 0;
-        ADD_LINE(m_unk0x14, RGBA_MAKE(255, 0, 0, 0));
-        ADD_LINE(m_unk0x18, RGBA_MAKE(255, 0, 0, 0));
-        ADD_LINE(m_unk0x1c, RGBA_MAKE(255, 0, 0, 0));
+        ADD_LINE(m_ahead, RGBA_MAKE(255, 0, 0, 0));
+        ADD_LINE(m_right, RGBA_MAKE(255, 0, 0, 0));
+        ADD_LINE(m_left, RGBA_MAKE(255, 0, 0, 0));
         ADD_LINE(m_behind, RGBA_MAKE(255, 0, 0, 0));
         D3DMATRIX identity = g_identityMatrix;
         g_d3dDevice.SetWorld(identity);

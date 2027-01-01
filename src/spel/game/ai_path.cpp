@@ -785,11 +785,11 @@ void FollowWayOfTarget(int record)
         HoldSpeed(record, nextPosition);
     else
     {
-        g_aiRecords[record].m_unk0x90 = 0.0f;
-        g_aiRecords[record].m_unk0x8c = 0.0f;
+        g_aiRecords[record].m_brake = 0.0f;
+        g_aiRecords[record].m_throttle = 0.0f;
         g_aiRecords[record].m_waypoint = old;
     }
-    g_aiRecords[record].m_unk0x58 += g_timing.GetElapsed();
+    g_aiRecords[record].m_timer += g_timing.GetElapsed();
     RemoveWay(way);
 }
 
@@ -797,12 +797,12 @@ void FollowWayOfTarget(int record)
 // FUNCTION: SPEL 0x0040f280
 void RollToStop(int record)
 {
-    g_aiRecords[record].m_unk0x94 = 1;
+    g_aiRecords[record].m_isHandbrakeOn = 1;
     g_aiRecords[record].m_steer += g_timing.GetElapsed() * 75.0f;
     if (g_aiRecords[record].m_steer > 100.0f)
         g_aiRecords[record].m_steer = 100.0f;
-    g_aiRecords[record].m_unk0x8c = 0.0f;
-    g_aiRecords[record].m_unk0x90 = 0.0f;
+    g_aiRecords[record].m_throttle = 0.0f;
+    g_aiRecords[record].m_brake = 0.0f;
     SteerWhileSliding(record);
     PutOnGround(g_aiRecords[record].m_object);
     PitchCar(g_aiRecords[record].m_object);
@@ -839,23 +839,23 @@ void StayWithTarget(int record)
     {
         if (g_objects[g_aiRecords[record].m_target].m_speed < g_objects[g_aiRecords[record].m_object].m_speed)
         {
-            g_aiRecords[record].m_unk0x90 = 50.0f;
-            g_aiRecords[record].m_unk0x8c = 0.0f;
+            g_aiRecords[record].m_brake = 50.0f;
+            g_aiRecords[record].m_throttle = 0.0f;
             RemoveWay(way);
             return;
         }
         HoldSpeed(record, nextPosition);
         if (IsTargetBehind(record))
         {
-            g_aiRecords[record].m_unk0x90 = 100.0f;
+            g_aiRecords[record].m_brake = 100.0f;
             RemoveWay(way);
             return;
         }
     }
     else
     {
-        g_aiRecords[record].m_unk0x90 = 0.0f;
-        g_aiRecords[record].m_unk0x8c = 0.0f;
+        g_aiRecords[record].m_brake = 0.0f;
+        g_aiRecords[record].m_throttle = 0.0f;
         g_aiRecords[record].m_waypoint = old;
     }
     RemoveWay(way);
@@ -868,13 +868,13 @@ int GetWaypointDirection(int object, int waypoint)
     int isBehind = 0;
     if (waypoint < 0)
         return 1;
-    int next = g_waypoints[waypoint].m_unk0x14;
+    int next = g_waypoints[waypoint].m_ahead;
     if (next < 0)
     {
-        next = g_waypoints[waypoint].m_unk0x1c;
+        next = g_waypoints[waypoint].m_left;
         if (next < 0)
         {
-            next = g_waypoints[waypoint].m_unk0x18;
+            next = g_waypoints[waypoint].m_right;
             if (next < 0)
             {
                 next = g_waypoints[waypoint].m_behind;
@@ -902,12 +902,12 @@ int GetWaypointDirection(int object, int waypoint)
 // FUNCTION: SPEL 0x0040f5a0
 void RollAndTurn(int record)
 {
-    g_aiRecords[record].m_unk0x94 = 1;
+    g_aiRecords[record].m_isHandbrakeOn = 1;
     g_aiRecords[record].m_steer += g_timing.GetElapsed() * 75.0f;
     if (g_aiRecords[record].m_steer > 100.0f)
         g_aiRecords[record].m_steer = 100.0f;
-    g_aiRecords[record].m_unk0x8c = 0.0f;
-    g_aiRecords[record].m_unk0x90 = 0.0f;
+    g_aiRecords[record].m_throttle = 0.0f;
+    g_aiRecords[record].m_brake = 0.0f;
     SteerWhileSliding(record);
     PutOnGround(g_aiRecords[record].m_object);
     PitchCar(g_aiRecords[record].m_object);
@@ -945,9 +945,9 @@ void FollowPath(int record)
         g_aiRecords[record].m_waypoint == g_paths[FindPath(g_aiRecords[record].m_path)].m_pointCount - 1)
     {
         g_aiRecords[record].m_steer = 0.0f;
-        g_aiRecords[record].m_unk0x90 = 0.0f;
-        g_aiRecords[record].m_unk0x8c = 0.0f;
-        g_aiRecords[record].m_unk0x94 = 1;
+        g_aiRecords[record].m_brake = 0.0f;
+        g_aiRecords[record].m_throttle = 0.0f;
+        g_aiRecords[record].m_isHandbrakeOn = 1;
         return;
     }
     HoldSpeed(record, position);

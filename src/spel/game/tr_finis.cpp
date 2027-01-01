@@ -71,7 +71,7 @@ void TriggerFinish(int object)
         return;
     if (!g_isFinishValid)
         return;
-    if (g_objects[object].m_chunk > g_objects[object].m_unk0x34)
+    if (g_objects[object].m_chunk > g_objects[object].m_previousChunk)
     {
         CompleteLap();
         if (g_lap >= g_lapCount)
@@ -80,7 +80,7 @@ void TriggerFinish(int object)
             SaveRaceRecord();
             SetGameState(3);
             g_timeLeft = GetTimer(11);
-            g_objects[g_playerObject].m_unk0x50 = 1;
+            g_objects[g_playerObject].m_isVisible = 1;
             g_isFinished = 1;
             if (g_playerPosition > g_opponentCount)
                 g_playerPosition = g_opponentCount;

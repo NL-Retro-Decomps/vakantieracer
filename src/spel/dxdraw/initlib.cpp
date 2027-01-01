@@ -351,7 +351,7 @@ int SetVariable(int variable, int value, int add)
         g_screenWidth = g_displayModes[value].m_width;
         g_screenHeight = g_displayModes[value].m_height;
         g_screenBits = g_displayModes[value].m_bits;
-        g_unk0x0058b4a8 = g_displayModes[value].m_unk0x0c;
+        g_unk0x0058b4a8 = g_displayModes[value].m_cannotLockFront;
         break;
     case VARIABLE_FLAGS:
         if (add == 1)

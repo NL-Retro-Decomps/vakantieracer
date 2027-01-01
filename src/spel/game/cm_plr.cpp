@@ -89,7 +89,7 @@ void SetView(int view)
         SetCameraKind(0);
         g_cameras[g_raceCameras.m_numbers[0]].m_isTilting = 0;
         g_cameras[g_raceCameras.m_numbers[0]].LockTarget(g_objects[g_cameraObject].m_type, target);
-        g_objects[g_cameraObject].m_unk0x50 = 1;
+        g_objects[g_cameraObject].m_isVisible = 1;
         g_cameras[g_raceCameras.m_numbers[0]].SetDampening(g_cameraDampening);
         break;
     case 1:
@@ -99,7 +99,7 @@ void SetView(int view)
         SetCameraKind(0);
         g_cameras[g_raceCameras.m_numbers[0]].m_isTilting = 0;
         g_cameras[g_raceCameras.m_numbers[0]].LockTarget(g_objects[g_cameraObject].m_type, target);
-        g_objects[g_cameraObject].m_unk0x50 = 1;
+        g_objects[g_cameraObject].m_isVisible = 1;
         g_cameras[g_raceCameras.m_numbers[0]].SetDampening(g_cameraDampening);
         break;
     case 2:
@@ -109,7 +109,7 @@ void SetView(int view)
         SetCameraKind(0);
         g_cameras[g_raceCameras.m_numbers[0]].m_isTilting = 0;
         g_cameras[g_raceCameras.m_numbers[0]].LockTarget(g_objects[g_cameraObject].m_type, target);
-        g_objects[g_cameraObject].m_unk0x50 = 1;
+        g_objects[g_cameraObject].m_isVisible = 1;
         g_cameras[g_raceCameras.m_numbers[0]].SetDampening(g_cameraDampening);
         break;
     case 11:
@@ -119,7 +119,7 @@ void SetView(int view)
         SetCameraKind(0);
         g_cameras[g_raceCameras.m_numbers[0]].m_isTilting = 0;
         g_cameras[g_raceCameras.m_numbers[0]].LockTarget(g_objects[g_cameraObject].m_type, target);
-        g_objects[g_cameraObject].m_unk0x50 = 1;
+        g_objects[g_cameraObject].m_isVisible = 1;
         g_cameras[g_raceCameras.m_numbers[0]].SetDampening(g_cameraDampening);
         break;
     case 3:
@@ -129,7 +129,7 @@ void SetView(int view)
         SetCameraKind(0);
         g_cameras[g_raceCameras.m_numbers[0]].m_isTilting = 1;
         g_cameras[g_raceCameras.m_numbers[0]].UnlockTarget();
-        g_objects[g_cameraObject].m_unk0x50 = 0;
+        g_objects[g_cameraObject].m_isVisible = 0;
         g_cameras[g_raceCameras.m_numbers[0]].StopDampening();
         break;
     case 4:
@@ -139,7 +139,7 @@ void SetView(int view)
         SetCameraKind(0);
         g_cameras[g_raceCameras.m_numbers[0]].m_isTilting = 0;
         g_cameras[g_raceCameras.m_numbers[0]].LockTarget(g_objects[g_cameraObject].m_type, target);
-        g_objects[g_cameraObject].m_unk0x50 = 1;
+        g_objects[g_cameraObject].m_isVisible = 1;
         break;
     case 5:
         offset.y = 38.0f;
@@ -148,7 +148,7 @@ void SetView(int view)
         SetCameraKind(0);
         g_cameras[g_raceCameras.m_numbers[0]].m_isTilting = 0;
         g_cameras[g_raceCameras.m_numbers[0]].LockTarget(g_objects[g_cameraObject].m_type, target);
-        g_objects[g_cameraObject].m_unk0x50 = 1;
+        g_objects[g_cameraObject].m_isVisible = 1;
         g_cameras[g_raceCameras.m_numbers[0]].SetDampening(g_cameraDampening);
         break;
     case 6:
@@ -158,7 +158,7 @@ void SetView(int view)
         SetCameraKind(0);
         g_cameras[g_raceCameras.m_numbers[0]].m_isTilting = 0;
         g_cameras[g_raceCameras.m_numbers[0]].LockTarget(g_objects[g_cameraObject].m_type, target);
-        g_objects[g_cameraObject].m_unk0x50 = 1;
+        g_objects[g_cameraObject].m_isVisible = 1;
         g_cameras[g_raceCameras.m_numbers[0]].SetDampening(g_cameraDampening);
         break;
     case 7:
@@ -168,7 +168,7 @@ void SetView(int view)
         SetCameraKind(0);
         g_cameras[g_raceCameras.m_numbers[0]].m_isTilting = 0;
         g_cameras[g_raceCameras.m_numbers[0]].LockTarget(g_objects[g_cameraObject].m_type, target);
-        g_objects[g_cameraObject].m_unk0x50 = 1;
+        g_objects[g_cameraObject].m_isVisible = 1;
         g_cameras[g_raceCameras.m_numbers[0]].SetDampening(g_cameraDampening);
         break;
     case 10:
@@ -178,7 +178,7 @@ void SetView(int view)
         SetCameraKind(0);
         g_cameras[g_raceCameras.m_numbers[0]].m_isTilting = 0;
         g_cameras[g_raceCameras.m_numbers[0]].LockTarget(g_objects[g_cameraObject].m_type, target);
-        g_objects[g_cameraObject].m_unk0x50 = 1;
+        g_objects[g_cameraObject].m_isVisible = 1;
         g_cameras[g_raceCameras.m_numbers[0]].SetDampening(g_cameraDampening);
         break;
     case 9:
@@ -188,7 +188,7 @@ void SetView(int view)
         SetCameraKind(0);
         g_cameras[g_raceCameras.m_numbers[0]].m_isTilting = 0;
         g_cameras[g_raceCameras.m_numbers[0]].LockTarget(g_objects[g_cameraObject].m_type, target);
-        g_objects[g_cameraObject].m_unk0x50 = 1;
+        g_objects[g_cameraObject].m_isVisible = 1;
         g_cameras[g_raceCameras.m_numbers[0]].SetDampening(g_cameraDampening);
         break;
     case 8:
@@ -198,7 +198,7 @@ void SetView(int view)
         SetCameraKind(0);
         g_cameras[g_raceCameras.m_numbers[0]].m_isTilting = 0;
         g_cameras[g_raceCameras.m_numbers[0]].LockTarget(g_objects[g_cameraObject].m_type, target);
-        g_objects[g_cameraObject].m_unk0x50 = 1;
+        g_objects[g_cameraObject].m_isVisible = 1;
         g_cameras[g_raceCameras.m_numbers[0]].SetDampening(g_cameraDampening);
         break;
     case 12:

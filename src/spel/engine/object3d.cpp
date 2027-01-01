@@ -52,7 +52,7 @@ int AllocateObjectTypes(int count)
 void DeleteObjectType(int type)
 {
     g_objectTypeArray[type].m_unk0x91 = -1;
-    g_objectTypeArray[type].m_unk0xa1 = 1;
+    g_objectTypeArray[type].m_matrixMode = 1;
     g_objectTypeArray.GetData(type, SOURCE, 66).m_mesh = -1;
     g_objectTypeArray.GetData(type, SOURCE, 67).m_texture = -1;
     g_objectTypeArray.Free(type);
@@ -140,10 +140,10 @@ ObjectType::ObjectType()
     m_index = -1;
     m_list = -1;
     m_kind = 2;
-    m_unk0xa1 = 1;
+    m_matrixMode = 1;
     m_position = Vector3(0.0f, 0.0f, 0.0f);
     GetAngles() = Vector3(0.0f, 0.0f, 0.0f);
-    m_unk0x5c = Vector3(0.0f, 0.0f, 0.0f);
+    m_velocity = Vector3(0.0f, 0.0f, 0.0f);
     m_scale = Vector3(1.0f, 1.0f, 1.0f);
     m_matrix = g_identityMatrix;
     m_handler = DoNothing;
@@ -154,7 +154,7 @@ ObjectType::ObjectType()
 // FUNCTION: SPEL 0x00482be0
 void ObjectType::Update()
 {
-    if (m_unk0xa1 == 1)
+    if (m_matrixMode == 1)
         UpdateMatrix();
 }
 

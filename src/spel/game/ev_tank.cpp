@@ -30,7 +30,7 @@ struct Tank
     int m_pointCount;
     int m_point;
     int m_state;            // 0 while the camera moves away, 1 during the repair, 2 while it comes back
-    int m_unk0x4dc;
+    int m_wasVisible;
     char m_unk0x4e0[0x4e4 - 0x4e0];
     int m_oldView;
 };
@@ -96,7 +96,7 @@ void InitTank()
     g_tank.m_distance = (float)sqrt(offset.x * offset.x + offset.z * offset.z);
     g_tank.m_pointCount = (int)(2.0f / g_timing.GetElapsed());
     g_tank.m_angleStep = (float)(1800 / g_tank.m_pointCount);
-    if (g_objects[g_playerObject].m_unk0x34 > g_objects[g_playerObject].m_chunk)
+    if (g_objects[g_playerObject].m_previousChunk > g_objects[g_playerObject].m_chunk)
         g_tank.m_angleStep = -g_tank.m_angleStep;
     if (g_playerSpeed < 0)
         g_tank.m_angleStep = -g_tank.m_angleStep;
@@ -106,8 +106,8 @@ void InitTank()
     MakeTankPoints();
     SetCameraKind(TANK_CAMERA);
     g_tank.m_state = 0;
-    g_tank.m_unk0x4dc = g_objects[g_playerObject].m_unk0x50;
-    g_objects[g_playerObject].m_unk0x50 = 1;
+    g_tank.m_wasVisible = g_objects[g_playerObject].m_isVisible;
+    g_objects[g_playerObject].m_isVisible = 1;
     CreateTimer(2, 200, 1);
 }
 
@@ -166,7 +166,7 @@ int UpdateTank()
 void EndTank()
 {
     FUN_0043b070();
-    g_objects[g_playerObject].m_unk0x50 = g_tank.m_unk0x4dc;
+    g_objects[g_playerObject].m_isVisible = g_tank.m_wasVisible;
     g_canPlayerMove = 1;
     SetGameState(0);
     SetView(g_tank.m_oldView);

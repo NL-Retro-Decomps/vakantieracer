@@ -26,7 +26,7 @@ public:
     int m_type; // -1 when the entry is free
     std::string m_name;
     Vector3 m_offset;
-    int m_unk0x20;
+    int m_damageLimit;
 };
 
 class ConnectedTypes

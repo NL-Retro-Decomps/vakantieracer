@@ -83,7 +83,7 @@ int HandleBonus(int object)
     case 2:
         if (GetTimeSincePickup(object) >= D3DVAL(g_objects[object].m_fadeOutTime))
         {
-            g_objects[object].m_unk0x50 = 0;
+            g_objects[object].m_isVisible = 0;
             g_objects[object].m_state = 3;
         }
         else
@@ -93,7 +93,7 @@ int HandleBonus(int object)
         if (g_objects[object].m_respawnTime >= 0.0f
             && GetTimeSincePickup(object) >= D3DVAL(g_objects[object].m_respawnTime))
         {
-            g_objects[object].m_unk0x50 = 1;
+            g_objects[object].m_isVisible = 1;
             g_objects[object].m_state = 0;
         }
         break;

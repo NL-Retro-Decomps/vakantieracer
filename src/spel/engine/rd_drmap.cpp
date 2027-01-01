@@ -23,10 +23,10 @@ inline int AddWaypoint(int flags, int type, Vector3 position, int ahead, int beh
     added->m_flags = flags;
     added->m_type = type;
     added->m_position = position;
-    added->m_unk0x18 = right;
-    added->m_unk0x1c = left;
+    added->m_right = right;
+    added->m_left = left;
     added->m_behind = behind;
-    added->m_unk0x14 = ahead;
+    added->m_ahead = ahead;
     return waypoint;
 }
 
@@ -140,9 +140,9 @@ Waypoint::Waypoint()
     for (int i = 0; i < 10; i++)
         m_objects[i] = -1;
     m_objectCount = 0;
-    m_unk0x14 = -1;
-    m_unk0x18 = -1;
-    m_unk0x1c = -1;
+    m_ahead = -1;
+    m_right = -1;
+    m_left = -1;
     m_behind = -1;
 }
 

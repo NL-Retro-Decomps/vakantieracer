@@ -127,7 +127,7 @@ int HandleRacer(int object)
                 {
                     g_savedSpeeds[i] = g_objects[car].GetVelocity();
                     g_objects[car].m_sideSpeed = 0.0f;
-                    g_objects[car].m_unk0xb4 = 0.0f;
+                    g_objects[car].m_upSpeed = 0.0f;
                     g_objects[car].m_speed = 0.0f;
                     g_objects[car].m_pitchSpeed = 0.0f;
                     g_objects[car].m_turnSpeed = 0.0f;
@@ -288,18 +288,18 @@ void GetUnstuck(int record)
     int object = g_aiRecords[record].m_object;
     if (g_aiRecords[record].m_stateTime >= 2.0f)
     {
-        g_aiRecords[record].m_unk0x8c = 0.0f;
+        g_aiRecords[record].m_throttle = 0.0f;
         g_aiRecords[record].m_steer = (float)(50 - rand() % 100);
-        g_aiRecords[record].m_unk0x60 = 0.0f;
+        g_aiRecords[record].m_unstuckTime = 0.0f;
         g_aiRecords[record].m_stateTime = -3.0f;
     }
     else
     {
-        g_aiRecords[record].m_unk0x90 += g_timing.GetElapsed() * 100.0f;
-        if (g_aiRecords[record].m_unk0x90 > 100.0f)
-            g_aiRecords[record].m_unk0x90 = 100.0f;
+        g_aiRecords[record].m_brake += g_timing.GetElapsed() * 100.0f;
+        if (g_aiRecords[record].m_brake > 100.0f)
+            g_aiRecords[record].m_brake = 100.0f;
         if (g_objects[object].m_speed < 2.0f)
-            g_aiRecords[record].m_unk0x60 += g_timing.GetElapsed();
+            g_aiRecords[record].m_unstuckTime += g_timing.GetElapsed();
     }
     DriveAiCar(record);
 }
@@ -342,7 +342,7 @@ Vector3 GetPushOffset(int record, int waypoint)
     Vector3 position = g_waypoints[waypoint].m_position;
     Vector3 other = g_waypoints[next].m_position;
     Vector3 way = other - position;
-    float part = g_aiRecords[record].m_unk0x58 * 0.4f;
+    float part = g_aiRecords[record].m_timer * 0.4f;
     offset.x = way.x * part;
     offset.z = way.z * part;
     return offset;
@@ -357,7 +357,7 @@ void PushPlayer(int record)
     DriveTo(record, path, position);
     DriveAiCar(record);
     g_aiRecords[record].m_stateTime += g_timing.GetElapsed();
-    g_aiRecords[record].m_unk0x58 += g_timing.GetElapsed();
+    g_aiRecords[record].m_timer += g_timing.GetElapsed();
 }
 
 // The object at a place in the race.
@@ -393,26 +393,26 @@ void KeepTarget(int record)
         g_pastPlaces[record][(int)half] = g_racers[record].m_position;
     if (wanted == -1)
     {
-        if (g_aiRecords[record].m_unk0x14 == 1)
+        if (g_aiRecords[record].m_paceMode == 1)
             g_aiCarData[record].m_maxSpeed[1][5] -= g_speedUpFactor;
-        g_aiRecords[record].m_unk0x14 = 0;
+        g_aiRecords[record].m_paceMode = 0;
     }
     else if (wanted < g_racers[record].m_position)
     {
-        if (g_aiRecords[record].m_unk0x14 != 1)
+        if (g_aiRecords[record].m_paceMode != 1)
         {
             g_aiCarData[record].m_maxSpeed[1][5] += g_speedUpFactor;
-            g_aiRecords[record].m_unk0x14 = 1;
+            g_aiRecords[record].m_paceMode = 1;
         }
     }
     else if (wanted > g_racers[record].m_position)
     {
-        if (g_aiRecords[record].m_unk0x14 != 2)
-            g_aiRecords[record].m_unk0x14 = 2;
+        if (g_aiRecords[record].m_paceMode != 2)
+            g_aiRecords[record].m_paceMode = 2;
     }
     else
     {
-        if (g_aiRecords[record].m_unk0x14 == 1)
+        if (g_aiRecords[record].m_paceMode == 1)
         {
             if (g_racers[record].m_position == g_opponentCount)
                 return;
@@ -422,7 +422,7 @@ void KeepTarget(int record)
                 return;
             g_aiCarData[record].m_maxSpeed[1][5] -= g_speedUpFactor;
         }
-        g_aiRecords[record].m_unk0x14 = 0;
+        g_aiRecords[record].m_paceMode = 0;
     }
 }
 
@@ -430,8 +430,8 @@ void KeepTarget(int record)
 // FUNCTION: SPEL 0x00410930
 void WaitForStart(int record)
 {
-    g_aiRecords[record].m_unk0x8c = 0.0f;
-    g_aiRecords[record].m_unk0x90 = 0.0f;
+    g_aiRecords[record].m_throttle = 0.0f;
+    g_aiRecords[record].m_brake = 0.0f;
     g_objects[g_aiRecords[record].m_object].m_speed = 0.0f;
     g_objects[g_aiRecords[record].m_object].m_sideSpeed = 0.0f;
     g_objects[g_aiRecords[record].m_object].m_turnSpeed = 0.0f;
@@ -456,7 +456,7 @@ void HandleRacerCollision(int object, int other)
         value = 0;
     else if (value > 12)
         value = 12;
-    g_aiRecords[record].m_unk0x54 += value;
+    g_aiRecords[record].m_damage += value;
     if (other == g_playerObject)
         g_copRadio.Say(6, object);
 }

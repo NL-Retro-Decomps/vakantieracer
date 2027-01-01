@@ -58,12 +58,12 @@ inline int GetFirstWaypoint(int chunk, int side)
 // These two are functions, because MakeTrafficCar gets other code without them.
 inline void StopObject(int object)
 {
-    g_objects[object].m_unk0x58 = 0;
+    g_objects[object].m_isOn = 0;
 }
 
 inline void SetObjectBits(int object, int bits)
 {
-    g_objects[object].m_unk0x18 |= bits;
+    g_objects[object].m_flags |= bits;
 }
 
 // SYNTHETIC: SPEL 0x004167f0

@@ -72,7 +72,7 @@ public:
     void Draw(D3DMATRIX matrix);                                              // 0x00447d80
     virtual void DoDraw(D3DMATRIX matrix);                                    // 0x00447da0
 
-    bool m_unk0x04; // a particle that ends starts again, also after the time of the emitter
+    bool m_isEndless; // a particle that ends starts again, also after the time of the emitter; the name is likely
     float m_age;
     float m_lifeTime;
     D3DMATRIX m_matrix;

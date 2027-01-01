@@ -311,7 +311,7 @@ void AddAi(int object, int behavior, int waypoint, int lane)
     if (g_startPosition == -1)
         g_startPosition = trigger_find_start_position();
     int ai = g_aiStates.New();
-    g_aiStates[ai].m_unk0x5c = 1.0f;
+    g_aiStates[ai].m_topSpeedFactor = 1.0f;
     int speedTrigger = 8;
     int laneTrigger;
     if (g_objects[object].m_isOpposite != 1 && g_objects[object].m_isOpposite != 0)
@@ -334,7 +334,7 @@ void AddAi(int object, int behavior, int waypoint, int lane)
     Log("ai_chosen_speed(l_ai) = %f.\n", ai_chosen_speed(ai));
     g_aiStates[ai].m_chosenLane = lane;
     g_aiStates[ai].m_unk0x10 = 10;
-    g_aiStates[ai].m_unk0x08 = 0;
+    g_aiStates[ai].m_state = 0;
     g_aiStates[ai].m_waypointTime = 0.0f;
     g_aiStates[ai].m_hasCollided = 0;
     g_aiStates[ai].m_collisionTime = 0.0f;
@@ -343,13 +343,13 @@ void AddAi(int object, int behavior, int waypoint, int lane)
     g_aiStates[ai].m_unk0x40 = 0;
     g_aiStates[ai].m_laneCount = 2;
     g_objects[object].m_ai = ai;
-    g_objects[object].m_unk0x5c = 1;
+    g_objects[object].m_isOnTrack = 1;
     if (behavior >= 2 && behavior <= 5)
     {
         FindLastTriggers(object, &speedTrigger, &laneTrigger);
         ApplyTrigger(ai, g_objects[object].m_isOpposite, speedTrigger);
         ApplyTrigger(ai, g_objects[object].m_isOpposite, laneTrigger);
-        g_aiStates[ai].m_unk0x5c = (rand() / 32767.0f) * 0.2f + 0.9f;
+        g_aiStates[ai].m_topSpeedFactor = (rand() / 32767.0f) * 0.2f + 0.9f;
     }
     if (behavior == 14)
         g_aiStates[ai].m_maxSpeed = 0.0f;
@@ -357,7 +357,7 @@ void AddAi(int object, int behavior, int waypoint, int lane)
         g_aiStates[ai].m_unk0x44 = -1;
     g_aiStates[ai].m_unk0x48 = g_objects[object].m_sample;
     g_aiStates[ai].m_unk0x4c = 1;
-    g_aiStates[ai].m_unk0x50 = 0.0f;
+    g_aiStates[ai].m_recoveryTime = 0.0f;
     g_aiStates[ai].m_unk0x54 = 0;
     g_aiStates[ai].m_collisionCount = 0;
     g_aiStates[ai].m_chunksDriven = GetChunkDifference(g_objects[object].m_chunk, g_objects[g_playerObject].m_chunk);
@@ -384,7 +384,7 @@ void SetChosenLane(int object, int lane)
         g_aiStates[ai].m_maxSpeed = 0.0f;
     else
         g_aiStates[ai].m_maxSpeed = bh_top_speed(behavior);
-    g_objects[object].m_unk0x5c = 1;
+    g_objects[object].m_isOnTrack = 1;
     if (behavior >= 2 && behavior <= 5)
     {
         Log("my fault\n");
@@ -403,7 +403,7 @@ int ChangeLaneRight(int ai)
     int behind = g_waypoints[waypoint].m_behind;
     if (behind != -1)
     {
-        int next = g_waypoints[behind].m_unk0x18;
+        int next = g_waypoints[behind].m_right;
         if (next != -1 && waypoint != next)
         {
             if (g_aiStates[ai].m_previousWaypoint == waypoint)
@@ -424,7 +424,7 @@ int ChangeLaneLeft(int ai)
     int behind = g_waypoints[waypoint].m_behind;
     if (behind != -1)
     {
-        int next = g_waypoints[behind].m_unk0x1c;
+        int next = g_waypoints[behind].m_left;
         if (next != -1 && waypoint != next)
         {
             if (g_aiStates[ai].m_previousWaypoint == waypoint)
@@ -539,10 +539,10 @@ float calc_speed(int waypoint, int ai, int object)
             speed = current + time * g_behaviorTable[behavior].m_acceleration;
             Log("new speed = %f.\n", speed);
             Log("Checking against top speed %f.\n", bh_top_speed(behavior));
-            if (speed > bh_top_speed(behavior) * g_aiStates[ai].m_unk0x5c)
+            if (speed > bh_top_speed(behavior) * g_aiStates[ai].m_topSpeedFactor)
             {
                 Log("Setting speed to top-speed.\n");
-                speed = bh_top_speed(behavior) * g_aiStates[ai].m_unk0x5c;
+                speed = bh_top_speed(behavior) * g_aiStates[ai].m_topSpeedFactor;
             }
         }
         else if (current > 0.0f)
@@ -573,21 +573,21 @@ int GetNextWaypoint(int waypoint, int* laneModifier)
 {
     int time = (int)g_timing.GetElapsed();
     Waypoint& current = g_waypoints[waypoint];
-    if (current.m_unk0x14 != -1)
-        return current.m_unk0x14;
+    if (current.m_ahead != -1)
+        return current.m_ahead;
     if (time % 2)
     {
-        if (current.m_unk0x18 != -1)
-            return current.m_unk0x18;
-        if (current.m_unk0x1c != -1)
-            return current.m_unk0x1c;
+        if (current.m_right != -1)
+            return current.m_right;
+        if (current.m_left != -1)
+            return current.m_left;
         return waypoint;
     }
-    if (current.m_unk0x1c != -1)
-        return current.m_unk0x1c;
-    if (current.m_unk0x18 == -1)
+    if (current.m_left != -1)
+        return current.m_left;
+    if (current.m_right == -1)
         return waypoint;
-    return current.m_unk0x18;
+    return current.m_right;
 }
 
 // The waypoint that lies this many further.
@@ -671,15 +671,15 @@ int handle_basic_ai(int object)
     if (g_chunks[chunk].m_triggers[0] == 44 || g_chunks[chunk].m_triggers[1] == 44)
     {
         Log("Chunk %d, EINDE_WEG trigger, turning off object %d.\n", chunk, object);
-        g_objects[object].m_unk0x58 = 0;
+        g_objects[object].m_isOn = 0;
         return 1;
     }
-    if (!g_objects[object].m_unk0x58)
+    if (!g_objects[object].m_isOn)
         FatalError("SANITY CHECK ENTERING handle_basic_ai()\n\tCar (object %d) is off.\n", object);
-    if (!g_objects[object].m_unk0x50 && (behavior < 7 || behavior > 13))
+    if (!g_objects[object].m_isVisible && (behavior < 7 || behavior > 13))
         FatalError("SANITY CHECK ENTERING handle_basic_ai()\n\tCar (object %d) is invisible.\n\tai = %d. "
                    "behavior = %d.\n\tvisible = %d. on = %d.\n",
-                   object, ai, behavior, g_objects[object].m_unk0x50, g_objects[object].m_unk0x58);
+                   object, ai, behavior, g_objects[object].m_isVisible, g_objects[object].m_isOn);
     int waypoint = g_aiStates[ai].m_waypoint;
     Log("Current waypoint (ai) = %d.\n", waypoint);
     int next = GetNextWaypoint(waypoint, 0);
@@ -696,7 +696,7 @@ int handle_basic_ai(int object)
         if (bh_top_speed(behavior) * 4.0f < g_objects[object].m_speed)
             g_objects[object].m_speed = bh_top_speed(behavior);
         g_objects[object].m_sideSpeed = 0.0f;
-        g_objects[object].m_unk0xb4 = 0.0f;
+        g_objects[object].m_upSpeed = 0.0f;
         float change = calc_speed(target, ai, object);
         g_objects[object].m_speed += change;
         if (bh_top_speed(behavior) * 4.0f < g_objects[object].m_speed)
@@ -719,7 +719,7 @@ int handle_basic_ai(int object)
         Log("End of road: quiting\n");
         Log("Braking, deceleration = %f.\n", g_behaviorTable[behavior].m_deceleration);
         g_objects[object].m_sideSpeed = 0.0f;
-        g_objects[object].m_unk0xb4 = 0.0f;
+        g_objects[object].m_upSpeed = 0.0f;
         g_objects[object].m_speed -= bh_deceleration(behavior);
         if (g_objects[object].m_speed < 0.0f)
         {
@@ -754,7 +754,7 @@ void ApplyTrigger(int ai, int side, int trigger)
         if (g_trafficLight == 0)
         {
             g_aiStates[ai].m_maxSpeed = 0.0f;
-            g_aiStates[ai].m_unk0x08 = 1;
+            g_aiStates[ai].m_state = 1;
         }
         break;
     }
@@ -871,7 +871,7 @@ void ApplyTriggers(int object)
     ApplyTrigger(ai, g_objects[object].m_isOpposite, g_chunks[g_objects[object].m_chunk].m_triggers[0]);
     ApplyTrigger(ai, g_objects[object].m_isOpposite, g_chunks[g_objects[object].m_chunk].m_triggers[1]);
     ApplyTrigger(ai, g_objects[object].m_isOpposite, g_waypoints[g_objects[object].m_waypoint].m_type);
-    Log("Current ai_state = %d. Max speed allowed = %f.\n", g_aiStates[ai].m_unk0x08, GetMaxSpeed(ai));
+    Log("Current ai_state = %d. Max speed allowed = %f.\n", g_aiStates[ai].m_state, GetMaxSpeed(ai));
 }
 
 // The last speed limit and the last number of lanes that the car passed: it looks at the chunks behind the
@@ -1007,12 +1007,14 @@ void HandleCollision(int object)
 {
     Log("FRAME: %06d.\n", g_frame);
     Log("Handling collision for object %d.\n", object);
-    Log("Object speed: (%f,%f,%f).\n", g_objects[object].m_sideSpeed, g_objects[object].m_unk0xb4, g_objects[object].m_speed);
+    Log("Object speed: (%f,%f,%f).\n", g_objects[object].m_sideSpeed, g_objects[object].m_upSpeed,
+        g_objects[object].m_speed);
     g_objects[object].m_sideSpeed *= 0.95f;
-    g_objects[object].m_unk0xb4 *= 0.95f;
+    g_objects[object].m_upSpeed *= 0.95f;
     g_objects[object].m_speed *= 0.95f;
     Log("After handling:\n");
-    Log("Object speed: (%f,%f,%f).\n", g_objects[object].m_sideSpeed, g_objects[object].m_unk0xb4, g_objects[object].m_speed);
+    Log("Object speed: (%f,%f,%f).\n", g_objects[object].m_sideSpeed, g_objects[object].m_upSpeed,
+        g_objects[object].m_speed);
 }
 
 // The second message does not get the number of the object that it prints.
@@ -1022,7 +1024,7 @@ void FinishCollision(int object)
     Log("FRAME: %06d.\n", g_frame);
     Log("Finishing collision for object %d.\n");
     g_objects[object].m_sideSpeed = 0.0f;
-    g_objects[object].m_unk0xb4 = 0.0f;
+    g_objects[object].m_upSpeed = 0.0f;
     g_objects[object].m_speed = 0.0f;
     g_objects[object].m_turnSpeed = 0.0f;
 }
@@ -1037,11 +1039,11 @@ void CheckCollisions(int object)
     if (g_aiStates[ai].m_hasCollided == 1)
     {
         Log("AI Collision (object %d) is true.\n", object);
-        Log("Ontrack = %d.\n", g_objects[object].m_unk0x5c);
+        Log("Ontrack = %d.\n", g_objects[object].m_isOnTrack);
         if (g_aiStates[ai].m_collisionCount == -1)
         {
-            g_aiStates[ai].m_unk0x50 += g_timing.GetElapsed();
-            if (g_aiStates[ai].m_unk0x50 > 5.0f)
+            g_aiStates[ai].m_recoveryTime += g_timing.GetElapsed();
+            if (g_aiStates[ai].m_recoveryTime > 5.0f)
             {
                 g_aiStates[ai].m_collisionCount = 0;
                 FinishCollision(object);
@@ -1055,7 +1057,7 @@ void CheckCollisions(int object)
             HandleCollision(object);
             if (g_aiStates[ai].m_collisionTime > 0.5f)
             {
-                g_objects[object].m_unk0x5c = 1;
+                g_objects[object].m_isOnTrack = 1;
                 g_aiStates[ai].m_hasCollided = 0;
                 g_aiStates[ai].m_collisionTime = 0.0f;
                 FinishCollision(object);
@@ -1069,7 +1071,7 @@ void CheckCollisions(int object)
             g_aiStates[ai].m_collisionCount++;
             if (g_aiStates[ai].m_collisionCount > 5)
             {
-                g_objects[object].m_unk0x5c = 1;
+                g_objects[object].m_isOnTrack = 1;
                 g_objects[object].m_speed = -3.0f;
                 g_aiStates[ai].m_collisionCount = -1;
             }

@@ -285,7 +285,7 @@ bool AddTraffic(int object, int type, int state, int side, int path)
     g_trafficCars[i].m_point = 0;
     g_trafficCars[i].m_path = path;
     g_trafficCars[i].m_side = side;
-    g_objects[object].m_unk0x5c = 1;
+    g_objects[object].m_isOnTrack = 1;
     int speedTrigger, laneTrigger;
     FindLastTriggers(object, &speedTrigger, &laneTrigger);
     g_objects[object].m_speed = g_trafficCars[i].m_wantedSpeed =
@@ -701,8 +701,8 @@ void BrakeForLight(int record)
 void ActAfterTrigger44(int record)
 {
     int object = g_trafficCars[record].m_object;
-    g_objects[object].m_unk0x5c = 0;
-    g_objects[object].m_unk0x58 = 1;
+    g_objects[object].m_isOnTrack = 0;
+    g_objects[object].m_isOn = 1;
 }
 
 // State 3: the car was hit.
@@ -714,7 +714,7 @@ void ActHit(int record)
     float& turnSpeed = g_objects[g_trafficCars[record].m_object].m_turnSpeed;
     turnSpeed -= g_timing.GetElapsed() *
                  g_objects[g_trafficCars[record].m_object].m_turnSpeed * 3.0f;
-    g_objects[g_trafficCars[record].m_object].m_unk0x5c = 0;
+    g_objects[g_trafficCars[record].m_object].m_isOnTrack = 0;
 }
 
 // State 4: the car waits for the light to be red for two seconds, then follows a path of type 9.
@@ -803,7 +803,7 @@ void ActFollowBranch(int record)
         g_objects[object].m_speed = 0.0f;
         g_objects[object].m_sideSpeed = 0.0f;
         g_objects[object].m_turnSpeed = 0.0f;
-        g_objects[object].m_unk0x58 = 0;
+        g_objects[object].m_isOn = 0;
         g_paths[g_trafficCars[record].m_path].m_isBusy = 0;
     }
 }
@@ -922,7 +922,7 @@ void DecideWhileDriving(int record)
     if (g_pathCount > 0 && g_paths[FindPath(g_trafficCars[record].m_path)].m_type == 10 &&
         abs(GetChunksAhead(object)) > g_visibleChunks - 1)
     {
-        g_objects[object].m_unk0x58 = 0;
+        g_objects[object].m_isOn = 0;
         FreeTraffic(object);
         return;
     }
@@ -930,11 +930,11 @@ void DecideWhileDriving(int record)
     {
         if (g_trafficCars[record].m_state != 3)
         {
-            g_trafficCars[record].m_unk0x08 = g_trafficCars[record].m_state;
+            g_trafficCars[record].m_stateBeforeHit = g_trafficCars[record].m_state;
             g_trafficCars[record].m_state = 3;
         }
         g_trafficCars[record].m_timer = 1.0f;
-        g_objects[object].m_unk0x5c = 0;
+        g_objects[object].m_isOnTrack = 0;
         return;
     }
     if (g_objects[object].m_chunk != g_trafficCars[record].m_chunk)
@@ -998,9 +998,9 @@ void DecideAfterHit(int record)
             g_trafficCars[record].m_state = 5;
             break;
         default:
-            g_trafficCars[record].m_state = g_trafficCars[record].m_unk0x08;
+            g_trafficCars[record].m_state = g_trafficCars[record].m_stateBeforeHit;
         }
-        g_objects[g_trafficCars[record].m_object].m_unk0x5c = 1;
+        g_objects[g_trafficCars[record].m_object].m_isOnTrack = 1;
     }
 }
 
@@ -1011,7 +1011,7 @@ void DecideOnPath9(int record)
     int path = FindPath(g_trafficCars[record].m_path);
     if (g_trafficCars[record].m_point == g_paths[path].m_pointCount)
     {
-        g_objects[g_trafficCars[record].m_object].m_unk0x58 = 0;
+        g_objects[g_trafficCars[record].m_object].m_isOn = 0;
         FreeTraffic(g_trafficCars[record].m_object);
     }
 }

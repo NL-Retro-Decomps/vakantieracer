@@ -87,7 +87,7 @@ ConnectedTypes* g_connectedTypes = 0;
 // FUNCTION: SPEL 0x00419de0
 int FollowConnected(int object)
 {
-    int parent = g_objects[object].m_unk0x44;
+    int parent = g_objects[object].m_parent;
     int first = g_objects[parent].m_type;
     int type = g_objects[object].m_type;
     g_objectTypes[g_objects[object].m_type].m_angle = g_objectTypes[first].m_angle;
@@ -139,7 +139,7 @@ void ConnectedType::SetOffset(const Vector3& offset)
 // FUNCTION: SPEL 0x0041a1d0
 void ConnectedType::SetDamageLimit(int value)
 {
-    m_unk0x20 = value;
+    m_damageLimit = value;
 }
 
 // FUNCTION: SPEL 0x0041a1e0
@@ -171,7 +171,7 @@ Vector3 ConnectedType::GetOffset()
 // FUNCTION: SPEL 0x0041a270
 int ConnectedType::GetDamageLimit()
 {
-    return m_unk0x20;
+    return m_damageLimit;
 }
 
 // FUNCTION: SPEL 0x0041a280
@@ -321,19 +321,19 @@ void ConnectedTypes::AddPart(int object, int index, int (*handler)(int))
         else
             part = CreateObjectFromList(position, angle, type, 0, FollowConnected, 0, 0, 0);
         g_objects[part].m_chunk = g_objects[object].m_chunk;
-        g_objects[part].m_unk0x64 = 1;
+        g_objects[part].m_isAlwaysHandled = 1;
         int last = object;
-        while (g_objects[last].m_unk0x40 != -1)
-            last = g_objects[last].m_unk0x40;
+        while (g_objects[last].m_trailer != -1)
+            last = g_objects[last].m_trailer;
         if (last != object)
-            g_objects[last].m_unk0x40 = part;
-        g_objects[part].m_unk0x44 = object;
+            g_objects[last].m_trailer = part;
+        g_objects[part].m_parent = object;
         Object& connected = g_objects[part];
         connected.m_gravity = (float)types->GetDamageLimit(index); // here: how much damage it can take
         SetObjectBody(part, g_objects[part].GetVelocity(), (g_objects[part].m_turnSpeed), LOOSE_MASS, 0.2f, 5.0f,
                       5.0f);
         AddMovingObject(part);
-        g_objects[part].m_unk0x18 |= 8;
+        g_objects[part].m_flags |= 8;
     }
 }
 
@@ -394,18 +394,18 @@ inline Vector3 MakeVector(float value)
 int HandlePart(int object)
 {
     Triangle unused; // also in the original
-    int parent = g_objects[object].m_unk0x44;
+    int parent = g_objects[object].m_parent;
     int record = FindAiRecord(parent);
     int damage, chunk;
     if (record == -1)
         damage = g_playerDamage;
     else
-        damage = g_aiRecords[record].m_unk0x54;
-    if (g_objects[object].m_unk0x44 == -1)
+        damage = g_aiRecords[record].m_damage;
+    if (g_objects[object].m_parent == -1)
     {
         g_objects[object].GetVelocity().y += ((g_timing.GetElapsed()) * LOOSE_FALL);
         float& y = g_objectTypes[g_objects[object].m_type].m_position.y;
-        y += g_timing.GetElapsed() * g_objects[object].m_unk0xb4;
+        y += g_timing.GetElapsed() * g_objects[object].m_upSpeed;
         int& place = g_objects[object].m_chunk;
         place = g_road.FindChunk(g_objects[object].m_chunk, g_objectTypes[g_objects[object].m_type].m_position);
         chunk = g_objects[object].m_chunk;
@@ -420,7 +420,7 @@ int HandlePart(int object)
         if (height > g_objectTypes[g_objects[object].m_type].m_position.y)
         {
             g_objectTypes[g_objects[object].m_type].m_position.y = height;
-            g_objects[object].m_unk0xb4 = -(LOOSE_BOUNCE * g_objects[object].m_unk0xb4);
+            g_objects[object].m_upSpeed = -(LOOSE_BOUNCE * g_objects[object].m_upSpeed);
             g_objects[object].m_sideSpeed = LOOSE_FRICTION * g_objects[object].m_sideSpeed;
             g_objects[object].m_speed = LOOSE_FRICTION * g_objects[object].m_speed;
         }
@@ -435,8 +435,8 @@ int HandlePart(int object)
         g_objectTypes[g_objects[object].m_type].m_position += g_objectTypes[g_objects[parent].m_type].m_position;
         g_objects[object].m_speed = LOOSE_SPEED * g_objects[parent].m_speed;
         g_objects[object].m_sideSpeed = LOOSE_SIDE_SPEED * g_objects[parent].m_sideSpeed;
-        g_objects[object].m_unk0xb4 = 0.0f;
-        g_objects[object].m_unk0x44 = -1;
+        g_objects[object].m_upSpeed = 0.0f;
+        g_objects[object].m_parent = -1;
         return 1;
     }
     else
