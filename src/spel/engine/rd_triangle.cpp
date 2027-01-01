@@ -37,3 +37,6 @@ void Triangle::SetDistance(float distance)
 {
     m_distance = distance;
 }
+
+// SYNTHETIC: SPEL 0x0047ced0
+// $CRT_CPP_Initializer
