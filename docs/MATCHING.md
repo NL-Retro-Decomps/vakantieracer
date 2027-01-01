@@ -72,7 +72,7 @@ function GetDisplayMode(Index: Integer): TDisplayModeInfo;
 - Delphi leaves out what nothing uses, so the tool takes the address of every annotated routine. It cannot do that for one that is overloaded or not visible outside its unit. Give those a statement that uses them, below the address: `// KEEP: Debug.InProc('', []);`
 - Every class in the interface is compared too: the size of an object, the parent, where its strings are and the virtual methods. That finds a field you missed, which the code alone does not show.
 - A unit can need another one that is not written yet. Give that one an interface with empty routines, start it with `DECLARATIONS ONLY`, and put `// STUB: MENU 0x...` above each routine. A stub has a name in the comparison but never counts as matched. `DIB.pas` is an example.
-- Davilex's own components, such as `DaviWave`, were in `d:\entertainmentlib`, not with the menu. Start such a unit with `// FOLDER: d:\entertainmentlib`, because an assertion stores the path too.
+- Davilex's own components, such as `DaviWave`, were in `d:\entertainmentlib`, not with the menu. Start such a unit with `// FOLDER: d:\entertainmentlib`, because an assertion stores the path too. `RacerAnimatedImage` was in `d:\avak\components`.
 - Put `// FUNCTION:` above `initialization` and `finalization` too when they have code.
 - `call unknown 0x...` is a routine without a name in `data/menu.csv`. If it is Borland's, add a call to it to `tools/delphi/borland.dpr` and run `tools/delphi/inventory.py`.
 

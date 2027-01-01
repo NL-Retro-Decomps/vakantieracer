@@ -12,6 +12,7 @@ With STUB: instead of FUNCTION: it is declared but not written yet, and is not c
 Another line there, // KEEP: statement, gives a statement that uses it, for a routine that is overloaded
 or not visible outside its unit. Lines that start with // are not compiled and do not count as lines.
 A unit that Davilex did not have in D:\\aVak\\source starts with its folder: // FOLDER: d:\\entertainmentlib
+or // FOLDER: d:\\avak\\components
 Instructions have to be equal. What an address in them stands for is compared too:
   a call or a jump to a routine    the routine: one of ours by its annotation, one of Borland's by its name,
                                    and by its code when more routines have that name
@@ -41,7 +42,8 @@ SOURCE = ROOT / 'src' / 'menu'
 BUILD = ROOT / 'build' / 'menu'
 COPY = BUILD / 'source'  # tools/delphi/dcc.sh shows it to the compiler as D:\aVak\source
 LIBRARY = BUILD / 'entertainmentlib'  # and this one as D:\entertainmentlib
-FOLDERS = {r'D:\aVak\source': COPY, r'd:\entertainmentlib': LIBRARY}
+COMPONENTS = BUILD / 'components'  # and this one as D:\avak\components
+FOLDERS = {r'D:\aVak\source': COPY, r'd:\entertainmentlib': LIBRARY, r'd:\avak\components': COMPONENTS}
 # Davilex's settings: no optimizer, stack frames, and checks of ranges, overflow and assertions.
 OPTIONS = ['-$O-', '-$W+', '-$R+', '-$Q+', '-$C+']
 HEADER = re.compile(r'\s*(?:class\s+)?(?:function|procedure|constructor|destructor)\s+([\w.]+)|\s*(?:initialization|finalization)\s*$', re.I)

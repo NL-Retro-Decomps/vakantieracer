@@ -12,10 +12,11 @@ export WINEPREFIX="${WINEPREFIX:-$HOME/.local/share/vakantieracer/wineprefix}"
 mkdir -p "$WINEPREFIX" "$2"
 if [ ! -d "$WINEPREFIX/dosdevices" ]; then wineboot -i > /dev/null 2>&1; fi
 # An assertion stores the path of its source file: Davilex had the menu in D:\aVak\source
-# and its own components in D:\entertainmentlib.
+# and its own components in D:\entertainmentlib and D:\avak\components.
 mkdir -p "$ROOT/build/drive_d/aVak"
-mkdir -p "$ROOT/build/menu/source" "$ROOT/build/menu/entertainmentlib"
+mkdir -p "$ROOT/build/menu/source" "$ROOT/build/menu/entertainmentlib" "$ROOT/build/menu/components"
 ln -sfn "$ROOT/build/menu/source" "$ROOT/build/drive_d/aVak/source"
+ln -sfn "$ROOT/build/menu/components" "$ROOT/build/drive_d/aVak/components"
 ln -sfn "$ROOT/build/menu/entertainmentlib" "$ROOT/build/drive_d/entertainmentlib"
 ln -sfn "$ROOT/build/drive_d" "$WINEPREFIX/dosdevices/d:"
 w() { local p; p="$(cd "$1" && pwd -P)"; printf 'Z:%s' "${p//\//\\}"; }
