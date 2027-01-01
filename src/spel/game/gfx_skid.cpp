@@ -169,7 +169,7 @@ void StartSkidMark(int index, int object, int skid)
     SetSkidTexture(0, left, right);
     AddSkidVertices(index, left, right);
     g_skidMarkTable[CheckSkidIndex(index)].m_vertexCount = 2;
-    int life = (int)(20.0f / g_timing.GetUnk0x0c());
+    int life = (int)(20.0f / g_timing.GetElapsed());
     g_skidMarkTable[CheckSkidIndex(index)].m_life = life;
     g_skidMarkTable[CheckSkidIndex(index)].m_isUsed = 1;
 }

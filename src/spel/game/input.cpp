@@ -276,7 +276,7 @@ void Controls::BindKey(const std::string& action, const std::string& field)
 // FUNCTION: SPEL 0x00454760
 void Controls::BindKeyboard()
 {
-    float time = g_timing.GetUnk0x0c();
+    float time = g_timing.GetElapsed();
     m_device = FormatString("%s0", "Keyboard");
     m_kind = CONTROLS_KEYBOARD;
     BindKey(g_leftAction, "LEFT");
@@ -439,7 +439,7 @@ int Controls::GetThrottle(bool isPressed)
     int result;
     if (isPressed)
     {
-        result = (int)(g_timing.GetUnk0x0c() * 300.0f + throttle);
+        result = (int)(g_timing.GetElapsed() * 300.0f + throttle);
         if (result > 100)
             result = 100;
     }
@@ -456,7 +456,7 @@ int Controls::GetBrake(bool isPressed)
     int result = 0;
     if (isPressed)
     {
-        result = (int)(g_timing.GetUnk0x0c() * 320.0f + brake);
+        result = (int)(g_timing.GetElapsed() * 320.0f + brake);
         if (result > 100)
             result = 100;
         g_brakeLight = 1;
@@ -483,7 +483,7 @@ int Controls::GetSteer(int object, bool isLeft, bool isRight)
             g_steer = 0.0f;
         else
         {
-            g_steer = steer - g_timing.GetUnk0x0c() * rate * 200.0f;
+            g_steer = steer - g_timing.GetElapsed() * rate * 200.0f;
             if (g_steer < -limit)
                 g_steer = -limit;
         }
@@ -494,20 +494,20 @@ int Controls::GetSteer(int object, bool isLeft, bool isRight)
             g_steer = 0.0f;
         else
         {
-            g_steer = g_timing.GetUnk0x0c() * rate * 200.0f + steer;
+            g_steer = g_timing.GetElapsed() * rate * 200.0f + steer;
             if (g_steer > limit)
                 g_steer = limit;
         }
     }
     else if (g_steer > 0.0f)
     {
-        g_steer = steer - g_timing.GetUnk0x0c() * 400.0f;
+        g_steer = steer - g_timing.GetElapsed() * 400.0f;
         if (g_steer < 0.0f)
             g_steer = 0.0f;
     }
     else if (g_steer < 0.0f)
     {
-        g_steer = g_timing.GetUnk0x0c() * 400.0f + steer;
+        g_steer = g_timing.GetElapsed() * 400.0f + steer;
         if (g_steer > 0.0f)
             g_steer = 0.0f;
     }
@@ -518,7 +518,7 @@ int Controls::GetSteer(int object, bool isLeft, bool isRight)
 // FUNCTION: SPEL 0x004566c0
 void Controls::UpdatePedals(int object)
 {
-    float releaseRate = g_timing.GetUnk0x0c() * FAST_RATE;
+    float releaseRate = g_timing.GetElapsed() * FAST_RATE;
     float rate = (float)fabs(g_objects[object].m_speed);
     if (rate < LOW_SPEED)
         rate = FAST_RATE;
@@ -526,7 +526,7 @@ void Controls::UpdatePedals(int object)
         rate = SLOW_RATE;
     else
         rate = FAST_RATE - (rate - LOW_SPEED) * g_rateDecrease;
-    rate *= g_timing.GetUnk0x0c();
+    rate *= g_timing.GetElapsed();
     GetInputManager()->GetDevice(m_device);
     GetInputManager()->SetActionRates(g_leftAction, rate, releaseRate, true);
     GetInputManager()->SetActionRates(g_rightAction, rate, releaseRate, true);

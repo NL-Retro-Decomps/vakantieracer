@@ -138,7 +138,7 @@ CEmitter* CreateSparkSystem(D3DMATRIX matrix, Vector3 velocity, Vector3 angle)
     direction.x = 1.0f;
     direction.y = 1.0f;
     direction.z = 1.0f;
-    return new CSparkEmitter((int)(80.0f - g_timing.GetUnk0x0c() * (1.0f / 0.00325f)), matrix, speed, &direction);
+    return new CSparkEmitter((int)(80.0f - g_timing.GetElapsed() * (1.0f / 0.00325f)), matrix, speed, &direction);
 }
 
 // Each spark starts where the one before it ends up a quarter of a second later.

@@ -42,7 +42,7 @@ Flag g_flag;
 // FUNCTION: SPEL 0x0042cae0
 void ShowFlag(int isShown)
 {
-    g_flag.m_frameCount = (int)(2.0f / g_timing.GetUnk0x0c());
+    g_flag.m_frameCount = (int)(2.0f / g_timing.GetElapsed());
     if (g_flag.m_frame >= g_flag.m_frameCount)
         g_flag.m_frame = 0;
     g_flag.m_isShown = isShown;
@@ -127,7 +127,7 @@ void MakeFlag()
 // FUNCTION: SPEL 0x0042ce10
 void ResetFlag()
 {
-    g_flag.m_frameCount = (int)(2.0f / g_timing.GetUnk0x0c());
+    g_flag.m_frameCount = (int)(2.0f / g_timing.GetElapsed());
     g_flag.m_frame = 0;
     g_flag.m_isShown = 0;
 }

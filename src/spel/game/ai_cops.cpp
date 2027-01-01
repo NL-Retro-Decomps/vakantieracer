@@ -425,12 +425,12 @@ void FollowTarget(int record)
     if (g_objects[g_aiRecords[record].m_target].m_speed < g_objects[g_aiRecords[record].m_object].m_speed)
     {
         g_aiRecords[record].m_unk0x8c = 0.0f;
-        g_aiRecords[record].m_unk0x90 += g_timing.GetUnk0x0c() * 400.0f;
+        g_aiRecords[record].m_unk0x90 += g_timing.GetElapsed() * 400.0f;
         if (g_aiRecords[record].m_unk0x90 > 100.0f)
             g_aiRecords[record].m_unk0x90 = 100.0f;
     }
     DriveAiCar(record);
-    g_aiRecords[record].m_stateTime += g_timing.GetUnk0x0c();
+    g_aiRecords[record].m_stateTime += g_timing.GetElapsed();
 }
 
 // Drives faster than the target, the more so the further the police car is behind.
@@ -453,13 +453,13 @@ void CatchUpWithTarget(int record)
         if (extraSpeed + g_objects[target].m_speed < g_objects[object].m_speed)
         {
             g_aiRecords[record].m_unk0x8c = 0.0f;
-            g_aiRecords[record].m_unk0x90 += g_timing.GetUnk0x0c() * 400.0f;
+            g_aiRecords[record].m_unk0x90 += g_timing.GetElapsed() * 400.0f;
             if (g_aiRecords[record].m_unk0x90 > 100.0f)
                 g_aiRecords[record].m_unk0x90 = 100.0f;
         }
     }
     DriveAiCar(record);
-    g_aiRecords[record].m_stateTime += g_timing.GetUnk0x0c();
+    g_aiRecords[record].m_stateTime += g_timing.GetElapsed();
 }
 
 // Drives slower than the target.
@@ -472,12 +472,12 @@ void HoldBack(int record)
         g_objects[g_aiRecords[record].m_object].m_speed)
     {
         g_aiRecords[record].m_unk0x8c = 0.0f;
-        g_aiRecords[record].m_unk0x90 += g_timing.GetUnk0x0c() * 400.0f;
+        g_aiRecords[record].m_unk0x90 += g_timing.GetElapsed() * 400.0f;
         if (g_aiRecords[record].m_unk0x90 > 100.0f)
             g_aiRecords[record].m_unk0x90 = 100.0f;
     }
     DriveAiCar(record);
-    g_aiRecords[record].m_stateTime += g_timing.GetUnk0x0c();
+    g_aiRecords[record].m_stateTime += g_timing.GetElapsed();
 }
 
 // The step FRONT: drives one chunk ahead of the target.
@@ -500,7 +500,7 @@ void StepFront(int record)
     {
         g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
         FollowTarget(record);
-        g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
+        g_aiRecords[record].m_unk0x0c += g_timing.GetElapsed();
     }
 }
 
@@ -522,7 +522,7 @@ void StepBeside(int record)
                 g_aiRecords[record].m_lanePreference = 2;
             else if (g_aiRecords[record].m_lanePreference == 2)
                 g_aiRecords[record].m_lanePreference = 1;
-            g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
+            g_aiRecords[record].m_unk0x0c += g_timing.GetElapsed();
             return;
         }
     }
@@ -544,7 +544,7 @@ void StepSign(int record)
 {
     g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
     FollowTarget(record);
-    g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
+    g_aiRecords[record].m_unk0x0c += g_timing.GetElapsed();
 }
 
 // The step MEGAPHONE.
@@ -553,7 +553,7 @@ void StepMegaphone(int record)
 {
     g_aiRecords[record].m_lanePreference = 0;
     FollowTarget(record);
-    g_aiRecords[record].m_unk0x0c += (g_timing.GetUnk0x0c()); // the brackets are needed for the match
+    g_aiRecords[record].m_unk0x0c += (g_timing.GetElapsed()); // the brackets are needed for the match
     if (g_aiRecords[record].m_target == g_playerObject)
         g_copRadio.Say(5, g_playerObject);
 }
@@ -564,7 +564,7 @@ void StepStatus(int record)
 {
     g_aiRecords[record].m_lanePreference = 0;
     FollowTarget(record);
-    g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
+    g_aiRecords[record].m_unk0x0c += g_timing.GetElapsed();
 }
 
 // The step INTO: drives into the side of the target.
@@ -580,7 +580,7 @@ void StepInto(int record)
         {
             g_aiRecords[record].m_lanePreference = GetLaneTowardTarget(record);
             FollowTarget(record);
-            g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
+            g_aiRecords[record].m_unk0x0c += g_timing.GetElapsed();
             return;
         }
     }
@@ -733,7 +733,7 @@ void StepHandbrake(int record)
         g_aiRecords[record].m_unk0x94 = 1;
         g_aiRecords[record].m_steer = 100.0f;
         SteerWhileSliding(record);
-        g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
+        g_aiRecords[record].m_unk0x0c += g_timing.GetElapsed();
     }
 }
 
@@ -755,8 +755,8 @@ void StepPushing(int record)
                 g_aiRecords[record].m_lanePreference = 2;
             else if (g_aiRecords[record].m_lanePreference == 2)
                 g_aiRecords[record].m_lanePreference = 1;
-            g_aiRecords[record].m_unk0x0c += g_timing.GetUnk0x0c();
-            g_aiRecords[record].m_unk0x58 += g_timing.GetUnk0x0c();
+            g_aiRecords[record].m_unk0x0c += g_timing.GetElapsed();
+            g_aiRecords[record].m_unk0x58 += g_timing.GetElapsed();
             return;
         }
     }
@@ -842,12 +842,12 @@ void DriveOff(int record)
     if (g_objects[object].m_speed > 16.0f)
     {
         g_aiRecords[record].m_unk0x8c = 0.0f;
-        g_aiRecords[record].m_unk0x90 += g_timing.GetUnk0x0c() * 200.0f;
+        g_aiRecords[record].m_unk0x90 += g_timing.GetElapsed() * 200.0f;
         if (g_aiRecords[record].m_unk0x90 > 100.0f)
             g_aiRecords[record].m_unk0x90 = 100.0f;
     }
     DriveAiCar(record);
-    g_aiRecords[record].m_stateTime += g_timing.GetUnk0x0c();
+    g_aiRecords[record].m_stateTime += g_timing.GetElapsed();
 }
 
 // The last state: the police car lets go of its record.
@@ -940,11 +940,11 @@ void StandStill(int record)
 {
     int object = g_aiRecords[record].m_object;
     float& sideSpeed = g_objects[object].m_sideSpeed;
-    sideSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_sideSpeed * 5.0f;
+    sideSpeed -= g_timing.GetElapsed() * g_objects[object].m_sideSpeed * 5.0f;
     float& speed = g_objects[object].m_speed;
-    speed -= g_timing.GetUnk0x0c() * g_objects[object].m_speed * 5.0f;
+    speed -= g_timing.GetElapsed() * g_objects[object].m_speed * 5.0f;
     float& turnSpeed = g_objects[object].m_turnSpeed;
-    turnSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_turnSpeed * 5.0f;
+    turnSpeed -= g_timing.GetElapsed() * g_objects[object].m_turnSpeed * 5.0f;
 }
 
 // SYNTHETIC: SPEL 0x00405900

@@ -217,7 +217,7 @@ void TurnSteeredWheels(int object)
         FatalError("%s[%d] : object (%d) doesn't have wheel subobjects\n", SOURCE, 243, object);
     int mesh = g_meshItems[g_meshLists[SUB_OBJECT(0).m_list].m_items[CAR_WHEEL]].m_mesh;
     float radius = ((float)fabs(g_meshes[mesh].m_bounds.m_corners[0].y));
-    float turn = (g_sineScale / (radius * 2.0f) * g_timing.GetUnk0x0c()) * g_objects[object].m_speed;
+    float turn = (g_sineScale / (radius * 2.0f) * g_timing.GetElapsed()) * g_objects[object].m_speed;
     SUB_OBJECT(0).GetAngles().x -= turn;
     SUB_OBJECT(1).GetAngles().x -= turn;
     SUB_OBJECT(2).GetAngles().x -= turn;
@@ -248,7 +248,7 @@ void TurnWheels(int object)
     float radius = (float)fabs(g_meshes[mesh].m_bounds.m_corners[0].y);
     if (g_objects[object].m_subObjectCount < 4)
         FatalError("%s[%d] : object (%d) doesn't have wheel subobjects\n", SOURCE, 308, object);
-    float turn = g_sineScale / (radius * 2.0f) * g_timing.GetUnk0x0c() * g_objects[object].m_speed;
+    float turn = g_sineScale / (radius * 2.0f) * g_timing.GetElapsed() * g_objects[object].m_speed;
     SUB_OBJECT(0).GetAngles().x -= turn;
     SUB_OBJECT(1).GetAngles().x -= turn;
     SUB_OBJECT(2).GetAngles().x -= turn;
@@ -416,7 +416,7 @@ void HandleCopLights(int object, int isOn)
     for (int i = 0; i < 2; i++)
     {
         int type = g_objects[object].GetSubObject(i);
-        SUB_OBJECT(i).GetAngles().y += (int)(g_timing.GetUnk0x0c() * 6000.0f);
+        SUB_OBJECT(i).GetAngles().y += (int)(g_timing.GetElapsed() * 6000.0f);
         g_objectTypes[type].m_scale = Vector3(1.0f);
         g_objectTypes[type].UpdateMatrix();
         D3DMATRIX turned = MultiplyMatrices(matrix, g_objectTypes[type].m_matrix);

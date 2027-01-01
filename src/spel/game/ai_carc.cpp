@@ -205,14 +205,14 @@ void HoldSpeed(int record, Vector3 position)
     GetAngleTo(g_aiRecords[record].m_object, position);
     if (g_objects[g_aiRecords[record].m_object].m_speed < 40.0f)
     {
-        g_aiRecords[record].m_unk0x8c += g_timing.GetUnk0x0c() * 75.0f;
+        g_aiRecords[record].m_unk0x8c += g_timing.GetElapsed() * 75.0f;
         if (g_aiRecords[record].m_unk0x8c > 100.0f)
             g_aiRecords[record].m_unk0x8c = 100.0f;
         g_aiRecords[record].m_unk0x90 = 0.0f;
     }
     else if (record < OPPONENT_COUNT)
     {
-        g_aiRecords[record].m_unk0x90 += g_timing.GetUnk0x0c() * 200.0f;
+        g_aiRecords[record].m_unk0x90 += g_timing.GetElapsed() * 200.0f;
         if (g_aiRecords[record].m_unk0x90 > 100.0f)
             g_aiRecords[record].m_unk0x90 = 100.0f;
     }
@@ -324,14 +324,14 @@ void ControlSpeed(int record, int path)
             speed = g_objects[g_aiRecords[record].m_target].m_speed;
     if (speed > g_objects[g_aiRecords[record].m_object].m_speed)
     {
-        g_aiRecords[record].m_unk0x8c += g_timing.GetUnk0x0c() * g_aiRecords[record].m_unk0xb0;
+        g_aiRecords[record].m_unk0x8c += g_timing.GetElapsed() * g_aiRecords[record].m_unk0xb0;
         if (g_aiRecords[record].m_unk0x8c > 100.0f)
             g_aiRecords[record].m_unk0x8c = 100.0f;
         g_aiRecords[record].m_unk0x90 = 0.0f;
     }
     else
     {
-        g_aiRecords[record].m_unk0x90 += g_timing.GetUnk0x0c() * 200.0f;
+        g_aiRecords[record].m_unk0x90 += g_timing.GetElapsed() * 200.0f;
         if (g_aiRecords[record].m_unk0x90 > 100.0f)
             g_aiRecords[record].m_unk0x90 = 100.0f;
         g_aiRecords[record].m_unk0x8c = 0.0f;
@@ -379,7 +379,7 @@ void DriveAiCar(int record)
     {
         g_objects[object].SlowSideways(0.25f);
         g_objects[object].SlowTurn(2.0f);
-        g_aiRecords[record].m_unk0x64 -= (g_timing.GetUnk0x0c()); // the brackets are needed for the match
+        g_aiRecords[record].m_unk0x64 -= (g_timing.GetElapsed()); // the brackets are needed for the match
     }
     Accelerate(record);
     RollCar(object);

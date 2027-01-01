@@ -527,7 +527,7 @@ int player_handler(int object)
                           (g_steer - 30.0f) * PI * (1.0f / 5400.0f));
         }
         TurnSteeredWheels(object);
-        g_timeSinceChase += (g_timing.GetUnk0x0c());
+        g_timeSinceChase += (g_timing.GetElapsed());
         if (GetInputManager()->IsCommandIncreasing("CM_KEYB_T", "Keyboard0"))
             g_copRadio.Say(9, g_playerObject);
     }

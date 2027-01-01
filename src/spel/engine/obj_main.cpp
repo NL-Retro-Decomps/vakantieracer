@@ -385,7 +385,7 @@ void Object::UpdateColor()
     float blue = (float)(m_color & 0xff);
     float alpha = (float)(m_color >> 24);
     float speed = (float)fabs(m_speed) * 0.1f + 1.0f;
-    float time = g_timing.GetUnk0x0c();
+    float time = g_timing.GetElapsed();
     float part = time * speed;
     red += ((float)((road >> 16) & 0xff) - red) * part;
     green += ((float)((road >> 8) & 0xff) - green) * part;
@@ -742,9 +742,9 @@ void StepObjects(int chunk, int range, int player)
     int isHit = 0;
     float part;
     Vector3 slideVelocity;
-    float elapsed = g_timing.GetUnk0x0c();
+    float elapsed = g_timing.GetElapsed();
     g_stepCount += 1.0f;
-    g_stepTime += (g_timing.GetUnk0x0c()); // the parentheses give the order of the original
+    g_stepTime += (g_timing.GetElapsed()); // the parentheses give the order of the original
     int first, last, firstWrapped, lastWrapped;
     int wraps = GetChunkRange(chunk, range, &first, &last, &firstWrapped, &lastWrapped);
     for (int i = 0; i < MOVING_OBJECT_COUNT; i++)

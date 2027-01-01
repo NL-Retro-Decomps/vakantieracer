@@ -197,23 +197,23 @@ bool CCarPart::Move(float time, float ground)
     m_age += time;
     if (m_age > m_lifeTime)
         return false;
-    m_speed.y -= g_timing.GetUnk0x0c() * PART_GRAVITY;
-    m_position.y += g_timing.GetUnk0x0c() * m_speed.y;
+    m_speed.y -= g_timing.GetElapsed() * PART_GRAVITY;
+    m_position.y += g_timing.GetElapsed() * m_speed.y;
     if (m_position.y < ground)
     {
         m_speed.y = -(PART_BOUNCE * m_speed.y);
         m_position.y = ground;
     }
-    m_speed.x -= g_timing.GetUnk0x0c() * m_speed.x;
-    m_speed.z -= g_timing.GetUnk0x0c() * m_speed.z;
-    m_position.x += g_timing.GetUnk0x0c() * m_speed.x;
-    m_position.z += g_timing.GetUnk0x0c() * m_speed.z;
+    m_speed.x -= g_timing.GetElapsed() * m_speed.x;
+    m_speed.z -= g_timing.GetElapsed() * m_speed.z;
+    m_position.x += g_timing.GetElapsed() * m_speed.x;
+    m_position.z += g_timing.GetElapsed() * m_speed.z;
     float turn = (float)(rand() % 10);
-    m_rotation.x += g_timing.GetUnk0x0c() * turn;
+    m_rotation.x += g_timing.GetElapsed() * turn;
     turn = (float)(rand() % 10);
-    m_rotation.y += g_timing.GetUnk0x0c() * turn;
+    m_rotation.y += g_timing.GetElapsed() * turn;
     turn = (float)(rand() % 10);
-    m_rotation.z += g_timing.GetUnk0x0c() * turn;
+    m_rotation.z += g_timing.GetElapsed() * turn;
     return true;
 }
 

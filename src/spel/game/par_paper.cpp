@@ -57,7 +57,7 @@ CEmitter* CreatePaperSystem(D3DMATRIX matrix, Vector3 velocity, Vector3 angle)
     direction.x = velocity.x;
     direction.y = velocity.y;
     direction.z = velocity.z;
-    return new CPaperEmitter((int)(35.0f - g_timing.GetUnk0x0c() * (1.0f / 0.00325f)), matrix, speed, &direction);
+    return new CPaperEmitter((int)(35.0f - g_timing.GetElapsed() * (1.0f / 0.00325f)), matrix, speed, &direction);
 }
 
 // FUNCTION: SPEL 0x00447ff0

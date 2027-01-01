@@ -114,7 +114,7 @@ void CSunnyCounter::Turn()
         direction = -1;
     if (direction > 0)
     {
-        float angle = m_digitAngle / (DIGIT_TIME / g_timing.GetUnk0x0c());
+        float angle = m_digitAngle / (DIGIT_TIME / g_timing.GetElapsed());
         m_turned += angle;
         if (m_turned > m_digitAngle)
             angle -= m_turned - m_digitAngle;

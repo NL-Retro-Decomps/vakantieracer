@@ -154,18 +154,18 @@ void RollCar(int object)
     float force = g_objects[object].m_rollSpeed * -3.0f -
                   g_objectTypes[g_objects[object].m_type].m_roll * 3.0f;
     float& speed = g_objects[object].m_rollSpeed;
-    speed += g_timing.GetUnk0x0c() * force;
+    speed += g_timing.GetElapsed() * force;
     float& angle = g_objectTypes[g_objects[object].m_type].m_roll;
-    angle += g_timing.GetUnk0x0c() * g_objects[object].m_rollSpeed;
+    angle += g_timing.GetElapsed() * g_objects[object].m_rollSpeed;
     if (rand() % 10 < 5)
     {
         float& shake = g_objects[object].m_rollSpeed;
-        shake += g_timing.GetUnk0x0c() * g_objects[object].m_speed * 4.0f;
+        shake += g_timing.GetElapsed() * g_objects[object].m_speed * 4.0f;
     }
     else
     {
         float& shake = g_objects[object].m_rollSpeed;
-        shake -= g_timing.GetUnk0x0c() * g_objects[object].m_speed * 4.0f;
+        shake -= g_timing.GetElapsed() * g_objects[object].m_speed * 4.0f;
     }
 }
 
@@ -176,18 +176,18 @@ void PitchCar(int object)
     float force = g_objects[object].m_pitchSpeed * -3.0f -
                   g_objectTypes[g_objects[object].m_type].m_pitch * 3.0f;
     float& speed = g_objects[object].m_pitchSpeed;
-    speed += g_timing.GetUnk0x0c() * force;
+    speed += g_timing.GetElapsed() * force;
     float& angle = g_objectTypes[g_objects[object].m_type].m_pitch;
-    angle += g_timing.GetUnk0x0c() * g_objects[object].m_pitchSpeed;
+    angle += g_timing.GetElapsed() * g_objects[object].m_pitchSpeed;
     if (rand() % 10 < 5)
     {
         float& shake = g_objects[object].m_pitchSpeed;
-        shake += g_timing.GetUnk0x0c() * g_objects[object].m_speed * 4.0f;
+        shake += g_timing.GetElapsed() * g_objects[object].m_speed * 4.0f;
     }
     else
     {
         float& shake = g_objects[object].m_pitchSpeed;
-        shake -= g_timing.GetUnk0x0c() * g_objects[object].m_speed * 4.0f;
+        shake -= g_timing.GetElapsed() * g_objects[object].m_speed * 4.0f;
     }
 }
 
@@ -224,14 +224,14 @@ void PutOnGround(int object)
     Vector3 way;
     way.x = Cosine(angle) * velocity.x - Sine(angle) * velocity.z;
     way.z = Cosine(angle) * velocity.z + Sine(angle) * velocity.x;
-    position.x += (g_timing.GetUnk0x0c() * way.x) * 10.0f;
-    position.z += (g_timing.GetUnk0x0c() * way.z) * 10.0f;
+    position.x += (g_timing.GetElapsed() * way.x) * 10.0f;
+    position.z += (g_timing.GetElapsed() * way.z) * 10.0f;
     int chunk = g_road.FindChunk(g_objects[object].m_chunk, position);
     chunk = g_chunkOrder[chunk];
     float height = g_chunks[chunk].GetHeight(position.x, position.z);
     float force = g_objects[object].m_unk0xb4 * -3.0f - (position.y - height) * 3.0f;
     float& speed = g_objects[object].m_unk0xb4;
-    speed += g_timing.GetUnk0x0c() * force;
+    speed += g_timing.GetElapsed() * force;
     if (height + 2.0f < position.y && object == g_playerObject)
         g_skid = 0;
 }
@@ -241,7 +241,7 @@ void PutOnGround(int object)
 void DrivePlayer(int object, float throttle, float brake)
 {
     int lastGear = 4 + (g_gearboxLevel != 0);
-    float time = g_timing.GetUnk0x0c();
+    float time = g_timing.GetElapsed();
     if (throttle == 0.0f)
     {
         if (g_objects[object].m_speed < 0.0f)
@@ -298,7 +298,7 @@ void DrivePlayer(int object, float throttle, float brake)
         if (brake > 1000.0f)
             brake = 1000.0f;
         float& pitch = g_objects[object].m_pitchSpeed;
-        pitch -= g_timing.GetUnk0x0c() * brake * 0.5f;
+        pitch -= g_timing.GetElapsed() * brake * 0.5f;
     }
     else
         g_isBraking = 0;
@@ -319,7 +319,7 @@ void DrivePlayer(int object, float throttle, float brake)
 // FUNCTION: SPEL 0x00417260
 void SteerPlayer(int object, float steer, float throttle)
 {
-    float time = g_timing.GetUnk0x0c();
+    float time = g_timing.GetElapsed();
     float value;
     if ((!g_handbrake || g_unk0x00518abc <= 0.0f) && g_burnoutTime == 0.0f)
     {
@@ -333,7 +333,7 @@ void SteerPlayer(int object, float steer, float throttle)
             throttle = (g_burnoutTime * 0.1f) * swing;
         else
             throttle = swing * 0.4f;
-        g_burnoutTime += (g_timing.GetUnk0x0c()); // the parentheses give the order of the original
+        g_burnoutTime += (g_timing.GetElapsed()); // the parentheses give the order of the original
         g_objects[object].m_turnSpeed += throttle;
     }
     else
@@ -403,7 +403,7 @@ void SteerPlayer(int object, float steer, float throttle)
                 value = g_objects[object].m_speed;
                 g_objects[object].m_speed = value - (value * 2.0f) * time;
                 float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
-                roll += g_timing.GetUnk0x0c() * g_aiCarData[g_playerCar].m_rollRate * steer;
+                roll += g_timing.GetElapsed() * g_aiCarData[g_playerCar].m_rollRate * steer;
             }
             else
             {
@@ -417,7 +417,7 @@ void SteerPlayer(int object, float steer, float throttle)
                     g_objects[object].m_speed = value - (0.25f - g_objects[object].m_speed * 0.0015f) * value * time;
                 }
                 float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
-                roll -= g_timing.GetUnk0x0c() * g_aiCarData[g_playerCar].m_rollRate * steer;
+                roll -= g_timing.GetElapsed() * g_aiCarData[g_playerCar].m_rollRate * steer;
             }
         }
         else
@@ -428,7 +428,7 @@ void SteerPlayer(int object, float steer, float throttle)
             else
                 g_objects[object].m_turnSpeed -= factor * change;
             float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
-            roll += g_timing.GetUnk0x0c() * g_aiCarData[g_playerCar].m_rollRate * steer;
+            roll += g_timing.GetElapsed() * g_aiCarData[g_playerCar].m_rollRate * steer;
         }
         if (g_objects[object].m_speed < 1.0f)
             g_skid = 0;
@@ -487,13 +487,13 @@ void StopCar(int object)
 {
     float side = g_objects[object].m_sideSpeed * 10.0f;
     float& sideSpeed = g_objects[object].m_sideSpeed;
-    sideSpeed -= g_timing.GetUnk0x0c() * side;
+    sideSpeed -= g_timing.GetElapsed() * side;
     float forward = g_objects[object].m_speed * 10.0f;
     float& speed = g_objects[object].m_speed;
-    speed -= g_timing.GetUnk0x0c() * forward;
+    speed -= g_timing.GetElapsed() * forward;
     float turn = (g_objects[object].m_turnSpeed) * 10.0f;
     float& turnSpeed = g_objects[object].m_turnSpeed;
-    turnSpeed -= g_timing.GetUnk0x0c() * turn;
+    turnSpeed -= g_timing.GetElapsed() * turn;
 }
 
 // Drives the player's car. With the tweak mode on, F writes the first texture to PICTURE.PCX, Ctrl,
@@ -580,7 +580,7 @@ void Accelerate(int record)
     int car = g_aiRecords[record].m_car;
     float throttle = g_aiRecords[record].m_unk0x8c;
     float brake = g_aiRecords[record].m_unk0x90;
-    float time = g_timing.GetUnk0x0c();
+    float time = g_timing.GetElapsed();
     if (throttle == 0.0f)
     {
         if (g_objects[object].m_speed < 0.0f)
@@ -633,7 +633,7 @@ void Accelerate(int record)
         if (force > 1000.0f)
             force = 1000.0f;
         float& pitch = g_objects[object].m_pitchSpeed;
-        pitch -= g_timing.GetUnk0x0c() * force;
+        pitch -= g_timing.GetElapsed() * force;
     }
     if (g_objects[object].m_speed < -13.333f)
         g_objects[object].m_speed = -13.333f;
@@ -645,7 +645,7 @@ void Accelerate(int record)
 // FUNCTION: SPEL 0x00418150
 void SteerWhileSliding(int record)
 {
-    float time = g_timing.GetUnk0x0c();
+    float time = g_timing.GetElapsed();
     g_aiRecords[record].m_steer *= -1.0f;
     int object = g_aiRecords[record].m_object;
     int car = g_aiRecords[record].m_car;
@@ -707,7 +707,7 @@ void SteerWhileSliding(int record)
                 else
                     g_objects[object].m_turnSpeed -= factor * change;
                 float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
-                roll += g_timing.GetUnk0x0c() * g_aiCarData[g_playerCar].m_rollRate * g_aiRecords[record].m_steer;
+                roll += g_timing.GetElapsed() * g_aiCarData[g_playerCar].m_rollRate * g_aiRecords[record].m_steer;
             }
             else
             {
@@ -716,7 +716,7 @@ void SteerWhileSliding(int record)
                 else
                     g_objects[object].m_turnSpeed -= factor * change;
                 float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
-                roll -= g_timing.GetUnk0x0c() * g_aiCarData[g_playerCar].m_rollRate * g_aiRecords[record].m_steer;
+                roll -= g_timing.GetElapsed() * g_aiCarData[g_playerCar].m_rollRate * g_aiRecords[record].m_steer;
             }
         }
         else
@@ -726,7 +726,7 @@ void SteerWhileSliding(int record)
             else
                 g_objects[object].m_turnSpeed -= factor * change;
             float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
-            roll += g_timing.GetUnk0x0c() * g_aiCarData[g_playerCar].m_rollRate * g_aiRecords[record].m_steer;
+            roll += g_timing.GetElapsed() * g_aiCarData[g_playerCar].m_rollRate * g_aiRecords[record].m_steer;
             g_objects[object].m_speed -= drag * time * 0.5f;
         }
         float part = g_objects[object].m_turnSpeed;
@@ -759,7 +759,7 @@ void SteerWhileSliding(int record)
                 g_objects[object].m_turnSpeed = change;
             else
                 g_objects[object].m_turnSpeed = -change;
-            g_aiRecords[record].m_slideTurn += g_timing.GetUnk0x0c() * change;
+            g_aiRecords[record].m_slideTurn += g_timing.GetElapsed() * change;
             if (record < OPPONENT_COUNT)
             {
                 if (g_aiRecords[record].m_steer == 0.0f)
@@ -806,28 +806,28 @@ int GetGear()
 void SteerSlowly(int object, float steer)
 {
     Object& car = g_objects[object];
-    float time = g_timing.GetUnk0x0c();
+    float time = g_timing.GetElapsed();
     float change = time * car.m_turnSpeed * 3.0f;
     float turn;
     if (car.m_speed < 0.0f)
-        turn = g_timing.GetUnk0x0c() * steer * -0.05f;
+        turn = g_timing.GetElapsed() * steer * -0.05f;
     else
-        turn = g_timing.GetUnk0x0c() * steer * 0.05f;
+        turn = g_timing.GetElapsed() * steer * 0.05f;
     g_objects[object].m_turnSpeed -= change;
     g_objects[object].m_turnSpeed -= turn;
     float& sideSpeed = g_objects[object].m_sideSpeed;
-    sideSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_sideSpeed * 4.0f;
+    sideSpeed -= g_timing.GetElapsed() * g_objects[object].m_sideSpeed * 4.0f;
 }
 
 // FUNCTION: SPEL 0x004188d0
 void AccelerateSlowly(int object, float throttle, float brake)
 {
-    float change = g_timing.GetUnk0x0c() * throttle * 0.1f - g_timing.GetUnk0x0c() * brake * 0.1f;
+    float change = g_timing.GetElapsed() * throttle * 0.1f - g_timing.GetElapsed() * brake * 0.1f;
     g_objects[object].m_speed += change;
     if (throttle == 0.0f && brake == 0.0f)
     {
         float& speed = g_objects[object].m_speed;
-        speed -= g_timing.GetUnk0x0c() * g_objects[object].m_speed * 0.2f;
+        speed -= g_timing.GetElapsed() * g_objects[object].m_speed * 0.2f;
     }
 }
 
@@ -1107,7 +1107,7 @@ void AddForces(int object, float throttle, float brake, float steer)
             if (square < 20.0f)
             {
                 steer = (3.0f - square * 0.15f + 1.0f) * steer;
-                speed -= g_timing.GetUnk0x0c() * g_objects[object].m_speed * 0.1f;
+                speed -= g_timing.GetElapsed() * g_objects[object].m_speed * 0.1f;
             }
             AddTyreForces(object, steer);
         }

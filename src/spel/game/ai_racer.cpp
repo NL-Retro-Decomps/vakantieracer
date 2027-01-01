@@ -278,7 +278,7 @@ void DriveRacer(int record)
     int path = ChoosePath(record);
     DriveTo(record, path, g_waypoints[g_pathOptions[path].m_waypoint].m_position);
     DriveAiCar(record);
-    g_aiRecords[record].m_stateTime += g_timing.GetUnk0x0c();
+    g_aiRecords[record].m_stateTime += g_timing.GetElapsed();
 }
 
 // Gets a car that is stuck free: it brakes, and steers in a random direction after 2 seconds.
@@ -295,11 +295,11 @@ void GetUnstuck(int record)
     }
     else
     {
-        g_aiRecords[record].m_unk0x90 += g_timing.GetUnk0x0c() * 100.0f;
+        g_aiRecords[record].m_unk0x90 += g_timing.GetElapsed() * 100.0f;
         if (g_aiRecords[record].m_unk0x90 > 100.0f)
             g_aiRecords[record].m_unk0x90 = 100.0f;
         if (g_objects[object].m_speed < 2.0f)
-            g_aiRecords[record].m_unk0x60 += g_timing.GetUnk0x0c();
+            g_aiRecords[record].m_unk0x60 += g_timing.GetElapsed();
     }
     DriveAiCar(record);
 }
@@ -313,7 +313,7 @@ void IrritatePlayer(int record)
     int path = ChoosePath(record);
     DriveTo(record, path, g_waypoints[g_pathOptions[path].m_waypoint].m_position);
     DriveAiCar(record);
-    g_aiRecords[record].m_stateTime += g_timing.GetUnk0x0c();
+    g_aiRecords[record].m_stateTime += g_timing.GetElapsed();
 }
 
 // FUNCTION: SPEL 0x00410450
@@ -324,7 +324,7 @@ void AttackPlayer(int record)
     int path = ChoosePath(record);
     DriveTo(record, path, g_waypoints[g_pathOptions[path].m_waypoint].m_position);
     DriveAiCar(record);
-    g_aiRecords[record].m_stateTime += g_timing.GetUnk0x0c();
+    g_aiRecords[record].m_stateTime += g_timing.GetElapsed();
 }
 
 // How far beside its path a car drives that pushes: further to the lane next to it as time goes on.
@@ -356,8 +356,8 @@ void PushPlayer(int record)
     position += GetPushOffset(record, g_pathOptions[path].m_waypoint);
     DriveTo(record, path, position);
     DriveAiCar(record);
-    g_aiRecords[record].m_stateTime += g_timing.GetUnk0x0c();
-    g_aiRecords[record].m_unk0x58 += g_timing.GetUnk0x0c();
+    g_aiRecords[record].m_stateTime += g_timing.GetElapsed();
+    g_aiRecords[record].m_unk0x58 += g_timing.GetElapsed();
 }
 
 // The object at a place in the race.

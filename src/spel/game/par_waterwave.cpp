@@ -62,7 +62,7 @@ CEmitter* CreateWaterwaveSystem(D3DMATRIX matrix, Vector3 velocity, Vector3 angl
     direction.y = speed.y;
     direction.z = speed.z;
     NormalizeVector(&direction);
-    int count = (int)(25.0f - g_timing.GetUnk0x0c() * (1.0f / 0.00325f));
+    int count = (int)(25.0f - g_timing.GetElapsed() * (1.0f / 0.00325f));
     if (count < 1)
         count = 1;
     return new CWaterwaveEmitter(count, matrix, speed, &direction, isLeft);

@@ -66,7 +66,7 @@ CEmitter* CreateDirtpieceSystem(D3DMATRIX matrix, Vector3 velocity, Vector3 angl
     direction.x = velocity.x;
     direction.y = velocity.y;
     direction.z = velocity.z;
-    int count = (int)(15.0f - g_timing.GetUnk0x0c() * (1.0f / 0.00325f));
+    int count = (int)(15.0f - g_timing.GetElapsed() * (1.0f / 0.00325f));
     if (count < 1)
         count = 1;
     return new CDirtpieceEmitter(count, matrix, speed, &direction);

@@ -150,8 +150,8 @@ void CPortrait::Move()
     if (!m_element)
         FatalError("%s (%d) Element not initted yet!", SOURCE, 183);
     Vector3 distance = m_target - m_start;
-    m_moveAngle += g_sineScale * 0.25f / (MOVE_TIME / g_timing.GetUnk0x0c());
-    m_depthAngle += g_sineScale * 0.5f / (MOVE_TIME / g_timing.GetUnk0x0c());
+    m_moveAngle += g_sineScale * 0.25f / (MOVE_TIME / g_timing.GetElapsed());
+    m_depthAngle += g_sineScale * 0.5f / (MOVE_TIME / g_timing.GetElapsed());
     distance = distance * Sine(m_moveAngle);
     if (m_newPlace < m_place)
         distance.z = -(Sine(m_depthAngle) * MOVE_DEPTH);
@@ -159,7 +159,7 @@ void CPortrait::Move()
         distance.z = Sine(m_depthAngle) * MOVE_DEPTH;
     m_position = distance + m_start;
     m_element->SetPosition(m_position);
-    m_time += g_timing.GetUnk0x0c();
+    m_time += g_timing.GetElapsed();
     if (m_time >= MOVE_TIME)
     {
         m_place = m_newPlace;
@@ -186,7 +186,7 @@ void CPortrait::Finish()
         duration = WINNER_FINISH_TIME;
     else
         duration = FINISH_TIME;
-    m_time += g_timing.GetUnk0x0c();
+    m_time += g_timing.GetElapsed();
     if (m_time < 0.0f)
         return;
     if (m_time >= duration)
@@ -195,7 +195,7 @@ void CPortrait::Finish()
         m_element->SetRotation(Vector3(0.0f, 0.0f, 0.0f));
         return;
     }
-    float steps = duration / g_timing.GetUnk0x0c();
+    float steps = duration / g_timing.GetElapsed();
     Vector3 distance(m_target.x - m_start.x, m_target.y - m_start.y, m_target.z - m_start.z);
     m_moveAngle += g_sineScale * 0.25f / steps;
     m_depthAngle += g_sineScale * 0.5f / steps;
@@ -457,8 +457,8 @@ void COverlayPortraits::UpdateOutline()
     int green = RGBA_GETGREEN(color.m_value);
     int blue = RGBA_GETBLUE(color.m_value);
     int alpha = RGBA_GETALPHA((DWORD)color.m_value);
-    float steps = OUTLINE_FADE_TIME / g_timing.GetUnk0x0c();
-    m_outlineTime += g_timing.GetUnk0x0c();
+    float steps = OUTLINE_FADE_TIME / g_timing.GetElapsed();
+    m_outlineTime += g_timing.GetElapsed();
     int newRed = Fade(red, 0x80, 0xff, steps);
     int newGreen = Fade(green, 0x80, 0xff, steps);
     int newBlue = Fade(blue, 0x80, 0xff, steps);
@@ -565,7 +565,7 @@ void COverlayPortraits::UpdateTimes()
         text = "+" + difference;
     }
     m_places[g_playerPosition]->SetText(text);
-    int time = (int)(g_timing.GetUnk0x08() * 1000.0f) % 600;
+    int time = (int)(g_timing.GetTime() * 1000.0f) % 600;
     if (time < 300)
         m_places[g_playerPosition]->SetVisible(true);
     else

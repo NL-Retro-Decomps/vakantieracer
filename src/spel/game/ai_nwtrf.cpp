@@ -503,22 +503,22 @@ void SetTrafficSpeed(int record, int first, int second, float bearing)
     if (g_trafficCars[record].m_state == 3)
     {
         float& speed = g_objects[object].m_speed;
-        speed -= g_timing.GetUnk0x0c() * g_objects[object].m_speed;
+        speed -= g_timing.GetElapsed() * g_objects[object].m_speed;
         float& sideSpeed = g_objects[object].m_sideSpeed;
-        sideSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_sideSpeed;
+        sideSpeed -= g_timing.GetElapsed() * g_objects[object].m_sideSpeed;
         return;
     }
     if (GetSpeedAhead(record) < wanted)
         wanted = GetSpeedAhead(record);
     float& speed = g_objects[object].m_speed;
     if (speed < wanted)
-        speed += g_timing.GetUnk0x0c() * 4.0f;
+        speed += g_timing.GetElapsed() * 4.0f;
     else if (speed > wanted)
     {
         if (wanted + 4.0f > speed)
-            speed -= g_timing.GetUnk0x0c() * g_objects[object].m_speed;
+            speed -= g_timing.GetElapsed() * g_objects[object].m_speed;
         else
-            speed -= g_timing.GetUnk0x0c() * g_objects[object].m_speed * 2.0f;
+            speed -= g_timing.GetElapsed() * g_objects[object].m_speed * 2.0f;
     }
 }
 
@@ -537,7 +537,7 @@ void SteerTo(int object, float* steer, Vector3 unused, Vector3 position)
 
 inline void Decrease(float& value, float amount)
 {
-    value -= g_timing.GetUnk0x0c() * amount;
+    value -= g_timing.GetElapsed() * amount;
 }
 
 // Turns the car, and lets the turning and the sliding die out.
@@ -549,7 +549,7 @@ void TurnTraffic(int object, float* steer)
     Decrease(g_objects[object].m_turnSpeed, change);
     change = g_objects[object].m_speed * 0.01f;
     float& turnSpeed = g_objects[object].m_turnSpeed;
-    turnSpeed += g_timing.GetUnk0x0c() * *steer * change;
+    turnSpeed += g_timing.GetElapsed() * *steer * change;
     Decrease(g_objects[object].m_sideSpeed, g_objects[object].m_sideSpeed * 8.0f);
 }
 
@@ -608,14 +608,14 @@ void SteerAlongPath(int record)
     if ((float)sqrt(z * z + x * x) < 20.0f)
         g_trafficCars[record].m_point++;
     float& turnSpeed = g_objects[object].m_turnSpeed;
-    turnSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_turnSpeed * 4.0f;
+    turnSpeed -= g_timing.GetElapsed() * g_objects[object].m_turnSpeed * 4.0f;
     Vector3 position;
     position.x = g_paths[FindPath(g_trafficCars[record].m_path)]
                      .m_points[g_trafficCars[record].m_point].m_x;
     position.z = g_paths[FindPath(g_trafficCars[record].m_path)]
                      .m_points[g_trafficCars[record].m_point].m_z;
     float bearing = GetTrafficBearing(object, position);
-    float change = g_timing.GetUnk0x0c();
+    float change = g_timing.GetElapsed();
     change *= bearing;
     g_objects[object].m_turnSpeed += change * 0.02f;
 }
@@ -633,11 +633,11 @@ void DriveTraffic(int record)
         return;
     }
     float& speed = g_objects[object].m_speed;
-    speed -= g_timing.GetUnk0x0c() * g_objects[object].m_speed * 4.0f;
+    speed -= g_timing.GetElapsed() * g_objects[object].m_speed * 4.0f;
     float& sideSpeed = g_objects[object].m_sideSpeed;
-    sideSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_sideSpeed * 4.0f;
+    sideSpeed -= g_timing.GetElapsed() * g_objects[object].m_sideSpeed * 4.0f;
     float& turnSpeed = g_objects[object].m_turnSpeed;
-    turnSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_turnSpeed * 5.0f;
+    turnSpeed -= g_timing.GetElapsed() * g_objects[object].m_turnSpeed * 5.0f;
 }
 
 inline void SetSample(int object, int sample)
@@ -652,7 +652,7 @@ void ActDrive(int record)
 {
     CSndSource source;
     int object = g_trafficCars[record].m_object;
-    g_trafficCars[record].m_timer += g_timing.GetUnk0x0c();
+    g_trafficCars[record].m_timer += g_timing.GetElapsed();
     DriveTraffic(record);
     bool isComing = IsPlayerComing(object);
     bool isInFront = IsPlayerInFront(object);
@@ -682,7 +682,7 @@ void ActChangeLane(int record)
 void ActMakeWay(int record)
 {
     DriveTraffic(record);
-    g_trafficCars[record].m_timer -= g_timing.GetUnk0x0c();
+    g_trafficCars[record].m_timer -= g_timing.GetElapsed();
 }
 
 // Brakes for a red light.
@@ -690,10 +690,10 @@ void ActMakeWay(int record)
 void BrakeForLight(int record)
 {
     int object = g_trafficCars[record].m_object;
-    float change = g_timing.GetUnk0x0c() * g_objects[object].m_speed * 3.0f;
+    float change = g_timing.GetElapsed() * g_objects[object].m_speed * 3.0f;
     g_objects[object].m_speed -= change;
     float& turnSpeed = g_objects[object].m_turnSpeed;
-    turnSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_turnSpeed * 3.0f;
+    turnSpeed -= g_timing.GetElapsed() * g_objects[object].m_turnSpeed * 3.0f;
 }
 
 // State 2, after trigger 44: nothing steers the car any more.
@@ -710,9 +710,9 @@ void ActAfterTrigger44(int record)
 void ActHit(int record)
 {
     DriveTraffic(record);
-    g_trafficCars[record].m_timer -= g_timing.GetUnk0x0c();
+    g_trafficCars[record].m_timer -= g_timing.GetElapsed();
     float& turnSpeed = g_objects[g_trafficCars[record].m_object].m_turnSpeed;
-    turnSpeed -= g_timing.GetUnk0x0c() *
+    turnSpeed -= g_timing.GetElapsed() *
                  g_objects[g_trafficCars[record].m_object].m_turnSpeed * 3.0f;
     g_objects[g_trafficCars[record].m_object].m_unk0x5c = 0;
 }
@@ -737,7 +737,7 @@ void ActFollowPath9(int record)
         SteerAlongPath(record);
         float& speed = g_objects[object].m_speed;
         if (speed < g_maxSpeeds[0])
-            speed += g_timing.GetUnk0x0c() * 5.0f;
+            speed += g_timing.GetElapsed() * 5.0f;
         else
             speed = g_maxSpeeds[0];
     }
@@ -768,16 +768,16 @@ void ActFollowPath10(int record)
         SteerAlongPath(record);
         float& speed = g_objects[object].m_speed;
         if (speed < g_maxSpeeds[0])
-            speed += g_timing.GetUnk0x0c() * 5.0f;
+            speed += g_timing.GetElapsed() * 5.0f;
         else
             speed = g_maxSpeeds[0];
     }
     else
     {
         float& speed = g_objects[object].m_speed;
-        speed -= g_timing.GetUnk0x0c() * g_objects[object].m_speed * 4.0f;
+        speed -= g_timing.GetElapsed() * g_objects[object].m_speed * 4.0f;
         float& sideSpeed = g_objects[object].m_sideSpeed;
-        sideSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_sideSpeed * 4.0f;
+        sideSpeed -= g_timing.GetElapsed() * g_objects[object].m_sideSpeed * 4.0f;
         g_objects[object].m_turnSpeed = 0.0f;
     }
 }
@@ -792,7 +792,7 @@ void ActFollowBranch(int record)
         SteerAlongPath(record);
         float& speed = g_objects[object].m_speed;
         if (speed < g_maxSpeeds[0])
-            speed += g_timing.GetUnk0x0c() * 5.0f;
+            speed += g_timing.GetElapsed() * 5.0f;
         else
             speed = g_maxSpeeds[0];
         if (g_objects[object].m_speed < 5.0f)
@@ -1186,7 +1186,7 @@ int HandleTraffic(int object)
     if (record != -1)
     {
         float& sideSpeed = g_objects[object].m_sideSpeed;
-        sideSpeed -= g_timing.GetUnk0x0c() * g_objects[object].m_sideSpeed * 20.0f;
+        sideSpeed -= g_timing.GetElapsed() * g_objects[object].m_sideSpeed * 20.0f;
         ActTraffic(record);
         DecideTraffic(record);
         if (g_trafficCars[record].m_flags & 0x2000)

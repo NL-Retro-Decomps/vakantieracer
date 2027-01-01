@@ -146,10 +146,10 @@ int FlyObject(int object, int, float height)
 {
     int isDown = 0;
     Vector3 drag = GetDrag(object, 0.6f);
-    g_objects[object].m_sideSpeed += g_timing.GetUnk0x0c() * drag.x;
-    g_objects[object].m_speed += D3DVAL(g_timing.GetUnk0x0c() * drag.z);
+    g_objects[object].m_sideSpeed += g_timing.GetElapsed() * drag.x;
+    g_objects[object].m_speed += D3DVAL(g_timing.GetElapsed() * drag.z);
     float& upSpeed = g_objects[object].m_unk0xb4;
-    upSpeed += D3DVAL(g_timing.GetUnk0x0c() * g_objects[object].m_gravity);
+    upSpeed += D3DVAL(g_timing.GetElapsed() * g_objects[object].m_gravity);
     g_objectTypes[g_objects[object].m_type].m_position += g_objects[object].GetVelocity();
     UpdateChunk(object);
 
@@ -172,9 +172,9 @@ int FlyObject(int object, int, float height)
         isDown = 1;
     }
     float& pitch = g_objectTypes[g_objects[object].m_type].m_pitch;
-    pitch += g_timing.GetUnk0x0c() * g_objects[object].m_rollSpeed * 80.0f;
+    pitch += g_timing.GetElapsed() * g_objects[object].m_rollSpeed * 80.0f;
     float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
-    roll -= g_timing.GetUnk0x0c() * g_objects[object].m_pitchSpeed * 80.0f;
+    roll -= g_timing.GetElapsed() * g_objects[object].m_pitchSpeed * 80.0f;
     g_objectTypes[g_objects[object].m_type].UpdateMatrix();
     return isDown;
 }
@@ -184,16 +184,16 @@ int FlyObject(int object, int, float height)
 int RollObject(int object, int angle)
 {
     Vector3 drag = GetDrag(object, 0.8f);
-    g_objects[object].m_sideSpeed += g_timing.GetUnk0x0c() * drag.x;
-    g_objects[object].m_speed += g_timing.GetUnk0x0c() * drag.z;
+    g_objects[object].m_sideSpeed += g_timing.GetElapsed() * drag.x;
+    g_objects[object].m_speed += g_timing.GetElapsed() * drag.z;
     g_objectTypes[g_objects[object].m_type].m_position.x += D3DVAL(g_objects[object].m_sideSpeed);
     g_objectTypes[g_objects[object].m_type].m_position.z += g_objects[object].m_speed;
     g_objects[object].m_pitchSpeed *= 1.15f;
     g_objects[object].m_rollSpeed *= 1.15f;
     float& pitch = g_objectTypes[g_objects[object].m_type].m_pitch;
-    pitch += g_timing.GetUnk0x0c() * g_objects[object].m_rollSpeed * 50.0f;
+    pitch += g_timing.GetElapsed() * g_objects[object].m_rollSpeed * 50.0f;
     float& roll = g_objectTypes[g_objects[object].m_type].m_roll;
-    roll -= g_timing.GetUnk0x0c() * g_objects[object].m_pitchSpeed * 50.0f;
+    roll -= g_timing.GetElapsed() * g_objects[object].m_pitchSpeed * 50.0f;
     g_objectTypes[g_objects[object].m_type].UpdateMatrix();
 
     if (g_objectTypes[g_objects[object].m_type].m_pitch > angle || g_objectTypes[g_objects[object].m_type].m_roll > angle

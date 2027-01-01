@@ -338,7 +338,7 @@ int AddActivePath(PathState* state)
         return -1;
     g_activePaths[index].m_state = *state;
     int path = g_activePaths[index].m_state.m_path;
-    g_activePaths[index].m_state.m_stepCount = (int)(g_paths[path].m_time * 0.001f / g_timing.GetUnk0x0c());
+    g_activePaths[index].m_state.m_stepCount = (int)(g_paths[path].m_time * 0.001f / g_timing.GetElapsed());
     g_activePaths[index].m_state.m_step = 0;
     if (g_paths[path].m_time == 0)
         FatalError("%s (%d) Time not set for path %d", SOURCE, 565, path);

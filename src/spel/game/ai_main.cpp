@@ -494,7 +494,7 @@ float GetTurnSpeedTo(int object, const Vector3& point)
     Vector3 wayDirection = way / Magnitude(way);
     Vector3 frontDirection = front / Magnitude(front);
     float angle = (float)asin(wayDirection.z * frontDirection.x - frontDirection.z * wayDirection.x);
-    return angle / g_timing.GetUnk0x0c();
+    return angle / g_timing.GetElapsed();
 }
 
 // The change of speed for a car on its way to a waypoint: slower for a turn, and never above the speed
@@ -535,7 +535,7 @@ float calc_speed(int waypoint, int ai, int object)
         if (desired > current)
         {
             Log("Accelerating, acceleration = %f.\n", g_behaviorTable[behavior].m_acceleration);
-            float time = g_timing.GetUnk0x0c();
+            float time = g_timing.GetElapsed();
             speed = current + time * g_behaviorTable[behavior].m_acceleration;
             Log("new speed = %f.\n", speed);
             Log("Checking against top speed %f.\n", bh_top_speed(behavior));
@@ -548,7 +548,7 @@ float calc_speed(int waypoint, int ai, int object)
         else if (current > 0.0f)
         {
             Log("Braking, deceleration = %f.\n", g_behaviorTable[behavior].m_deceleration);
-            float time = g_timing.GetUnk0x0c();
+            float time = g_timing.GetElapsed();
             speed = current - time * g_behaviorTable[behavior].m_deceleration;
             if (speed < 0.0f)
             {
@@ -571,7 +571,7 @@ float calc_speed(int waypoint, int ai, int object)
 // FUNCTION: SPEL 0x00408b60
 int GetNextWaypoint(int waypoint, int* laneModifier)
 {
-    int time = (int)g_timing.GetUnk0x0c();
+    int time = (int)g_timing.GetElapsed();
     Waypoint& current = g_waypoints[waypoint];
     if (current.m_unk0x14 != -1)
         return current.m_unk0x14;
@@ -612,7 +612,7 @@ Vector3 calc_target_pos(int ai)
         Log("No switch.\n");
         return g_waypoints[waypoint].m_position;
     }
-    g_aiStates[ai].m_waypointTime += g_timing.GetUnk0x0c();
+    g_aiStates[ai].m_waypointTime += g_timing.GetElapsed();
     Log("Timer value = %f.\n", GetWaypointTime(ai));
     if (GetWaypointTime(ai) > 2.0f)
     {
@@ -1040,7 +1040,7 @@ void CheckCollisions(int object)
         Log("Ontrack = %d.\n", g_objects[object].m_unk0x5c);
         if (g_aiStates[ai].m_collisionCount == -1)
         {
-            g_aiStates[ai].m_unk0x50 += g_timing.GetUnk0x0c();
+            g_aiStates[ai].m_unk0x50 += g_timing.GetElapsed();
             if (g_aiStates[ai].m_unk0x50 > 5.0f)
             {
                 g_aiStates[ai].m_collisionCount = 0;
@@ -1050,7 +1050,7 @@ void CheckCollisions(int object)
         else if (g_objects[object].m_isHit == 0)
         {
             Log("Object collision is false.\n");
-            g_aiStates[ai].m_collisionTime += g_timing.GetUnk0x0c();
+            g_aiStates[ai].m_collisionTime += g_timing.GetElapsed();
             Log("New timer value = %f.\n", g_aiStates[ai].m_collisionTime);
             HandleCollision(object);
             if (g_aiStates[ai].m_collisionTime > 0.5f)
