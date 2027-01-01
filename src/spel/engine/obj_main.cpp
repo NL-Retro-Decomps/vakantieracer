@@ -1053,3 +1053,8 @@ void Object::IntegrateRk4(int object, float time, float part, int isHit, int sli
 
 // TEMPLATE: SPEL 0x00476820
 // T_ARRAY<Object>::Allocate
+
+#pragma auto_inline(on)
+
+// SYNTHETIC: SPEL 0x00476980
+// $CRT_CPP_Initializer
