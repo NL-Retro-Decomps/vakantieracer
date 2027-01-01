@@ -49,21 +49,90 @@ patch_source(game/script.cpp
     "CallMethod(&object, \"CBonus\", method, ScriptArgs());"
     "ScriptArgs none;
         CallMethod(&object, \"CBonus\", method, none);")
+# One name in the archive has 20 letters and no 0 after them.
+patch_source(dxdraw/fileio.cpp
+    "strcpy(g_archiveFiles[i].m_name, name);" "memcpy(g_archiveFiles[i].m_name, name, sizeof(name));")
+# A whole String for a %s: the original prints the text that comes first in there.
+patch_source(engine/obj_mstx.cpp "Log(\" %s\\n\", g_textures[i].m_name);" "Log(\" %s\\n\", g_textures[i].m_name.GetText());")
+patch_source(engine/obj_mstx.cpp
+    "Log(\"Found %s\\n\", g_textures[i].m_name);" "Log(\"Found %s\\n\", g_textures[i].m_name.GetText());")
+# The same in an error message, which also forgets the number of the argument.
+patch_source(davi_script/function.cpp
+    "m_name.c_str(), GetTypeName(arg->GetType()),
+                                 GetTypeName((*parameter)->m_type.GetBase()));"
+    "m_name.c_str(), (int)(arg - args.begin()), GetTypeName(arg->GetType()).c_str(),
+                                 GetTypeName((*parameter)->m_type.GetBase()).c_str());")
+# The two parts of the text overlap. Visual C++ copies them from the front.
+patch_source(engine/obj_mstx.cpp "memcpy(text, text + 1, NAME_SIZE - 1);" "memmove(text, text + 1, NAME_SIZE - 1);")
 # A stream can't be copied any more. This one writes to the same place.
 patch_source(davi_script/log.cpp
     "static std::ostream s_output = std::cout;" "static std::ostream s_output(std::cout.rdbuf());")
 
-# All files of the game. port/src/ has its own version of some.
+# The original takes the arguments from the memory after the format. Today's compilers don't keep them there.
+patch_source(davi_script/stream.h "FormatArguments(const char** format)" "FormatArguments(const char* format, va_list arguments)")
+patch_source(davi_script/stream.cpp "FormatArguments(const char** format)" "FormatArguments(const char* format, va_list arguments)")
+patch_source(davi_script/stream.cpp
+    "vsprintf(text, *format, (va_list)(format + 1));" "vsnprintf(text, sizeof(text), format, arguments);")
+set(TAKE_ARGUMENTS "va_list arguments;
+    va_start(arguments, format);
+    std::string text = FormatArguments(format, arguments);
+    va_end(arguments);")
+patch_source(davi_script/stream.cpp "return FormatArguments(&format);" "${TAKE_ARGUMENTS}
+    return text;")
+patch_source(davi_script/script_log.cpp "WriteScriptLog(FormatArguments(&format));" "${TAKE_ARGUMENTS}
+    WriteScriptLog(text);")
+patch_source(davi_script/log.cpp "throw \"Fatal error: \" + FormatArguments(&format);" "${TAKE_ARGUMENTS}
+    throw \"Fatal error: \" + text;")
+patch_source(davi_script/warning.cpp "    return s_hidesWarnings" "    ${TAKE_ARGUMENTS}
+    return s_hidesWarnings")
+patch_source(davi_script/warning.cpp "FormatArguments(&format) +" "text +")
+# Streams that open a file of the game.
+patch_source(davi_script/program.cpp "stream(file.c_str()," "stream(PortFindFile(file.c_str()),")
+patch_source(davi_script/script_log.cpp "std::ofstream(path)" "std::ofstream(PortPathToWrite(path))")
+
+# All files of the game, in the order of the original: the constructors of global objects run in that order, and some
+# need what another one made. The place of a file is the middle one of its addresses, as in tools/build/build.py.
 file(GLOB_RECURSE GAME_FILES CONFIGURE_DEPENDS RELATIVE ${ORIGINAL_SRC} ${ORIGINAL_SRC}/*.cpp)
+set(PLACES)
+foreach(file IN LISTS GAME_FILES)
+    file(STRINGS ${ORIGINAL_SRC}/${file} addresses REGEX "^// FUNCTION: SPEL 0x[0-9a-f]+")
+    list(TRANSFORM addresses REPLACE "^// FUNCTION: SPEL 0x([0-9a-f]+).*" "\\1")
+    list(SORT addresses)
+    list(LENGTH addresses count)
+    set(place 0)
+    if(count)
+        math(EXPR middle "${count} / 2")
+        list(GET addresses ${middle} place)
+    endif()
+    list(APPEND PLACES "${place} ${file}")
+endforeach()
+list(SORT PLACES)
+list(TRANSFORM PLACES REPLACE "^[^ ]+ " "" OUTPUT_VARIABLE GAME_FILES)
 game_sources(GAME_SOURCES ${GAME_FILES})
 
-add_library(game STATIC ${GAME_SOURCES})
-target_include_directories(game PUBLIC ${GAME_TREE} compat compat/linux)
+add_library(game OBJECT ${GAME_SOURCES})
+target_include_directories(game PRIVATE ${GAME_TREE} compat compat/linux)
 # The original reads one type as another in many places, now and then asks whether "this" is NULL, and has the maths
-# of the x87 processor.
-target_compile_options(game PUBLIC -mfpmath=387 -fno-strict-aliasing -fno-delete-null-pointer-checks
-    "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/compat/vc6.h>"
+# of the x87 processor. Some loops read one item past the end of an array before they look at the index; GCC would leave
+# out that look.
+target_compile_options(game PRIVATE -mfpmath=387 -fno-strict-aliasing -fno-delete-null-pointer-checks
+    -fno-aggressive-loop-optimizations -fwrapv
+    "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/compat/vc6.h"
     -Wno-unknown-pragmas -Wno-unused-result -Wno-deprecated)
 # These two keep functions of all kinds as void*.
 set_source_files_properties(${GAME_TREE}/davi_script/builtins.cpp ${GAME_TREE}/game/script.cpp
     PROPERTIES COMPILE_OPTIONS "-fpermissive;-w")
+
+# What stands in for Windows and DirectX.
+add_library(platform STATIC platform/direct3d.cpp platform/directdraw.cpp platform/directinput.cpp
+    platform/directsound.cpp platform/files.cpp platform/settings.cpp platform/window.cpp platform/windows.cpp)
+target_include_directories(platform PUBLIC compat/linux)
+target_compile_options(platform PRIVATE -Wall)
+
+add_executable(vakantieracer main.cpp $<TARGET_OBJECTS:game>)
+target_link_libraries(vakantieracer PRIVATE platform)
+
+enable_testing()
+add_executable(platform_tests tests/tests.cpp)
+target_link_libraries(platform_tests PRIVATE platform)
+add_test(NAME platform COMMAND platform_tests)

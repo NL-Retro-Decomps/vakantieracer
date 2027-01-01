@@ -86,7 +86,7 @@ Run `tools/setup.sh` again when a `git pull` changed `requirements.txt`: it says
 | `docs/` | [The plan](docs/PLAN.md), [a worked example](docs/EXAMPLE.md), [matching](docs/MATCHING.md), [the compilers](docs/COMPILER.md) |
 | `docs/research/` | [What has been established](docs/research/README.md) about the game, and what is open |
 | `docs/reference/` | File formats, physics, AI, police, traffic, the menu, running the original |
-| `port/` | [The port](port/README.md): it compiles, and does nothing yet |
+| `port/` | [The port](port/README.md): it starts and runs the race, without a picture or sound yet |
 
 ## Contributing
 
