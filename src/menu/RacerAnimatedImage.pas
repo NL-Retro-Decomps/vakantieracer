@@ -1,3 +1,4 @@
+// FOLDER: d:\avak\components
 // A picture whose frames are next to each other in one bitmap.
 // The names of the class, NumberOfFrames and FramesPerSecond are in Menu.exe; the others are ours.
 unit RacerAnimatedImage;
@@ -36,12 +37,55 @@ implementation
 uses
   SysUtils, DIB;
 
-// Cuts the bitmap into its frames. Not written here: its assertions store the folder d:\avak\components,
-// which tools/delphi/compare.py does not know.
-// STUB: MENU 0x0046ffa4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Cuts the bitmap into its frames.
+// FUNCTION: MENU 0x0046ffa4
 // KEEP: TRacerAnimatedImage.Create(nil).Free;
 procedure SplitFrames(DIB: TDIB; Count: Word; Frames: TObjectList);
+var
+  I: Integer;
+  FrameWidth: Word;
+  Frame: TDIB;
 begin
+  Assert(Count > 0);
+  Assert(DIB <> nil);
+  Assert(Frames <> nil);
+  FrameWidth := DIB.Width div Count;
+  for I := 0 to Count - 1 do
+  begin
+    Frame := TDIB.Create;
+    Frame.Width := FrameWidth;
+    Frame.Height := DIB.Height;
+    Frame.BitCount := DIB.BitCount;
+    Frame.Canvas.CopyRect(Rect(0, 0, FrameWidth, DIB.Height), DIB.Canvas,
+      Rect(I * FrameWidth, 0, (I + 1) * FrameWidth, DIB.Height));
+    Frames.Add(Frame);
+  end;
 end;
 
 // FUNCTION: MENU 0x00470160

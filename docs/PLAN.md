@@ -6,7 +6,7 @@ Where the project stands and what is next. History is in git.
 
 - **`VRacer.exe`:** finished. Its six functions and its variables match.
 - **`spel.dat`:** the build and the comparison work, and the first functions match. `data/matched.txt` lists them.
-- **`Menu.exe`:** the compiler and its settings are known, the functions are listed by unit, and all but 7 functions match.
+- **`Menu.exe`:** the compiler and its settings are known, the functions are listed by unit, and all but 6 functions match.
 - **CI:** our own server builds and compares every pull request ([CI.md](CI.md)).
 - **The site:** progress, scoreboard and claims at [vakantieracer.retrodecomps.nl](https://vakantieracer.retrodecomps.nl), updated by every build of `main`.
 - **Port:** not started.
@@ -29,7 +29,7 @@ Where the project stands and what is next. History is in git.
 
 What is next and what is open:
 
-1. What is left needs a change in `tools/` first. `RacerAnimatedImage` was in a third folder, `d:\avak\components`, which `compare.py` does not know; the one function of it with assertions waits for that. The program itself, `Menu.dpr`, is not a unit, and `compare.py` only compiles units.
+1. What is left needs a change in `tools/` first. The program itself, `Menu.dpr`, is not a unit, and `compare.py` only compiles units.
 2. The game's `DIB` differs from the DelphiX we have. Davilex may have added to it ([COMPILER.md](COMPILER.md#delphix)). An older DelphiX would tell.
 3. `unit_0045b77c` has one function, 224 bytes, that draws a `TDIB`. It is written, but the name of the unit is not known. Only `DIB` calls it. By the order of the units it is `DXUtils` or a neighbour (LIKELY), so it belongs to the same question.
 

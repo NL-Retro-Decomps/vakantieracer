@@ -10,20 +10,23 @@ uses
 type
   TDIB = class(TGraphic)
   private
-    FUnk20: array[0..7] of Integer;
+    FUnk20: array[0..6] of Integer;
+    FBitCount: Integer;
     FHeight: Integer;
     FUnk44: Integer;
     FUnk48: array[0..16] of Integer;
     FWidth: Integer;
     function GetCanvas: TCanvas;
     function GetPixel(X, Y: Integer): DWORD;
+    procedure SetBitCount(Value: Integer);
   public
     constructor Create; override;
     procedure Clear;
+    property BitCount: Integer read FBitCount write SetBitCount;
     property Canvas: TCanvas read GetCanvas;
-    property Height: Integer read FHeight;
+    property Height: Integer read FHeight write SetHeight;
     property Pixels[X, Y: Integer]: DWORD read GetPixel;
-    property Width: Integer read FWidth;
+    property Width: Integer read FWidth write SetWidth;
   end;
 
 implementation
@@ -47,6 +50,12 @@ end;
 // STUB: MENU 0x0045de8c
 // KEEP: TDIB(nil).Pixels[0, 0];
 function TDIB.GetPixel(X, Y: Integer): DWORD;
+begin
+end;
+
+// STUB: MENU 0x0045e4ec
+// KEEP: TDIB(nil).BitCount := 0;
+procedure TDIB.SetBitCount(Value: Integer);
 begin
 end;
 
