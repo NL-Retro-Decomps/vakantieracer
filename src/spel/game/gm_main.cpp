@@ -83,7 +83,7 @@ int g_viewedOpponent = 0;
 int g_lastTick = 0;
 
 // GLOBAL: SPEL 0x0054d034
-int g_unk0x0054d034 = 0;
+int g_canPlayerMove = 0;
 
 // Ends the race when the time to the next checkpoint is over.
 // FUNCTION: SPEL 0x00438df0
@@ -172,7 +172,7 @@ void HandlePause()
     for (i = 0; i < 3; i++)
         PauseTimer(timers[i]);
     PauseOpponentTimers();
-    switch (g_unk0x0054cbca)
+    switch (g_pauseMode)
     {
     case 1:
         WaitForKey();
@@ -195,7 +195,7 @@ void AdaptVisibleChunks()
 {
     if (g_gameState == 0)
     {
-        int minimum = g_unk0x0054cbc2 ? 25 : 15;
+        int minimum = g_isHighColor ? 25 : 15;
         if (1.0f / g_timing.GetUnk0x0c() < 10.0f && g_visibleChunks > minimum)
             g_visibleChunks--;
     }
@@ -239,12 +239,12 @@ void handle_game()
     Log("calling -> update_game_screen()\n");
     ShowFrame();
     AdaptVisibleChunks();
-    if (g_unk0x0054cbca)
+    if (g_pauseMode)
     {
         ShowFrame();
         ShowFrame();
         HandlePause();
-        g_unk0x0054cbca = 0;
+        g_pauseMode = 0;
     }
     g_frame++;
     Log("end of handle_game()\n");
@@ -266,8 +266,8 @@ void SetGameState(int state)
         break;
     case 0:
         g_unk0x0054cbb6 = 0;
-        g_unk0x0054cbb2 = 1;
-        g_unk0x0054d034 = 1;
+        g_isRaceRunning = 1;
+        g_canPlayerMove = 1;
         g_overlay.m_state = OVERLAY_RACE;
         break;
     case 3:
@@ -275,9 +275,9 @@ void SetGameState(int state)
         StartAction(4, InitFinish, UpdateFinish, EndFinish);
         break;
     case 4:
-        g_unk0x0054cbb2 = 0;
-        g_unk0x0054d034 = 0;
-        g_unk0x0054cb8e = 0;
+        g_isRaceRunning = 0;
+        g_canPlayerMove = 0;
+        g_isRunning = 0;
         break;
     case 6:
         g_unk0x0054cbb6 = 1;
@@ -316,10 +316,10 @@ void StartRace()
 {
     SetGameState(1);
     ResetPlayer();
-    g_unk0x0054cb8e = 1;
+    g_isRunning = 1;
     g_isFinished = 0;
-    g_unk0x0054cbb2 = 0;
-    g_unk0x0054d034 = 0;
+    g_isRaceRunning = 0;
+    g_canPlayerMove = 0;
     ShowDamage();
 }
 
@@ -343,17 +343,17 @@ void check_game_keys()
         }
         if (IsKeyDown(VK_ADD))
         {
-            g_unk0x0054cc62 *= 1.1f;
-            if (g_unk0x0054cc62 <= 0.0f)
-                g_unk0x0054cc62 = 0.01f;
-            g_d3dDevice.SetProjection(GetProjectionMatrix(0.5f / g_unk0x0054cc62, 12500.0f, PI * g_unk0x0054cc62));
+            g_fieldOfView *= 1.1f;
+            if (g_fieldOfView <= 0.0f)
+                g_fieldOfView = 0.01f;
+            g_d3dDevice.SetProjection(GetProjectionMatrix(0.5f / g_fieldOfView, 12500.0f, PI * g_fieldOfView));
         }
         if (IsKeyDown(VK_SUBTRACT))
         {
-            g_unk0x0054cc62 *= 0.9090909f;
-            if (g_unk0x0054cc62 <= 0.0f)
-                g_unk0x0054cc62 = -0.01f;
-            g_d3dDevice.SetProjection(GetProjectionMatrix(0.5f / g_unk0x0054cc62, 12500.0f, PI * g_unk0x0054cc62));
+            g_fieldOfView *= 0.9090909f;
+            if (g_fieldOfView <= 0.0f)
+                g_fieldOfView = -0.01f;
+            g_d3dDevice.SetProjection(GetProjectionMatrix(0.5f / g_fieldOfView, 12500.0f, PI * g_fieldOfView));
         }
     }
     if (IsKeyDown(VK_CONTROL) && IsKeyDown(VK_SPACE) && IsKeyDown('T') && !g_stages[g_stage].m_isCity)
@@ -376,12 +376,12 @@ void check_game_keys()
     if (IsKeyDown(VK_ESCAPE) && g_gameState != 6 && g_gameState != 3)
     {
         g_overlay.m_state = OVERLAY_QUIT;
-        g_unk0x0054cbca = 2;
+        g_pauseMode = 2;
     }
     if (IsKeyDown('P') && g_gameState != 6 && g_gameState != 3)
     {
         g_overlay.m_state = OVERLAY_PAUSE;
-        g_unk0x0054cbca = 1;
+        g_pauseMode = 1;
     }
 }
 
@@ -397,19 +397,19 @@ void render_game()
 {
     if (g_waitForVerticalBlank)
         g_directDraw2->WaitForVerticalBlank(DDWAITVB_BLOCKEND, 0);
-    if (!g_unk0x0054cbc2)
+    if (!g_isHighColor)
         DrawSky();
     ClearViewport(0);
-    if (!g_unk0x0054cbc2)
+    if (!g_isHighColor)
         SelectTexture(0);
     int error = GetDevice()->BeginScene();
     if (error)
         FatalError(" %s(%d) : D3DError Begin Scene : %s\n", SOURCE, 752, GetDirect3DError(error));
     g_road.Draw(GetFirstVisibleChunk(2), g_visibleChunks);
     DrawSkyMesh();
-    if (!g_unk0x0054cbc2)
+    if (!g_isHighColor)
         SelectTexture(0);
-    DrawObjects(GetFirstVisibleChunk(2), g_visibleChunks, g_unk0x0054cba6, 1);
+    DrawObjects(GetFirstVisibleChunk(2), g_visibleChunks, g_shadowType, 1);
     DrawParticleSystems(g_objectTypes[g_objects[g_playerObject].m_type].m_matrix);
     DrawWaypoints(GetFirstVisibleChunk(2), g_visibleChunks);
     if (g_radar && g_overlayDetail > 0 && g_gameState != 3)

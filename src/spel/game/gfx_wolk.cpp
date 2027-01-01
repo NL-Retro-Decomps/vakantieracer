@@ -305,7 +305,7 @@ int HasCloudBlends()
 void init_clouds()
 {
     Log("Entry init_clouds\n");
-    if (g_unk0x0054cbc2 && !HasCloudBlends())
+    if (g_isHighColor && !HasCloudBlends())
     {
         Log("Clouds disabled: Hardware doesn't support used alpha modes\n");
         g_clouds = 0;
@@ -362,7 +362,7 @@ void DrawClouds()
     }
     g_materials[g_defaultMaterial]->SetTexture(g_cloudTexture);
     g_d3dDevice.SetTexture(g_cloudTexture);
-    if (g_unk0x0054cbc2 && g_alphaBlending)
+    if (g_isHighColor && g_alphaBlending)
     {
         g_d3dDevice.m_device->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1);
         g_d3dDevice.m_device->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
@@ -385,7 +385,7 @@ void DrawClouds()
                 g_cloudTable[CheckCloudIndex(i)].m_isActive = 0;
         }
     }
-    if (g_unk0x0054cbc2 && g_alphaBlending)
+    if (g_isHighColor && g_alphaBlending)
         g_d3dDevice.m_device->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0);
 }
 

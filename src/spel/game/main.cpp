@@ -160,7 +160,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR, int show)
         Log("Calling 'start_game'");
         StartRace();
         Log("Entering main loop\n");
-        while (g_unk0x0054cb8e)
+        while (g_isRunning)
         {
             Log("Calling 'handle_game'\n");
             handle_game();

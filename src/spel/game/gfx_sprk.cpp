@@ -113,7 +113,7 @@ void MakeSpark(int index, Vector3 position, Vector3 speed)
     g_sparks[CheckSparkIndex(index)].m_isActive = 1;
     g_sparks[CheckSparkIndex(index)].m_life = 2.5f / (g_timing.GetUnk0x0c());
 
-    speed *= D3DVAL(g_unk0x0054cffc * 3.0f);
+    speed *= D3DVAL(g_playerSpeed * 3.0f);
     Vector3 start;
     start.x = VarySpeed(speed.x);
     start.y = 0.0f;
@@ -125,7 +125,7 @@ void MakeSpark(int index, Vector3 position, Vector3 speed)
     g_sparks[CheckSparkIndex(index)].m_unk0x10c =
         Vector3(rand() % 500 - 250.0f, rand() % 500 - 250.0f, rand() % 500 - 250.0f);
     g_sparks[CheckSparkIndex(index)].m_age = 0;
-    g_sparks[CheckSparkIndex(index)].m_height = (rand() % 50 + g_unk0x0054cffc - 25) * 0.02f + 1.5f;
+    g_sparks[CheckSparkIndex(index)].m_height = (rand() % 50 + g_playerSpeed - 25) * 0.02f + 1.5f;
     if (g_sparks[CheckSparkIndex(index)].m_height < 1.5f)
         g_sparks[CheckSparkIndex(index)].m_height = 1.5f;
     if (g_sparks[CheckSparkIndex(index)].m_height > 2.3f)
@@ -135,7 +135,7 @@ void MakeSpark(int index, Vector3 position, Vector3 speed)
 // FUNCTION: SPEL 0x004329a0
 void MakeSparks(Vector3 position, Vector3 speed)
 {
-    int count = g_unk0x0054cffc / 10 + 5;
+    int count = g_playerSpeed / 10 + 5;
     if (count > 25)
         count = 25;
     for (int i = 0; i < count; i++)
@@ -208,7 +208,7 @@ void DeleteSparks()
 // FUNCTION: SPEL 0x00432bb0
 void DrawSparks()
 {
-    if (g_unk0x0054cbc2)
+    if (g_isHighColor)
     {
         g_materials[g_defaultMaterial]->SetTexture(g_sparkTexture);
         g_d3dDevice.SetTexture(g_sparkTexture);

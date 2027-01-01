@@ -19,11 +19,11 @@ extern int g_brake;          // 0x0054cfc8: to 100
 extern int g_brakeLight;     // 0x0054cfcc
 extern int g_playerObject;   // 0x0054cff0
 extern int g_playerCar;      // 0x0054cff4
-extern int g_unk0x0054cffc;
+extern int g_playerSpeed; // 0x0054cffc
 extern int g_playerChunk;    // 0x0054d014
 extern PlayerMotion g_playerMotion; // 0x0054d018, in plr_main.cpp
 extern int g_isAtZeroChunk;  // 0x0054d048
-extern float g_unk0x0054d050;
+extern float g_timeSinceChase; // 0x0054d050
 extern int g_engineLevel;    // 0x0054d0a0
 extern int g_tyreLevel;      // 0x0054d0a4
 extern int g_turboLevel;     // 0x0054d0a8

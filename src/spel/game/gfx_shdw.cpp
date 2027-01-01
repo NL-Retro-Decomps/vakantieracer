@@ -32,7 +32,7 @@ int g_shadowChunks[10]; // those that were drawn already, or -1
 int g_firstShadowChunk;
 
 // GLOBAL: SPEL 0x004f9804
-float g_unk0x004f9804 = 8.0f; // added to the height of the corners in DrawPlayerShadow
+float g_playerShadowHeight = 8.0f; // added to the height of the corners in DrawPlayerShadow
 
 void SetShadowFunction(void (*function)(int object)); // 0x00476b80
 
@@ -186,14 +186,14 @@ void DrawCarShadow(int object);
 inline void RaiseCorner(Vector3& corner)
 {
     float height = corner.y;
-    corner.y = height + g_unk0x004f9804;
+    corner.y = height + g_playerShadowHeight;
 }
 
 // The car of the player and its trailer have a shadow of their own.
 // FUNCTION: SPEL 0x00430390
 void DrawShadow(int object)
 {
-    if (!g_unk0x0054cbc2)
+    if (!g_isHighColor)
         DrawCarShadow(object);
     else if (object == g_playerObject
              || (object == g_objects[g_playerObject].m_unk0x40 && FindTrailer(object) != -1))
@@ -353,7 +353,7 @@ void DrawCarShadow(int object)
         g_meshes[shadowMesh].m_vertices[3].z = d.z;
 
         g_objectTypes[shadow].m_matrix = g_identityMatrix;
-        if (g_alphaBlending && g_unk0x0054cbc2)
+        if (g_alphaBlending && g_isHighColor)
             g_objectTypes[shadow].m_shadeMode = 1;
         else
             g_objectTypes[shadow].m_shadeMode = 0;

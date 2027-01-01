@@ -10,7 +10,7 @@ extern int g_lapTimes[MAX_LAP_TIMES];           // 0x0054d348
 extern int g_timeChecks[MAX_TIME_CHECKS];       // 0x0054e314
 extern int g_recordTimeChecks[MAX_TIME_CHECKS]; // 0x0054e33c
 extern int g_lapTimeDifference;                 // 0x0054e3e4
-extern int g_unk0x0054e3ec;
+extern int g_isCheckpointPassed; // 0x0054e3ec
 extern int g_timeCheckCount;                    // 0x0054e3e8
 extern int g_timeLeft;                          // 0x0054e3f0
 

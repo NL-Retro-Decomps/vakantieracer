@@ -4,7 +4,7 @@
 #include "gm_clock.h"
 
 // GLOBAL: SPEL 0x0054d340
-int g_unk0x0054d340 = 0;
+int g_type6Phase = 0;
 
 void UpdateType6();
 
@@ -12,7 +12,7 @@ void UpdateType6();
 // FUNCTION: SPEL 0x00440200
 int HandleType6(int object)
 {
-    switch (g_unk0x0054d340)
+    switch (g_type6Phase)
     {
     case 0:
         g_objectTypes[g_objects[object].m_type].m_index = 0;
@@ -30,14 +30,14 @@ void UpdateType6()
 {
     if (IsTimerExpired(5))
     {
-        if (!g_unk0x0054d340)
+        if (!g_type6Phase)
         {
-            g_unk0x0054d340 = 1;
+            g_type6Phase = 1;
             SetTimerLimit(5, 1000);
         }
         else
         {
-            g_unk0x0054d340 = 0;
+            g_type6Phase = 0;
             SetTimerLimit(5, 500);
         }
     }

@@ -48,12 +48,13 @@ int g_activeCopsInitted = 0;
 // GLOBAL: SPEL 0x00516df4
 int g_sirenCount = 0;
 
+// 0 or 1, changes every 200 ms while a siren is on. Nothing reads it, so the name is likely, not certain.
 // GLOBAL: SPEL 0x00516df8
-int g_unk0x00516df8 = 0;
+int g_sirenPhase = 0;
 
 // When it last changed.
 // GLOBAL: SPEL 0x00516dfc
-unsigned int g_unk0x00516dfc = 0;
+unsigned int g_sirenTickTime = 0;
 
 // SYNTHETIC: SPEL 0x00414ff0
 // $CRT_CPP_Initializer
@@ -134,10 +135,10 @@ void UpdateSiren()
     if (g_sirenOn)
     {
         unsigned int now = GetTickCount();
-        if (GetTickCount() - g_unk0x00516dfc >= 200)
+        if (GetTickCount() - g_sirenTickTime >= 200)
         {
-            g_unk0x00516dfc = now;
-            g_unk0x00516df8 = g_unk0x00516df8 == 0;
+            g_sirenTickTime = now;
+            g_sirenPhase = g_sirenPhase == 0;
         }
     }
 }

@@ -41,7 +41,7 @@ Tank g_tank;
 void FUN_0043b070(); // empty
 void FUN_0043b090(); // empty
 
-extern int g_unk0x0054d034; // 0x0054d034
+extern int g_canPlayerMove; // 0x0054d034
 
 // Makes the way of the camera: round the car, higher and further away with each point.
 // FUNCTION: SPEL 0x00429fd0
@@ -98,7 +98,7 @@ void InitTank()
     g_tank.m_angleStep = (float)(1800 / g_tank.m_pointCount);
     if (g_objects[g_playerObject].m_unk0x34 > g_objects[g_playerObject].m_chunk)
         g_tank.m_angleStep = -g_tank.m_angleStep;
-    if (g_unk0x0054cffc < 0)
+    if (g_playerSpeed < 0)
         g_tank.m_angleStep = -g_tank.m_angleStep;
     g_tank.m_heightStep = 20.0f / g_tank.m_pointCount;
     g_tank.m_point = 0;
@@ -135,7 +135,7 @@ int UpdateTank()
             StartTankRepair();
         break;
     case 1:
-        if (g_unk0x0054cff8 > 0)
+        if (g_playerDamage > 0)
         {
             if (IsTimerExpired(2))
             {
@@ -167,7 +167,7 @@ void EndTank()
 {
     FUN_0043b070();
     g_objects[g_playerObject].m_unk0x50 = g_tank.m_unk0x4dc;
-    g_unk0x0054d034 = 1;
+    g_canPlayerMove = 1;
     SetGameState(0);
     SetView(g_tank.m_oldView);
     SetCameraKind(g_tank.m_oldCamera);

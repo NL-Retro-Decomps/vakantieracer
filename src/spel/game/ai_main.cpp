@@ -99,7 +99,7 @@ void InitAiStates(int count)
     float factor11 = 0.92f;
     float factor12 = 0.9f;
     float factor13 = 0.88f;
-    if (!g_unk0x0054cbc6)
+    if (!g_difficulty)
     {
         factor9 -= 0.02f;
         factor8 -= 0.05f;

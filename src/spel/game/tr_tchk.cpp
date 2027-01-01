@@ -30,7 +30,7 @@ int g_lapTimeDifference = 0;
 int g_timeCheckCount = 0;
 
 // GLOBAL: SPEL 0x0054e3ec
-int g_unk0x0054e3ec = 0;
+int g_isCheckpointPassed = 0;
 
 // GLOBAL: SPEL 0x0054e3f0
 int g_timeLeft = 0;
@@ -88,7 +88,7 @@ void TriggerCheckpoint(int object)
         else
             CheckLapTime(object);
         g_message = 44;
-        g_unk0x0054e3ec = 1;
+        g_isCheckpointPassed = 1;
     }
 }
 

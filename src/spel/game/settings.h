@@ -32,21 +32,21 @@ extern int g_music;                      // 0x0054cb7e: the piece that is played
 extern int g_resolution;                 // 0x0054cb82
 extern int g_isPaletteMode;              // 0x0054cb86: 256 colors
 extern int g_stage;                      // 0x0054cb8a
-extern int g_unk0x0054cb8e;
+extern int g_isRunning; // 0x0054cb8e
 extern int g_gameState;                  // 0x0054cb92
 extern int g_background;                 // 0x0054cb96
 extern int g_resizeTextures;             // 0x0054cb9a
 extern int g_startChunk;                 // 0x0054cb9e
 extern int g_visibleChunks;              // 0x0054cba2
-extern int g_unk0x0054cba6;              // the object type of a shadow
+extern int g_shadowType;              // 0x0054cba6, the object type of a shadow
 extern int g_sound3d;                    // 0x0054cbaa
 extern int g_fuelPrice;                  // 0x0054cbae
-extern int g_unk0x0054cbb2;
+extern int g_isRaceRunning; // 0x0054cbb2
 extern int g_textureCopy;                // 0x0054cbba
 extern int g_collisionsOff;              // 0x0054cbbe
-extern int g_unk0x0054cbc2;
-extern int g_unk0x0054cbc6;              // "difficulty" in game.ini
-extern int g_unk0x0054cbca;
+extern int g_isHighColor; // 0x0054cbc2
+extern int g_difficulty;              // 0x0054cbc6, "difficulty" in game.ini
+extern int g_pauseMode; // 0x0054cbca
 extern int g_frame;                      // 0x0054cbce
 extern int g_fog;                        // 0x0054cbd2
 extern int g_waitForVerticalBlank;       // 0x0054cbd6
@@ -84,7 +84,7 @@ extern int g_hasOpponents;               // 0x0054cc52
 extern int g_hasCheckpoints;             // 0x0054cc56
 extern int g_isInvulnerable;             // 0x0054cc5a
 extern int g_radar;                      // 0x0054cc5e
-extern float g_unk0x0054cc62;
+extern float g_fieldOfView; // 0x0054cc62
 extern int g_checkpointSpeed;            // 0x004feee4
 extern int g_unk0x0054cbb6;
 

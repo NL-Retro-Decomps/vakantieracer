@@ -779,14 +779,14 @@ void StepObjects(int chunk, int range, int player)
                     RemoveFromWaypoint(object);
                     for (int step = 0; step < steps; step++)
                     {
-                        if (g_unk0x00565a30 && !(g_objects[object].m_unk0x18 & 8))
+                        if (g_collisionsOn && !(g_objects[object].m_unk0x18 & 8))
                             part = SweepBox(object, &isHit, time);
                         else
                         {
                             isHit = 0;
                             part = 1.0f;
                         }
-                        if ((g_objects[object].m_unk0x18 & 4 || object == g_enginePlayer) && g_unk0x00565a30 &&
+                        if ((g_objects[object].m_unk0x18 & 4 || object == g_enginePlayer) && g_collisionsOn &&
                             SlideAlongRail(object, time, &slideVelocity, part, &isHit))
                             MoveObject(object, time, part, isHit, 1, &slideVelocity);
                         else
@@ -827,14 +827,14 @@ void StepObjects(int chunk, int range, int player)
                     RemoveFromWaypoint(object);
                     for (int step = 0; step < steps; step++)
                     {
-                        if (g_unk0x00565a30 && !(g_objects[object].m_unk0x18 & 8))
+                        if (g_collisionsOn && !(g_objects[object].m_unk0x18 & 8))
                             part = SweepBox(object, &isHit, time);
                         else
                         {
                             isHit = 0;
                             part = 1.0f;
                         }
-                        if ((g_objects[object].m_unk0x18 & 4 || object == g_enginePlayer) && g_unk0x00565a30 &&
+                        if ((g_objects[object].m_unk0x18 & 4 || object == g_enginePlayer) && g_collisionsOn &&
                             SlideAlongRail(object, time, &slideVelocity, part, &isHit))
                             MoveObject(object, time, part, isHit, 1, &slideVelocity);
                         else
