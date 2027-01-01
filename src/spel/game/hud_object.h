@@ -49,7 +49,7 @@ public:
     }
 
     virtual int GetCount() const { return m_items->size(); }
-    virtual void Clear() { m_items->erase(m_items->begin(), m_items->end()); }
+    virtual void Clear() { m_items->clear(); }
     virtual T* GetLast() const { return &(*m_items)[GetCount() - 1]; }
     virtual T* GetFirst() const { return m_items->begin(); }
 

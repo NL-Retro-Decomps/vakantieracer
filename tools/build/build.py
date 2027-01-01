@@ -37,7 +37,7 @@ OPTIMIZE = {
 }
 LIBS = ['kernel32.lib', 'user32.lib', 'gdi32.lib', 'winmm.lib', 'advapi32.lib']
 TARGETS = {
-    'spel': {'exe': 'spel.exe', 'flags': [*CFLAGS, '/GX', '/GR'],
+    'spel': {'exe': 'spel.exe', 'flags': [*CFLAGS, '/GX'],
              'libs': [*LIBS, 'ddraw.lib', 'dinput.lib', 'dsound.lib', 'dxguid.lib']},
     'vracer': {'exe': 'VRacer.exe', 'flags': [*CFLAGS, '/GX'], 'libs': LIBS},
 }
@@ -88,6 +88,12 @@ def compile_one(cpp, src, out, flags):
     return obj, msg, True
 
 
+def original_place(cpp):
+    """Where the original has this file: the middle one of its addresses."""
+    found = sorted(re.findall(r'^// FUNCTION: \w+ 0x([0-9a-f]{8})', cpp.read_text(errors='replace'), re.M))
+    return found[len(found) // 2] if found else ''
+
+
 def build(name):
     conf, src, out = TARGETS[name], ROOT / 'src' / name, BUILD / name
     sources = sorted(src.rglob('*.cpp'))
@@ -110,7 +116,10 @@ def build(name):
     if any(obj is None for obj, _, _ in results):
         return False
     exe = out / conf['exe']
-    linked, objs = out / 'obj' / '.linked', [obj for obj, _, _ in results]
+    # Link in the order of the original. The constructors of global objects run in that order, and the game stops at
+    # once when a log file is made before the one that it uses.
+    place = {obj: original_place(cpp) for cpp, (obj, _, _) in zip(sources, results)}
+    linked, objs = out / 'obj' / '.linked', sorted(place, key=place.get)
     listing = '\n'.join(map(str, objs))
     if exe.exists() and linked.exists() and linked.read_text() == listing and not any(c for _, _, c in results):
         print(f'{name}: up to date')

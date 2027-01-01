@@ -1,0 +1,5 @@
+# Constants that reccmp has to be told about. Written by hand.
+# 004e0c20: the 0.0 right behind the vtable of CHudPropString. Where our linker leaves 4 bytes between the two, reccmp
+# counts them as part of the vtable and takes this address for a place in it.
+address|type|size
+004e0c20|float|8

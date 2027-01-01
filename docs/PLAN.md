@@ -14,7 +14,7 @@ Where the project stands and what is next. History is in git.
 - **Port:** not started.
 - **Research:** the driving, the race, the AI racers, the police, the traffic, the trailers and the file formats are described in `docs/reference/`, which helps to name what is in `src/`.
 
-A match says that our source compiles to the same code. It does not say that the original source looked like ours: most names are ours, and where the form is a guess a comment says so. The programs that we build are not compared as a whole. They link with nothing missing.
+A match says that our source compiles to the same code. It does not say that the original source looked like ours: most names are ours, and where the form is a guess a comment says so. The programs that we build are not compared as a whole. They link with nothing missing. Our `spel.dat` runs the race under Wine, and our `VRacer.exe` starts the menu. Our `Menu.exe` was not tried: the forms are not in it, and DelphiX's `DIB` has only its declarations.
 
 ## What is left
 
