@@ -11,7 +11,7 @@ Where the project stands and what is next. History is in git.
 - **`Menu.exe`:** 708 functions, in 69 units.
 - **CI:** our own server builds and compares every pull request ([CI.md](CI.md)).
 - **The site:** progress, scoreboard and claims at [vakantieracer.retrodecomps.nl](https://vakantieracer.retrodecomps.nl), updated by every build of `main`.
-- **Port:** all of `src/spel` compiles with today's GCC. It does not run yet ([port/README.md](../port/README.md)).
+- **Port:** it starts, loads a stage and runs the race, without a picture, keys or sound yet ([port/README.md](../port/README.md)).
 - **Research:** the driving, the race, the AI racers, the police, the traffic, the trailers and the file formats are described in `docs/reference/`, which helps to name what is in `src/`.
 
 A match says that our source compiles to the same code. It does not say that the original source looked like ours: most names are ours, and where the form is a guess a comment says so. The programs that we build are not compared as a whole. They link with nothing missing. Our `spel.dat` runs the race under Wine, and our `VRacer.exe` starts the menu. Our `Menu.exe` was not tried: the forms are not in it, and DelphiX's `DIB` has only its declarations.
@@ -39,7 +39,7 @@ It is made like [Grachten Racer's](https://github.com/NL-Retro-Decomps/grachtenr
 The steps:
 
 1. **Done:** everything compiles.
-2. It starts, reads the game's files and settings, and writes the same log as the original until the race begins, without a picture.
+2. **Done:** it starts, reads the game's files and settings, and writes the same log as the original until the race begins, without a picture ([how that was compared](../port/README.md#compare-with-the-original)).
 3. The picture and the keys: one stage to drive.
 4. The sound, and a whole race on every stage, compared with the original.
 5. The menu. `Menu.exe` is Delphi. To decide when the race works: write it again in C++, which also suits a browser, or build `src/menu` with Free Pascal.

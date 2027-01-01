@@ -41,6 +41,16 @@
 
 #include <windows.h>
 
+// The game's files are where files.h says, and its random numbers are those of Visual C++.
+#include "../platform/files.h"
+int PortRandom();
+void PortSeedRandom(unsigned int seed);
+#define fopen PortOpenFile
+#define rand PortRandom
+#define srand PortSeedRandom
+#undef RAND_MAX
+#define RAND_MAX 0x7fff
+
 namespace std {
 
 template <class T>
