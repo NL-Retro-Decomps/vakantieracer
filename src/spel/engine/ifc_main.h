@@ -21,12 +21,12 @@ extern float g_addedBlue;  // 0x00565a2c
 extern int g_unk0x00565a30;
 extern int g_enginePlayer; // 0x00565a38
 
-void ShowError(int unknown, const char* format, ...);
+void ShowError(int isValid, const char* format, ...);
 void SetEngine(int objectCount, int material1, int material2, int material3, int material4);
 void SetPlayerObject(int object);
-void SetRoadUnk0x9a(int value);
+void SetRoadHasOwnTextures(int value);
 void LoadStage(const char* name);
-void CallUnk0x00565224(int object);
+void CallShadowFunction(int object);
 int (*GetStaticHandler(int index))(int object);
 int (*GetStaticCollisionHandler(int index))(int object);
 void SetStaticHandler(int index, int (*handler)(int object), int (*collisionHandler)(int object));

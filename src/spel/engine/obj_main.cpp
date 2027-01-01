@@ -219,22 +219,22 @@ void DeleteObjects()
 }
 
 // FUNCTION: SPEL 0x00473120
-int CreateObjectFromList(Vector3 position, Vector3 angle, int list, int item, int (*unk0x68)(int), int (*unk0x70)(int),
-                         int state, int sample)
+int CreateObjectFromList(Vector3 position, Vector3 angle, int list, int item, int (*handler)(int),
+                         int (*collisionHandler)(int), int state, int sample)
 {
     int index = g_objectArray.New();
-    g_objects[index].CreateFromList(index, position, angle, list, item, unk0x68, unk0x70, state, sample);
+    g_objects[index].CreateFromList(index, position, angle, list, item, handler, collisionHandler, state, sample);
     return index;
 }
 
 // FUNCTION: SPEL 0x00473240
-int CreateObject(Vector3 position, Vector3 angle, int mesh, int texture, int (*unk0x68)(int), int (*unk0x70)(int),
-                 int state, int sample)
+int CreateObject(Vector3 position, Vector3 angle, int mesh, int texture, int (*handler)(int),
+                 int (*collisionHandler)(int), int state, int sample)
 {
     int index = g_objectArray.New();
     Log("Adding main object (%d)\n", index);
     Log("\tmesh %d texture %d\n", mesh, texture);
-    g_objects[index].Create(index, position, angle, mesh, texture, unk0x68, unk0x70, state, sample);
+    g_objects[index].Create(index, position, angle, mesh, texture, handler, collisionHandler, state, sample);
     return index;
 }
 
@@ -291,13 +291,13 @@ void Object::SetName(const std::string& name)
 }
 
 // FUNCTION: SPEL 0x00473760
-void Object::Create(int index, Vector3 position, Vector3 angle, int mesh, int texture, int (*unk0x68)(int),
-                    int (*unk0x70)(int), int state, int sample)
+void Object::Create(int index, Vector3 position, Vector3 angle, int mesh, int texture, int (*handler)(int),
+                    int (*collisionHandler)(int), int state, int sample)
 {
     m_state = state;
     m_sample = sample;
-    m_unk0x68 = unk0x68;
-    m_unk0x70 = unk0x70;
+    m_unk0x68 = handler;
+    m_unk0x70 = collisionHandler;
     m_unk0x18 = 0;
     m_type = CreateMeshType(position, angle, mesh, texture, DoNothing);
     g_objectTypes[m_type].m_object = index;
@@ -313,13 +313,13 @@ void Object::Create(int index, Vector3 position, Vector3 angle, int mesh, int te
 }
 
 // FUNCTION: SPEL 0x004738d0
-void Object::CreateFromList(int index, Vector3 position, Vector3 angle, int list, int item, int (*unk0x68)(int),
-                            int (*unk0x70)(int), int state, int sample)
+void Object::CreateFromList(int index, Vector3 position, Vector3 angle, int list, int item, int (*handler)(int),
+                            int (*collisionHandler)(int), int state, int sample)
 {
     m_state = state;
     m_sample = sample;
-    m_unk0x68 = unk0x68;
-    m_unk0x70 = unk0x70;
+    m_unk0x68 = handler;
+    m_unk0x70 = collisionHandler;
     m_unk0x18 = 0;
     m_type = CreateObjectType(position, angle, list, item, DoNothing);
     g_objectTypes[m_type].m_object = index;
@@ -654,10 +654,10 @@ void DrawObjectsNormal(int chunk, int range, int unused1, int unused2)
         {
             if (g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk && g_objects[i].m_unk0x50 &&
                 g_objects[i].m_unk0x3c != -1)
-                CallUnk0x00565224(i);
+                CallShadowFunction(i);
             if (wraps && g_objects[i].m_chunk >= firstWrapped && g_objects[i].m_chunk <= lastWrapped &&
                 g_objects[i].m_unk0x50 && g_objects[i].m_unk0x3c != -1)
-                CallUnk0x00565224(i);
+                CallShadowFunction(i);
         }
     }
     for (i = 0; i <= last; i++)
@@ -703,7 +703,7 @@ void DrawObjectsTextured(int chunk, int range, int unused1, int unused2)
             if (g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk && g_objects[i].m_unk0x50)
             {
                 if (g_objects[i].m_unk0x3c != -1)
-                    CallUnk0x00565224(i);
+                    CallShadowFunction(i);
                 if (!g_textures[g_objectTypes[g_objects[i].m_type].GetTexture()].m_isInMainTexture)
                     g_objects[i].Draw();
             }
@@ -711,7 +711,7 @@ void DrawObjectsTextured(int chunk, int range, int unused1, int unused2)
                 g_objects[i].m_unk0x50)
             {
                 if (g_objects[i].m_unk0x3c != -1)
-                    CallUnk0x00565224(i);
+                    CallShadowFunction(i);
                 if (!g_textures[g_objectTypes[g_objects[i].m_type].GetTexture()].m_isInMainTexture)
                     g_objects[i].Draw();
             }

@@ -15,7 +15,7 @@ void CloseFile(FILE* file);                 // 0x00493740
 // g_waypointArray
 T_ARRAY<Waypoint> g_waypointArray("g_driver_map", "c_waypoint");
 
-inline int AddWaypoint(int flags, int type, Vector3 position, int unk0x14, int behind, int unk0x18, int unk0x1c)
+inline int AddWaypoint(int flags, int type, Vector3 position, int ahead, int behind, int right, int left)
 {
     int waypoint = g_waypointArray.New();
     Log("Loaded type %d and trigger: %d on waypoint %d\n", flags, type, waypoint);
@@ -23,10 +23,10 @@ inline int AddWaypoint(int flags, int type, Vector3 position, int unk0x14, int b
     added->m_flags = flags;
     added->m_type = type;
     added->m_position = position;
-    added->m_unk0x18 = unk0x18;
-    added->m_unk0x1c = unk0x1c;
+    added->m_unk0x18 = right;
+    added->m_unk0x1c = left;
     added->m_behind = behind;
-    added->m_unk0x14 = unk0x14;
+    added->m_unk0x14 = ahead;
     return waypoint;
 }
 
@@ -44,20 +44,20 @@ void LoadWaypoints(const char* path)
         int flags;
         int type;
         Vector3 position;
-        int unk0x14;
-        int unk0x1c;
-        int unk0x18;
+        int ahead;
+        int left;
+        int right;
         int behind;
         fread(&flags, 4, 1, file);
         fread(&type, 4, 1, file);
         fread(&position.x, 4, 1, file);
         fread(&position.y, 4, 1, file);
         fread(&position.z, 4, 1, file);
-        fread(&unk0x14, 4, 1, file);
-        fread(&unk0x1c, 4, 1, file);
-        fread(&unk0x18, 4, 1, file);
+        fread(&ahead, 4, 1, file);
+        fread(&left, 4, 1, file);
+        fread(&right, 4, 1, file);
         fread(&behind, 4, 1, file);
-        AddWaypoint(flags, type, position, unk0x14, behind, unk0x18, unk0x1c);
+        AddWaypoint(flags, type, position, ahead, behind, right, left);
     }
     CloseFile(file);
 }
