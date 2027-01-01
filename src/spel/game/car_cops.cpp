@@ -172,7 +172,7 @@ void MakeCop(int object)
     }
     Object& cop = g_objects[object];
     cop.m_waypoint = FindNearestWaypoint(object, cop.m_isOpposite);
-    g_objects[object].m_update = UpdateCop;
+    g_objects[object].m_frameHandler = UpdateCop;
     if (g_copNameCount == -1)
         FatalError("%s (%d) Cop names not initted yet!", SOURCE, 356);
     if (g_copNameCount < 2)

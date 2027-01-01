@@ -296,7 +296,7 @@ void Object::Create(int index, Vector3 position, Vector3 angle, int mesh, int te
 {
     m_state = state;
     m_sample = sample;
-    m_update = handler;
+    m_frameHandler = handler;
     m_collisionHandler = collisionHandler;
     m_flags = 0;
     m_type = CreateMeshType(position, angle, mesh, texture, DoNothing);
@@ -318,7 +318,7 @@ void Object::CreateFromList(int index, Vector3 position, Vector3 angle, int list
 {
     m_state = state;
     m_sample = sample;
-    m_update = handler;
+    m_frameHandler = handler;
     m_collisionHandler = collisionHandler;
     m_flags = 0;
     m_type = CreateObjectType(position, angle, list, item, DoNothing);
@@ -608,14 +608,14 @@ void HandleObjects(int chunk, int range, int unused)
         {
             if ((g_objects[i].m_chunk >= range && g_objects[i].m_chunk <= chunk) || g_objects[i].m_isAlwaysHandled)
             {
-                if (g_objects[i].m_update)
-                    g_objects[i].m_update(i);
+                if (g_objects[i].m_frameHandler)
+                    g_objects[i].m_frameHandler(i);
             }
             if (wraps && !g_objects[i].m_isAlwaysHandled && g_objects[i].m_chunk >= firstWrapped &&
                 g_objects[i].m_chunk <= lastWrapped)
             {
-                if (g_objects[i].m_update)
-                    g_objects[i].m_update(i);
+                if (g_objects[i].m_frameHandler)
+                    g_objects[i].m_frameHandler(i);
             }
         }
     }

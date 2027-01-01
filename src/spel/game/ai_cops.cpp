@@ -901,7 +901,7 @@ void HoldRoadBlock(int record)
     {
         FreeAiRecord(record);
         g_objects[object].m_isOn = 0;
-        g_objects[object].m_update = 0;
+        g_objects[object].m_frameHandler = 0;
     }
 }
 

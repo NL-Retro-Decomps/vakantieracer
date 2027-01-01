@@ -38,7 +38,7 @@ struct Object
         m_ai = -1;
         m_state = 0;
         m_sample = 0;
-        m_update = 0;
+        m_frameHandler = 0;
         m_isVisible = 1;
         m_collisionHandler = 0;
         m_isOn = 1;
@@ -159,7 +159,7 @@ struct Object
     int m_isOnTrack;
     int m_isHit;
     int m_isAlwaysHandled;
-    int (*m_update)(int object);
+    int (*m_frameHandler)(int object);
     int (*m_handler)(int object);
     int (*m_collisionHandler)(int object); // called when it starts to hit something
     void (*m_getForce)(MotionState* state, int object);

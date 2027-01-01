@@ -162,7 +162,7 @@ void AddRoadBlockCop(int object, int target)
             g_aiRecords[i].m_object = object;
             g_aiRecords[i].m_target = target;
             g_aiRecords[i].m_state = 26;
-            g_objects[object].m_update = UpdateCop;
+            g_objects[object].m_frameHandler = UpdateCop;
             g_objects[object].m_isOnTrack = 0;
             return;
         }
@@ -253,7 +253,7 @@ int StartChase(int cop, int target)
             SetSiren(cop, 1);
             if (FindTraffic(cop) >= 0)
                 g_trafficCars[FindTraffic(cop)].m_flags |= 0x4000;
-            g_objects[cop].m_update = UpdateCop;
+            g_objects[cop].m_frameHandler = UpdateCop;
             g_objects[cop].m_isOnTrack = 0;
             g_objects[cop].m_handler = DropOnGround;
             g_aiRecords[record].m_tactic = PickTactic(cop);
