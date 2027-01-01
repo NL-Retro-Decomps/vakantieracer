@@ -1,0 +1,213 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2027 The vakantieracer contributors
+// Additional attribution term under GPL section 7(b): see NOTICE.md
+#ifndef PORT_D3D_H
+#define PORT_D3D_H
+
+// The part of Direct3D 5 that the game uses, like ddraw.h.
+
+#include <d3dtypes.h>
+
+#define D3D_OK DD_OK
+#define D3DERR_BADMAJORVERSION MAKE_DDHRESULT(700)
+#define D3DERR_BADMINORVERSION MAKE_DDHRESULT(701)
+#define D3DERR_INVALID_DEVICE MAKE_DDHRESULT(705)
+#define D3DERR_INITFAILED MAKE_DDHRESULT(706)
+#define D3DERR_DEVICEAGGREGATED MAKE_DDHRESULT(707)
+#define D3DERR_EXECUTE_CREATE_FAILED MAKE_DDHRESULT(710)
+#define D3DERR_EXECUTE_DESTROY_FAILED MAKE_DDHRESULT(711)
+#define D3DERR_EXECUTE_LOCK_FAILED MAKE_DDHRESULT(712)
+#define D3DERR_EXECUTE_UNLOCK_FAILED MAKE_DDHRESULT(713)
+#define D3DERR_EXECUTE_LOCKED MAKE_DDHRESULT(714)
+#define D3DERR_EXECUTE_NOT_LOCKED MAKE_DDHRESULT(715)
+#define D3DERR_EXECUTE_FAILED MAKE_DDHRESULT(716)
+#define D3DERR_EXECUTE_CLIPPED_FAILED MAKE_DDHRESULT(717)
+#define D3DERR_TEXTURE_NO_SUPPORT MAKE_DDHRESULT(720)
+#define D3DERR_TEXTURE_CREATE_FAILED MAKE_DDHRESULT(721)
+#define D3DERR_TEXTURE_DESTROY_FAILED MAKE_DDHRESULT(722)
+#define D3DERR_TEXTURE_LOCK_FAILED MAKE_DDHRESULT(723)
+#define D3DERR_TEXTURE_UNLOCK_FAILED MAKE_DDHRESULT(724)
+#define D3DERR_TEXTURE_LOAD_FAILED MAKE_DDHRESULT(725)
+#define D3DERR_TEXTURE_SWAP_FAILED MAKE_DDHRESULT(726)
+#define D3DERR_TEXTURE_LOCKED MAKE_DDHRESULT(727)
+#define D3DERR_TEXTURE_NOT_LOCKED MAKE_DDHRESULT(728)
+#define D3DERR_TEXTURE_GETSURF_FAILED MAKE_DDHRESULT(729)
+#define D3DERR_MATRIX_CREATE_FAILED MAKE_DDHRESULT(730)
+#define D3DERR_MATRIX_DESTROY_FAILED MAKE_DDHRESULT(731)
+#define D3DERR_MATRIX_SETDATA_FAILED MAKE_DDHRESULT(732)
+#define D3DERR_MATRIX_GETDATA_FAILED MAKE_DDHRESULT(733)
+#define D3DERR_SETVIEWPORTDATA_FAILED MAKE_DDHRESULT(734)
+#define D3DERR_INVALIDCURRENTVIEWPORT MAKE_DDHRESULT(735)
+#define D3DERR_INVALIDPRIMITIVETYPE MAKE_DDHRESULT(736)
+#define D3DERR_INVALIDVERTEXTYPE MAKE_DDHRESULT(737)
+#define D3DERR_TEXTURE_BADSIZE MAKE_DDHRESULT(738)
+#define D3DERR_MATERIAL_CREATE_FAILED MAKE_DDHRESULT(740)
+#define D3DERR_MATERIAL_DESTROY_FAILED MAKE_DDHRESULT(741)
+#define D3DERR_MATERIAL_SETDATA_FAILED MAKE_DDHRESULT(742)
+#define D3DERR_MATERIAL_GETDATA_FAILED MAKE_DDHRESULT(743)
+#define D3DERR_INVALIDPALETTE MAKE_DDHRESULT(744)
+#define D3DERR_ZBUFF_NEEDS_SYSTEMMEMORY MAKE_DDHRESULT(745)
+#define D3DERR_ZBUFF_NEEDS_VIDEOMEMORY MAKE_DDHRESULT(746)
+#define D3DERR_SURFACENOTINVIDMEM MAKE_DDHRESULT(747)
+#define D3DERR_LIGHT_SET_FAILED MAKE_DDHRESULT(750)
+#define D3DERR_LIGHTHASVIEWPORT MAKE_DDHRESULT(751)
+#define D3DERR_LIGHTNOTINTHISVIEWPORT MAKE_DDHRESULT(752)
+#define D3DERR_SCENE_IN_SCENE MAKE_DDHRESULT(760)
+#define D3DERR_SCENE_NOT_IN_SCENE MAKE_DDHRESULT(761)
+#define D3DERR_SCENE_BEGIN_FAILED MAKE_DDHRESULT(762)
+#define D3DERR_SCENE_END_FAILED MAKE_DDHRESULT(763)
+#define D3DERR_INBEGIN MAKE_DDHRESULT(770)
+#define D3DERR_NOTINBEGIN MAKE_DDHRESULT(771)
+#define D3DERR_NOVIEWPORTS MAKE_DDHRESULT(772)
+#define D3DERR_VIEWPORTDATANOTSET MAKE_DDHRESULT(773)
+#define D3DERR_VIEWPORTHASNODEVICE MAKE_DDHRESULT(774)
+
+#define D3DDD_COLORMODEL 0x1
+#define D3DDD_DEVCAPS 0x2
+#define D3DDD_LIGHTINGCAPS 0x8
+#define D3DDD_BCLIPPING 0x10
+#define D3DDD_DEVICERENDERBITDEPTH 0x80
+#define D3DDD_DEVICEZBUFFERBITDEPTH 0x100
+
+#define D3DCOLOR_MONO 1
+#define D3DCOLOR_RGB 2
+
+#define D3DDEVCAPS_TEXTURESYSTEMMEMORY 0x100
+#define D3DDEVCAPS_TEXTUREVIDEOMEMORY 0x200
+
+#define D3DLIGHTCAPS_POINT 0x1
+#define D3DLIGHTCAPS_SPOT 0x2
+#define D3DLIGHTCAPS_DIRECTIONAL 0x4
+#define D3DLIGHTCAPS_PARALLELPOINT 0x8
+
+#define D3DPBLENDCAPS_ZERO 0x1
+#define D3DPBLENDCAPS_ONE 0x2
+#define D3DPBLENDCAPS_SRCCOLOR 0x4
+#define D3DPBLENDCAPS_INVSRCCOLOR 0x8
+#define D3DPBLENDCAPS_SRCALPHA 0x10
+#define D3DPBLENDCAPS_INVSRCALPHA 0x20
+#define D3DPBLENDCAPS_DESTALPHA 0x40
+#define D3DPBLENDCAPS_INVDESTALPHA 0x80
+#define D3DPBLENDCAPS_DESTCOLOR 0x100
+#define D3DPBLENDCAPS_INVDESTCOLOR 0x200
+#define D3DPBLENDCAPS_SRCALPHASAT 0x400
+#define D3DPBLENDCAPS_BOTHSRCALPHA 0x800
+#define D3DPBLENDCAPS_BOTHINVSRCALPHA 0x1000
+
+typedef DWORD D3DCOLORMODEL;
+
+struct D3DTRANSFORMCAPS
+{
+    DWORD dwSize;
+    DWORD dwCaps;
+};
+
+struct D3DLIGHTINGCAPS
+{
+    DWORD dwSize;
+    DWORD dwCaps;
+    DWORD dwLightingModel;
+    DWORD dwNumLights;
+};
+
+struct D3DPRIMCAPS
+{
+    DWORD dwSize;
+    DWORD dwMiscCaps;
+    DWORD dwRasterCaps;
+    DWORD dwZCmpCaps;
+    DWORD dwSrcBlendCaps;
+    DWORD dwDestBlendCaps;
+    DWORD dwAlphaCmpCaps;
+    DWORD dwShadeCaps;
+    DWORD dwTextureCaps;
+    DWORD dwTextureFilterCaps;
+    DWORD dwTextureBlendCaps;
+    DWORD dwTextureAddressCaps;
+    DWORD dwStippleWidth;
+    DWORD dwStippleHeight;
+};
+
+struct D3DDEVICEDESC
+{
+    DWORD dwSize;
+    DWORD dwFlags;
+    D3DCOLORMODEL dcmColorModel;
+    DWORD dwDevCaps;
+    D3DTRANSFORMCAPS dtcTransformCaps;
+    BOOL bClipping;
+    D3DLIGHTINGCAPS dlcLightingCaps;
+    D3DPRIMCAPS dpcLineCaps;
+    D3DPRIMCAPS dpcTriCaps;
+    DWORD dwDeviceRenderBitDepth;
+    DWORD dwDeviceZBufferBitDepth;
+    DWORD dwMaxBufferSize;
+    DWORD dwMaxVertexCount;
+    DWORD dwMinTextureWidth, dwMinTextureHeight;
+    DWORD dwMaxTextureWidth, dwMaxTextureHeight;
+    DWORD dwMinStippleWidth, dwMaxStippleWidth;
+    DWORD dwMinStippleHeight, dwMaxStippleHeight;
+};
+
+struct IDirect3DDevice2;
+
+struct IDirect3DTexture2 : IUnknown
+{
+    virtual HRESULT GetHandle(IDirect3DDevice2* device, D3DTEXTUREHANDLE* handle) = 0;
+    virtual HRESULT Load(IDirect3DTexture2* source) = 0;
+};
+
+struct IDirect3DMaterial2 : IUnknown
+{
+    virtual HRESULT GetHandle(IDirect3DDevice2* device, D3DMATERIALHANDLE* handle) = 0;
+    virtual HRESULT SetMaterial(D3DMATERIAL* material) = 0;
+};
+
+struct IDirect3DLight : IUnknown
+{
+};
+
+struct IDirect3DViewport2 : IUnknown
+{
+    virtual HRESULT Clear(DWORD count, D3DRECT* areas, DWORD planes) = 0;
+    virtual HRESULT SetBackground(D3DMATERIALHANDLE material) = 0;
+    virtual HRESULT SetViewport2(D3DVIEWPORT2* data) = 0;
+};
+
+typedef HRESULT(CALLBACK* LPD3DENUMTEXTUREFORMATSCALLBACK)(DDSURFACEDESC* format, LPVOID context);
+typedef HRESULT(CALLBACK* LPD3DENUMDEVICESCALLBACK)(GUID* guid, LPSTR description, LPSTR name, D3DDEVICEDESC* hal,
+                                                    D3DDEVICEDESC* hel, LPVOID context);
+
+struct IDirect3DDevice2 : IUnknown
+{
+    virtual HRESULT AddViewport(IDirect3DViewport2* viewport) = 0;
+    virtual HRESULT BeginScene() = 0;
+    virtual HRESULT DrawIndexedPrimitive(D3DPRIMITIVETYPE type, D3DVERTEXTYPE vertexType, LPVOID vertices,
+                                         DWORD vertexCount, WORD* indices, DWORD indexCount, DWORD flags) = 0;
+    virtual HRESULT DrawPrimitive(D3DPRIMITIVETYPE type, D3DVERTEXTYPE vertexType, LPVOID vertices, DWORD vertexCount,
+                                  DWORD flags) = 0;
+    virtual HRESULT EndScene() = 0;
+    virtual HRESULT EnumTextureFormats(LPD3DENUMTEXTUREFORMATSCALLBACK callback, LPVOID context) = 0;
+    virtual HRESULT GetCaps(D3DDEVICEDESC* hal, D3DDEVICEDESC* hel) = 0;
+    virtual HRESULT GetRenderState(D3DRENDERSTATETYPE state, DWORD* value) = 0;
+    virtual HRESULT SetCurrentViewport(IDirect3DViewport2* viewport) = 0;
+    virtual HRESULT SetLightState(D3DLIGHTSTATETYPE state, DWORD value) = 0;
+    virtual HRESULT SetRenderState(D3DRENDERSTATETYPE state, DWORD value) = 0;
+    virtual HRESULT SetTransform(D3DTRANSFORMSTATETYPE state, D3DMATRIX* matrix) = 0;
+};
+
+struct IDirect3D2 : IUnknown
+{
+    virtual HRESULT CreateDevice(const GUID& guid, IDirectDrawSurface* surface, IDirect3DDevice2** device) = 0;
+    virtual HRESULT CreateMaterial(IDirect3DMaterial2** material, IUnknown* outer) = 0;
+    virtual HRESULT CreateViewport(IDirect3DViewport2** viewport, IUnknown* outer) = 0;
+    virtual HRESULT EnumDevices(LPD3DENUMDEVICESCALLBACK callback, LPVOID context) = 0;
+};
+
+extern const GUID IID_IDirect3D2;
+extern const GUID IID_IDirect3DHALDevice;
+extern const GUID IID_IDirect3DRampDevice;
+extern const GUID IID_IDirect3DRGBDevice;
+extern const GUID IID_IDirect3DTexture2;
+
+#endif
