@@ -32,7 +32,7 @@ inline void SetObjectBits(int object, int bits)
     g_objects[object].m_unk0x18 |= bits;
 }
 
-inline void SetUnk0x64(int object, int value)
+inline void SetAlwaysHandled(int object, int value)
 {
     g_objects[object].m_unk0x64 = value;
 }
@@ -113,7 +113,7 @@ void MakeOpponents()
         SetObjectBits(object, 3);
         connectedTypes->AddParts(object, name, HandlePart);
         InitWheels(type, object);
-        SetUnk0x64(object, 1);
+        SetAlwaysHandled(object, 1);
         g_aiRecords[i].m_object = object;
         g_aiRecords[i].m_car = car;
         g_racers[i].m_object = object;

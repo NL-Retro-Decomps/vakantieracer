@@ -17,11 +17,11 @@ public:
     void SetName(const std::string& name);
     bool SetType(int type);
     void SetOffset(const Vector3& offset);
-    void SetUnk0x20(int value);
+    void SetDamageLimit(int value);
     std::string* GetName();
     int GetType();
     Vector3 GetOffset();
-    int GetUnk0x20();
+    int GetDamageLimit();
 
     int m_type; // -1 when the entry is free
     std::string m_name;
@@ -37,11 +37,11 @@ public:
 
     void SetName(int index, const std::string& name);
     void SetOffset(int index, const Vector3& offset);
-    void SetUnk0x20(int index, int value);
+    void SetDamageLimit(int index, int value);
     std::string* GetName(int index);
     int GetType(int index);
     Vector3 GetOffset(int index);
-    int GetUnk0x20(int index);
+    int GetDamageLimit(int index);
     bool IsUsed(int index);
     bool ReadTypes();
     void AddPart(int object, int index, int (*handler)(int));         // 0x0041a7e0

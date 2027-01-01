@@ -197,7 +197,7 @@ int RemoveWay(int index)
 
 // The check never fails: no number is both too high and too low.
 // FUNCTION: SPEL 0x00413c20
-int GetWayUnk0x08(int index)
+int GetWayWaypoint(int index)
 {
     if (index >= WAY_COUNT && index < 0)
         return -1;
