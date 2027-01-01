@@ -31,6 +31,18 @@ int g_skyType = 0;
 // GLOBAL: SPEL 0x0051a7c4
 int g_isSkyMade = 0;
 
+// SYNTHETIC: SPEL 0x0042a910
+// $CRT_CPP_Initializer
+
+// SYNTHETIC: SPEL 0x0042a920
+// $CRT_CPP_Initializer
+
+// SYNTHETIC: SPEL 0x0042a930
+// $CRT_CPP_Initializer
+
+// SYNTHETIC: SPEL 0x0042a940
+// $CRT_CPP_Initializer
+
 // SYNTHETIC: SPEL 0x0042ae20
 // $CRT_CPP_Initializer
 
