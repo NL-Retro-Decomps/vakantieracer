@@ -27,13 +27,19 @@ inline std::string GetConditionName(int condition)
     }
 }
 
+// Write only gets the code of the original with a function for this, as the other two enums have.
+inline void WriteCondition(std::ostream& out, int condition)
+{
+    out.put(condition);
+}
+
 // FUNCTION: SPEL 0x004ae520
 void JumpInstruction::Write(std::ostream& out) const
 {
     ScriptInstruction::Write(out);
-    PutByte(out, m_condition);
-    WriteByte(out, m_operator);
-    WriteByte(out, m_type);
+    WriteCondition(out, m_condition);
+    WriteOperator(out, m_operator);
+    WriteType(out, m_type);
     WriteInt(out, m_target);
 }
 
@@ -42,8 +48,8 @@ void JumpInstruction::Read(std::istream& in, ScriptLinks& links)
 {
     ScriptInstruction::Read(in, links);
     m_condition = in.get();
-    ReadByte(in, m_operator);
-    ReadByte(in, (int&)m_type);
+    ReadOperator(in, m_operator);
+    ReadType(in, m_type);
     ReadInt(in, m_target);
 }
 

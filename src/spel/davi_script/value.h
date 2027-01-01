@@ -15,6 +15,10 @@ enum ScriptType
     SCRIPT_VOID
 };
 
+// variable_type.cpp has these. The code is that of WriteOperator and ReadOperator, and the linker kept only those.
+void WriteType(std::ostream& out, ScriptType type);
+void ReadType(std::istream& in, ScriptType& type);
+
 class ScriptValue
 {
 public:

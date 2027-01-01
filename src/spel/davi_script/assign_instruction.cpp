@@ -28,7 +28,7 @@ void AssignInstruction::Describe(std::string& operation, std::string& operands) 
 void AssignInstruction::Write(std::ostream& out) const
 {
     ScriptInstruction::Write(out);
-    WriteByte(out, m_operator);
+    WriteOperator(out, m_operator);
     m_value.Write(out);
     WriteLink(out, m_variable);
 }
@@ -37,7 +37,7 @@ void AssignInstruction::Write(std::ostream& out) const
 void AssignInstruction::Read(std::istream& in, ScriptLinks& links)
 {
     ScriptInstruction::Read(in, links);
-    ReadByte(in, m_operator);
+    ReadOperator(in, m_operator);
     m_value.Read(in);
     ReadLink(in, (ScriptSymbol**)&m_variable, links);
 }
@@ -46,7 +46,7 @@ void AssignInstruction::Read(std::istream& in, ScriptLinks& links)
 AssignInstruction::AssignInstruction(std::istream& in, ScriptLinks& links) : ScriptInstruction(OPCODE_ASSIGN)
 {
     ScriptInstruction::Read(in, links);
-    ReadByte(in, m_operator);
+    ReadOperator(in, m_operator);
     m_value.Read(in);
     ReadLink(in, (ScriptSymbol**)&m_variable, links);
 }

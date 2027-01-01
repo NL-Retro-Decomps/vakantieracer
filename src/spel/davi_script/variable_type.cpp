@@ -47,6 +47,18 @@ std::string GetTypeName(ScriptType type)
     }
 }
 
+// That this file has the next two is a guess: Read and Write below have a copy of their code, and every other file calls
+// them. The linker kept WriteOperator and ReadOperator (binary_instruction.cpp), which are the same.
+void WriteType(std::ostream& out, ScriptType type)
+{
+    out.put(type);
+}
+
+void ReadType(std::istream& in, ScriptType& type)
+{
+    type = (ScriptType)in.get();
+}
+
 // FUNCTION: SPEL 0x004a8b90
 std::string ScriptVariableType::GetName() const
 {
@@ -67,14 +79,14 @@ std::string ScriptVariableType::GetName() const
 // FUNCTION: SPEL 0x004a8d30
 void ScriptVariableType::Read(std::istream& in, ScriptLinks& links)
 {
-    m_base = (ScriptType)in.get();
+    ReadType(in, m_base);
     ReadLink(in, &m_class, links);
 }
 
 // FUNCTION: SPEL 0x004a8d60
 void ScriptVariableType::Write(std::ostream& out) const
 {
-    PutByte(out, m_base);
+    WriteType(out, m_base);
     WriteLink(out, m_class);
 }
 

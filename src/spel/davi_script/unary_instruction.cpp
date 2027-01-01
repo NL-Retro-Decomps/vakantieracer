@@ -27,14 +27,20 @@ inline std::string GetUnaryOperatorName(int operation)
     }
 }
 
+// Write only gets the code of the original with a function for this, as the other two enums have.
+inline void WriteUnaryOperator(std::ostream& out, int operation)
+{
+    out.put(operation);
+}
+
 // BinaryInstruction has the same Write and Read. The linker kept these for both classes, so the other
 // two are only declared.
 // FUNCTION: SPEL 0x004af7f0
 void UnaryInstruction::Write(std::ostream& out) const
 {
     ScriptInstruction::Write(out);
-    PutByte(out, m_operator);
-    WriteByte(out, m_type);
+    WriteUnaryOperator(out, m_operator);
+    WriteType(out, m_type);
 }
 
 // FUNCTION: SPEL 0x004af820
@@ -42,7 +48,7 @@ void UnaryInstruction::Read(std::istream& in, ScriptLinks& links)
 {
     ScriptInstruction::Read(in, links);
     m_operator = in.get();
-    ReadByte(in, (int&)m_type);
+    ReadType(in, m_type);
 }
 
 // FUNCTION: SPEL 0x004af850

@@ -20,14 +20,6 @@ short ReadShort(std::istream& in);                             // 0x004a4c70
 void ReadDouble(std::istream& in, double& value);              // 0x004a4c90
 std::string FormatArguments(const char** format);              // 0x004a4cb0
 std::string FormatScriptText(const char* format, ...);         // 0x004a4db0
-void WriteByte(std::ostream& out, int value);                  // 0x004afd80
-void ReadByte(std::istream& in, int& value);                   // 0x004afd90
-
-// The same as WriteByte, for the places where the original has the code itself and not a call.
-inline void PutByte(std::ostream& out, int value)
-{
-    out.put(value);
-}
 
 // Used instead of the operator of <string>: the original prints a string as a const char*.
 inline std::ostream& operator<<(std::ostream& out, const std::string& text)

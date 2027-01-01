@@ -29,3 +29,6 @@ void PushVariableInstruction::Write(std::ostream& out) const
     ScriptInstruction::Write(out);
     WriteLink(out, m_variable);
 }
+
+// SYNTHETIC: SPEL 0x004b0620
+// $CRT_CPP_Initializer
