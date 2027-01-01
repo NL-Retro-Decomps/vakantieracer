@@ -110,25 +110,25 @@ struct Object
     // Take a part of a speed away, in proportion to the time of the frame.
     void SlowDown(float factor)
     {
-        float time = g_timing.GetUnk0x0c();
+        float time = g_timing.GetElapsed();
         m_speed -= time * m_speed * factor;
     }
 
     void SlowSideways(float factor)
     {
-        float time = g_timing.GetUnk0x0c();
+        float time = g_timing.GetElapsed();
         m_sideSpeed -= time * m_sideSpeed * factor;
     }
 
     void SlowTurn(float factor)
     {
-        float time = g_timing.GetUnk0x0c();
+        float time = g_timing.GetElapsed();
         m_turnSpeed -= time * m_turnSpeed * factor;
     }
 
     void TurnUp(float acceleration)
     {
-        float time = g_timing.GetUnk0x0c();
+        float time = g_timing.GetElapsed();
         m_pitchSpeed += time * acceleration;
     }
 

@@ -83,7 +83,7 @@ void COverlayRequestors::Init()
 // FUNCTION: SPEL 0x0046f090
 void COverlayRequestors::FadeIn()
 {
-    float progress = (g_timing.GetUnk0x08() - m_fadeStart) / m_fadeTime;
+    float progress = (g_timing.GetTime() - m_fadeStart) / m_fadeTime;
     if (progress < 0.0f)
         progress = 0.0f;
     else if (progress > 1.0f)
@@ -92,7 +92,7 @@ void COverlayRequestors::FadeIn()
     m_frozenFrame->SetVisible(true);
     if (!AreRacersFrozen())
     {
-        m_fadeStart = g_timing.GetUnk0x08();
+        m_fadeStart = g_timing.GetTime();
         m_fadeState = FADE_OUT;
     }
 }
@@ -100,7 +100,7 @@ void COverlayRequestors::FadeIn()
 // FUNCTION: SPEL 0x0046f140
 void COverlayRequestors::FadeOut()
 {
-    float progress = (g_timing.GetUnk0x08() - m_fadeStart) / m_fadeTime;
+    float progress = (g_timing.GetTime() - m_fadeStart) / m_fadeTime;
     if (progress < 0.0f)
         progress = 0.0f;
     else if (progress > 1.0f)
@@ -115,7 +115,7 @@ void COverlayRequestors::FadeOut()
 void COverlayRequestors::StartFade()
 {
     m_fadeState = FADE_IN;
-    m_fadeStart = g_timing.GetUnk0x08();
+    m_fadeStart = g_timing.GetTime();
 }
 
 // FUNCTION: SPEL 0x0046f210
@@ -145,12 +145,12 @@ void COverlayRequestors::UpdateGameText()
 {
     if (g_message != -1)
     {
-        m_gameTextStart = g_timing.GetUnk0x08();
+        m_gameTextStart = g_timing.GetTime();
         m_message = g_message;
         g_message = -1;
         m_gameText->SetText(GET_TEXT(m_message));
     }
-    float time = g_timing.GetUnk0x08() - m_gameTextStart;
+    float time = g_timing.GetTime() - m_gameTextStart;
     if (time < GAME_TEXT_TIME && m_message != -1)
     {
         int color = m_gameText->GetColor().m_value;
@@ -202,8 +202,8 @@ void COverlayRequestors::ShowState(int state)
         break;
     }
     UpdateFrozenFrame();
-    float time = g_timing.GetUnk0x08();
-    float fraction = time - (int)g_timing.GetUnk0x08();
+    float time = g_timing.GetTime();
+    float fraction = time - (int)g_timing.GetTime();
     if (!IsOnOwnSide(g_playerObject))
     {
         if (fraction > 0.4f)

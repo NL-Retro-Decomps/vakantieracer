@@ -330,7 +330,7 @@ ScriptValue GetSin(ScriptArgs* arguments)
 {
     float speed = (float)arguments->Get(0).GetDouble();
     float height = (float)arguments->Get(1).GetDouble();
-    return Sine(g_timing.GetUnk0x08() * g_sineScale * speed) * height;
+    return Sine(g_timing.GetTime() * g_sineScale * speed) * height;
 }
 
 // FUNCTION: SPEL 0x0045b620
@@ -354,7 +354,7 @@ ScriptValue PrintText(ScriptArgs* arguments)
 ScriptValue PerSecToPerFrame(ScriptArgs* arguments)
 {
     float value = (float)arguments->Get(0).GetDouble();
-    return value * (1.0f * g_timing.GetUnk0x0c());
+    return value * (1.0f * g_timing.GetElapsed());
 }
 
 // FUNCTION: SPEL 0x0045b800

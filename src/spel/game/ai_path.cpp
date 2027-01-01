@@ -759,7 +759,7 @@ void WaitForTarget(int record)
         }
         else
         {
-            g_aiRecords[record].m_stateTime += g_timing.GetUnk0x0c();
+            g_aiRecords[record].m_stateTime += g_timing.GetElapsed();
         }
     }
 }
@@ -789,7 +789,7 @@ void FollowWayOfTarget(int record)
         g_aiRecords[record].m_unk0x8c = 0.0f;
         g_aiRecords[record].m_waypoint = old;
     }
-    g_aiRecords[record].m_unk0x58 += g_timing.GetUnk0x0c();
+    g_aiRecords[record].m_unk0x58 += g_timing.GetElapsed();
     RemoveWay(way);
 }
 
@@ -798,7 +798,7 @@ void FollowWayOfTarget(int record)
 void RollToStop(int record)
 {
     g_aiRecords[record].m_unk0x94 = 1;
-    g_aiRecords[record].m_steer += g_timing.GetUnk0x0c() * 75.0f;
+    g_aiRecords[record].m_steer += g_timing.GetElapsed() * 75.0f;
     if (g_aiRecords[record].m_steer > 100.0f)
         g_aiRecords[record].m_steer = 100.0f;
     g_aiRecords[record].m_unk0x8c = 0.0f;
@@ -903,7 +903,7 @@ int GetWaypointDirection(int object, int waypoint)
 void RollAndTurn(int record)
 {
     g_aiRecords[record].m_unk0x94 = 1;
-    g_aiRecords[record].m_steer += g_timing.GetUnk0x0c() * 75.0f;
+    g_aiRecords[record].m_steer += g_timing.GetElapsed() * 75.0f;
     if (g_aiRecords[record].m_steer > 100.0f)
         g_aiRecords[record].m_steer = 100.0f;
     g_aiRecords[record].m_unk0x8c = 0.0f;

@@ -161,9 +161,9 @@ int Trailer::Handle()
             if (g_objects[m_puller].m_speed < 0.0f)
             {
                 if (angle > 1024.0f)
-                    g_objects[m_object].GetTurnSpeed().y -= D3DVAL(g_timing.GetUnk0x0c()) * (angle - 1024.0f) * 0.5f;
+                    g_objects[m_object].GetTurnSpeed().y -= D3DVAL(g_timing.GetElapsed()) * (angle - 1024.0f) * 0.5f;
                 if (angle < -1024.0f)
-                    g_objects[m_object].GetTurnSpeed().y += D3DVAL(g_timing.GetUnk0x0c()) * fabs(angle + 1024.0f) * 0.5;
+                    g_objects[m_object].GetTurnSpeed().y += D3DVAL(g_timing.GetElapsed()) * fabs(angle + 1024.0f) * 0.5;
                 Vector3 drag(0.0f, 0.0f, g_objects[m_puller].m_speed);
                 drag *= 2000.0f;
                 g_objects[m_puller].AddForce(-drag, m_pullerHitch);
@@ -171,10 +171,10 @@ int Trailer::Handle()
             else
             {
                 if (angle > 1024.0f)
-                    g_objects[m_object].GetTurnSpeed().y -= D3DVAL(g_timing.GetUnk0x0c()) * (angle - 1024.0f) * 0.05f;
+                    g_objects[m_object].GetTurnSpeed().y -= D3DVAL(g_timing.GetElapsed()) * (angle - 1024.0f) * 0.05f;
                 if (angle < -1024.0f)
                     g_objects[m_object].GetTurnSpeed().y +=
-                        D3DVAL(g_timing.GetUnk0x0c()) * fabs(angle + 1024.0f) * 0.05f;
+                        D3DVAL(g_timing.GetElapsed()) * fabs(angle + 1024.0f) * 0.05f;
             }
         }
         if (fabs(g_objects[m_object].m_speed) > 1.0 && m_puller == g_playerObject)
@@ -200,9 +200,9 @@ int Trailer::Handle()
     }
     else
     {
-        g_objects[m_object].GetVelocity().x -= D3DVAL(g_timing.GetUnk0x0c()) * g_objects[m_object].m_sideSpeed * 2.0f;
-        g_objects[m_object].GetVelocity().z -= D3DVAL(g_timing.GetUnk0x0c()) * g_objects[m_object].m_speed;
-        g_objects[m_object].GetTurnSpeed().y -= D3DVAL(g_timing.GetUnk0x0c()) * g_objects[m_object].m_turnSpeed * 5.0f;
+        g_objects[m_object].GetVelocity().x -= D3DVAL(g_timing.GetElapsed()) * g_objects[m_object].m_sideSpeed * 2.0f;
+        g_objects[m_object].GetVelocity().z -= D3DVAL(g_timing.GetElapsed()) * g_objects[m_object].m_speed;
+        g_objects[m_object].GetTurnSpeed().y -= D3DVAL(g_timing.GetElapsed()) * g_objects[m_object].m_turnSpeed * 5.0f;
         if (m_looseTime > 2.0f)
         {
             Snap(m_puller);
@@ -210,7 +210,7 @@ int Trailer::Handle()
             m_looseTime = 0.0f;
         }
         else
-            m_looseTime += g_timing.GetUnk0x0c();
+            m_looseTime += g_timing.GetElapsed();
     }
     if (!(g_objects[m_object].m_unk0x18 & 4))
         Pull();
@@ -330,13 +330,13 @@ void Trailer::Fade()
     {
         if (alpha > 128)
         {
-            alpha = (float)alpha - g_timing.GetUnk0x0c() * 128.0f;
+            alpha = (float)alpha - g_timing.GetElapsed() * 128.0f;
             if (alpha < 128)
                 alpha = 128;
         }
         else if (alpha < 128)
         {
-            alpha = alpha + g_timing.GetUnk0x0c() * 128.0f;
+            alpha = alpha + g_timing.GetElapsed() * 128.0f;
             if (alpha > 128)
                 alpha = 128;
         }
@@ -345,7 +345,7 @@ void Trailer::Fade()
     }
     else if (m_isHitched == true)
     {
-        alpha = alpha + g_timing.GetUnk0x0c() * 128.0f;
+        alpha = alpha + g_timing.GetElapsed() * 128.0f;
         if (alpha >= 255)
         {
             alpha = 255;
@@ -363,7 +363,7 @@ void Trailer::Fade()
         if (m_looseTime > 0.0f)
         {
             g_objects[m_object].m_unk0x3c = -1;
-            alpha = (float)alpha - g_timing.GetUnk0x0c() * 128.0f;
+            alpha = (float)alpha - g_timing.GetElapsed() * 128.0f;
             if (alpha < 0)
                 alpha = 0;
             g_objects[m_object].SetVertexColor(RGBA_MAKE(red, green, blue, alpha));

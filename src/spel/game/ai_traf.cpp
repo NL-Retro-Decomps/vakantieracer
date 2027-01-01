@@ -221,7 +221,7 @@ int IsWaypointFree(int waypoint, int object, int always)
     {
         if (rand() % 30)
             return 0;
-        if (1.0f / g_timing.GetUnk0x0c() < 14.5f)
+        if (1.0f / g_timing.GetElapsed() < 14.5f)
             return 0;
     }
     if (waypoint != -1)

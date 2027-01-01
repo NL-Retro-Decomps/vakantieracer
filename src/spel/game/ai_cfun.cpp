@@ -148,7 +148,7 @@ int IsRandomMoment(int record)
 {
     if (!g_racers[record].m_position && g_objects[g_aiRecords[record].m_object].m_speed >= 30.0f)
     {
-        float chance = g_timing.GetUnk0x0c() * 50.0f;
+        float chance = g_timing.GetElapsed() * 50.0f;
         if (rand() % 100 < chance && g_aiRecords[record].m_unk0x58 < 1.0f)
             return 1;
         g_aiRecords[record].m_unk0x58 = 0.0f;
@@ -221,7 +221,7 @@ int IsHoldOver(int record)
 {
     if (g_aiRecords[record].m_unk0x58 < 4.0f)
     {
-        g_aiRecords[record].m_unk0x58 += g_timing.GetUnk0x0c();
+        g_aiRecords[record].m_unk0x58 += g_timing.GetElapsed();
         return 0;
     }
     g_aiRecords[record].m_unk0x58 = 0.0f;
@@ -308,7 +308,7 @@ int GivesUp(int record)
         time = g_chaseTimeEasy;
     else
         time = g_chaseTimeHard;
-    g_aiRecords[record].m_unk0x58 += g_timing.GetUnk0x0c();
+    g_aiRecords[record].m_unk0x58 += g_timing.GetElapsed();
     if (g_aiRecords[record].m_unk0x58 > time)
     {
         g_aiRecords[record].m_unk0x58 = 0.0f;

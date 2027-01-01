@@ -68,7 +68,7 @@ void HandleLooking()
     Vector3 moved = position;
     D3DMATRIX rotation, turned;
     // Without use, also in the original.
-    g_timing.GetUnk0x0c();
+    g_timing.GetElapsed();
     float step = g_lookMoveStep;
     int angle = (int)g_lookTurnStep;
     if (IsKeyDown('I'))
@@ -120,8 +120,8 @@ void HandleLooking()
         g_cameras[number].SetMatrix(turned);
     }
     Vector3 movement = GetControls()->m_mouse.GetMovement();
-    movement.x = (g_timing.GetUnk0x0c() * 3000.0f) * movement.x;
-    movement.y = (g_timing.GetUnk0x0c() * 1400.0f) * movement.y;
+    movement.x = (g_timing.GetElapsed() * 3000.0f) * movement.x;
+    movement.y = (g_timing.GetElapsed() * 1400.0f) * movement.y;
     if (movement.x != 0.0f || movement.y != 0.0f)
     {
         D3DMATRIX pitch = RotateX((int)movement.y);

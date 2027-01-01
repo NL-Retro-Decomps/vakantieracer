@@ -2,7 +2,7 @@
 // names are ours, except init_sparks.
 //
 // D3DVAL, Direct3D's cast to a float, stands around some values, because the compiler only gives the
-// order of instructions of the original with it. The brackets around GetUnk0x0c in MakeSpark are there for
+// order of instructions of the original with it. The brackets around GetElapsed in MakeSpark are there for
 // the same reason.
 //
 // FatalError gets the path and the line of the original source, so they are written out here.
@@ -111,7 +111,7 @@ void MakeSpark(int index, Vector3 position, Vector3 speed)
     matrix._43 = rand() % 10 * 0.5f + position.z - 2.5f;
     g_sparks[CheckSparkIndex(index)].m_matrix = matrix;
     g_sparks[CheckSparkIndex(index)].m_isActive = 1;
-    g_sparks[CheckSparkIndex(index)].m_life = 2.5f / (g_timing.GetUnk0x0c());
+    g_sparks[CheckSparkIndex(index)].m_life = 2.5f / (g_timing.GetElapsed());
 
     speed *= D3DVAL(g_unk0x0054cffc * 3.0f);
     Vector3 start;

@@ -381,8 +381,8 @@ void HandleRaceCamera()
         if (g_raceCameras.m_numbers[g_cameraKind] != LOOK_CAMERA && !g_gameState && g_tweakMode)
         {
             Vector3 movement = GetControls()->m_mouse.GetMovement();
-            movement.x *= (g_timing.GetUnk0x0c() * 3000.0f);
-            movement.y *= ((g_timing.GetUnk0x0c()) * 1400.0f);
+            movement.x *= (g_timing.GetElapsed() * 3000.0f);
+            movement.y *= ((g_timing.GetElapsed()) * 1400.0f);
             Vector3 offset = g_cameras[g_raceCameras.m_numbers[g_cameraKind]].GetPositionLockOffset();
             float y = movement.y + offset.y;
             Vector3 turned;

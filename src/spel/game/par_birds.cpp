@@ -59,7 +59,7 @@ CEmitter* CreateBirdSystem(D3DMATRIX matrix, Vector3 velocity, Vector3 angle)
     direction.y = speed.y;
     direction.z = speed.z;
     NormalizeVector(&direction);
-    return new CBirdEmitter((int)(35.0f - g_timing.GetUnk0x0c() * (1.0f / 0.00325f)), matrix, speed, &direction);
+    return new CBirdEmitter((int)(35.0f - g_timing.GetElapsed() * (1.0f / 0.00325f)), matrix, speed, &direction);
 }
 
 // FUNCTION: SPEL 0x00442520

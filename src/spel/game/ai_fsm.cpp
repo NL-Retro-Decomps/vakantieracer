@@ -109,7 +109,7 @@ void ApplyRules(int record)
     if (record < OPPONENT_COUNT)
     {
         rules = g_opponentRules;
-        g_aiRecords[record].m_unk0x68 += g_timing.GetUnk0x0c();
+        g_aiRecords[record].m_unk0x68 += g_timing.GetElapsed();
     }
     else
     {
@@ -180,14 +180,14 @@ inline bool IsChasing(int record, int target)
 }
 
 // The time since the last chase of an opponent, or of the player when racer is -1. It counts from 1.
-inline float GetUnk0x68(int racer)
+inline float GetTimeSinceChase(int racer)
 {
     if (racer == -1)
         return g_unk0x0054d050;
     return g_aiRecords[racer].m_unk0x68;
 }
 
-inline void SetUnk0x68(int racer, float value)
+inline void SetTimeSinceChase(int racer, float value)
 {
     if (racer == -1)
         g_unk0x0054d050 = value;
@@ -220,8 +220,8 @@ int StartChase(int cop, int target)
     int racer = FindAiRecord(target);
     if (g_stages[g_stage].m_isCity == 1)
     {
-        float time = GetUnk0x68(racer);
-        float limit = g_timing.GetUnk0x0c() * 5000.0f;
+        float time = GetTimeSinceChase(racer);
+        float limit = g_timing.GetElapsed() * 5000.0f;
         if (rand() % (int)time * 200 > limit)
             return 0;
     }
@@ -247,7 +247,7 @@ int StartChase(int cop, int target)
             g_aiRecords[record].m_skill = 19.0f;
             if (target == g_playerObject)
                 g_copRadio.Say(1, g_playerObject);
-            SetUnk0x68(racer, 1.0f);
+            SetTimeSinceChase(racer, 1.0f);
             g_objects[cop].m_unk0x18 |= 3;
             g_objects[cop].m_isOpposite = g_objects[g_playerObject].m_isOpposite;
             SetSiren(cop, 1);

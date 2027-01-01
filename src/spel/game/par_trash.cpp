@@ -241,7 +241,7 @@ CEmitter* CreateTrashSystem(D3DMATRIX matrix, Vector3 velocity, Vector3 angle)
     direction.y = speed.y;
     direction.z = speed.z;
     NormalizeVector(&direction);
-    int count = (int)(35.0f - g_timing.GetUnk0x0c() * (1.0f / 0.00325f));
+    int count = (int)(35.0f - g_timing.GetElapsed() * (1.0f / 0.00325f));
     return new CTrashEmitter(count, matrix, speed, &direction);
 }
 

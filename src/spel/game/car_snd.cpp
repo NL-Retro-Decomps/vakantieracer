@@ -35,7 +35,7 @@ EngineSound::EngineSound()
     m_gearB.m_source = -1;
     m_stationarySource = -1;
     m_minimumRpm = 0;
-    float time = g_timing.GetUnk0x08();
+    float time = g_timing.GetTime();
     m_cylinderTime = time;
 }
 
@@ -285,7 +285,7 @@ void EngineSound::UpdateCylinders(int rpm, int gear)
     int pause = (int)((m_cylinders[gear].m_maximumPitch - m_cylinders[gear].m_minimumPitch) * ratio) +
                 m_cylinders[gear].m_minimumPitch;
     float seconds = pause * 0.001f;
-    if (g_timing.GetUnk0x08() - m_cylinderTime >= seconds)
+    if (g_timing.GetTime() - m_cylinderTime >= seconds)
     {
         int volume =
             (int)((m_cylinders[gear].m_maximumVolume - m_cylinders[gear].m_minimumVolume) * ratio) +
@@ -295,7 +295,7 @@ void EngineSound::UpdateCylinders(int rpm, int gear)
         CSndSource* sound = g_sndEngine.m_sources.Get(source);
         sound->Play(0);
         sound->SetVolume(volume);
-        m_cylinderTime = g_timing.GetUnk0x08();
+        m_cylinderTime = g_timing.GetTime();
     }
 }
 

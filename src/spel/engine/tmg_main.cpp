@@ -98,14 +98,14 @@ void Timing::Update()
 }
 
 // FUNCTION: SPEL 0x004777e0
-float Timing::GetUnk0x08()
+float Timing::GetTime()
 {
     return m_time;
 }
 
 // Zero and everything above 0.1 second count as 0.1.
 // FUNCTION: SPEL 0x004777f0
-float Timing::GetUnk0x0c()
+float Timing::GetElapsed()
 {
     if (m_elapsed == 0.0f)
         return 0.1f;

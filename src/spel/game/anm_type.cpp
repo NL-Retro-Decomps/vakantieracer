@@ -231,7 +231,7 @@ bool AnimTypes::Update(int object)
     }
     else
     {
-        m_objects[index].m_time += (int)(g_timing.GetUnk0x0c() * 1000.0f);
+        m_objects[index].m_time += (int)(g_timing.GetElapsed() * 1000.0f);
     }
     if (m_objects[index].m_frame >= m_types[animType].GetFrameCount() - 1)
         return true;

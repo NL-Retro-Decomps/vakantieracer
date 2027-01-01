@@ -403,9 +403,9 @@ int HandlePart(int object)
         damage = g_aiRecords[record].m_unk0x54;
     if (g_objects[object].m_unk0x44 == -1)
     {
-        g_objects[object].GetVelocity().y += ((g_timing.GetUnk0x0c()) * LOOSE_FALL);
+        g_objects[object].GetVelocity().y += ((g_timing.GetElapsed()) * LOOSE_FALL);
         float& y = g_objectTypes[g_objects[object].m_type].m_position.y;
-        y += g_timing.GetUnk0x0c() * g_objects[object].m_unk0xb4;
+        y += g_timing.GetElapsed() * g_objects[object].m_unk0xb4;
         int& place = g_objects[object].m_chunk;
         place = g_road.FindChunk(g_objects[object].m_chunk, g_objectTypes[g_objects[object].m_type].m_position);
         chunk = g_objects[object].m_chunk;
@@ -416,7 +416,7 @@ int HandlePart(int object)
         if (LOOSE_SPIN_HEIGHT + height < g_objectTypes[g_objects[object].m_type].m_position.y)
             g_objects[object].GetTurnSpeed() = MakeVector(LOOSE_SPIN);
         else
-            g_objects[object].GetTurnSpeed() -= g_objects[object].GetTurnSpeed() * g_timing.GetUnk0x0c();
+            g_objects[object].GetTurnSpeed() -= g_objects[object].GetTurnSpeed() * g_timing.GetElapsed();
         if (height > g_objectTypes[g_objects[object].m_type].m_position.y)
         {
             g_objectTypes[g_objects[object].m_type].m_position.y = height;

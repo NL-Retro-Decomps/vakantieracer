@@ -10,8 +10,8 @@ public:
 
     void Start();
     void Update();
-    float GetUnk0x08(); // the time of the last update, in seconds
-    float GetUnk0x0c(); // the time of a frame, in seconds
+    float GetTime();    // the time of the last update, in seconds
+    float GetElapsed(); // the time of a frame, in seconds
     void Reset();
 
     int m_hasCounter;

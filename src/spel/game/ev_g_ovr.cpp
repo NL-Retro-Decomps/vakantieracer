@@ -181,7 +181,7 @@ void MakeFlyingText(FlyingText* text, const char* string, Font* font, int y, flo
     PrintInFont(screen, 0, 0, string);
     IDirectDrawSurface* surface = GetScreenSurface(screen);
     CopySurface(surface, text->m_surface, 0, 0, text->m_width, text->m_height, 0, 0, text->m_width, text->m_height, 8);
-    text->m_stepCount = (int)(seconds / g_timing.GetUnk0x0c());
+    text->m_stepCount = (int)(seconds / g_timing.GetElapsed());
     text->m_step = 0;
     if (strlen(string) >= sizeof(text->m_text))
         FatalError("%s (%d) String too long for gfx\n Length: %d", SOURCE, 283, strlen(string));
@@ -292,7 +292,7 @@ void InitGameOver()
         break;
     }
 
-    g_orbitSteps = (int)(8.0f / g_timing.GetUnk0x0c());
+    g_orbitSteps = (int)(8.0f / g_timing.GetElapsed());
     g_unk0x0051a110 = 0;
     Vector3 offset = g_cameras[g_raceCameras.m_numbers[g_cameraKind]].GetPositionLockOffset();
     g_orbitOffset = offset;

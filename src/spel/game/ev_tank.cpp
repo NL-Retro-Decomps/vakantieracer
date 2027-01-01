@@ -94,7 +94,7 @@ void InitTank()
     g_cameras[camera].LockPosition(type, offset);
 
     g_tank.m_distance = (float)sqrt(offset.x * offset.x + offset.z * offset.z);
-    g_tank.m_pointCount = (int)(2.0f / g_timing.GetUnk0x0c());
+    g_tank.m_pointCount = (int)(2.0f / g_timing.GetElapsed());
     g_tank.m_angleStep = (float)(1800 / g_tank.m_pointCount);
     if (g_objects[g_playerObject].m_unk0x34 > g_objects[g_playerObject].m_chunk)
         g_tank.m_angleStep = -g_tank.m_angleStep;

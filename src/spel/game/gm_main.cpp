@@ -196,7 +196,7 @@ void AdaptVisibleChunks()
     if (g_gameState == 0)
     {
         int minimum = g_unk0x0054cbc2 ? 25 : 15;
-        if (1.0f / g_timing.GetUnk0x0c() < 10.0f && g_visibleChunks > minimum)
+        if (1.0f / g_timing.GetElapsed() < 10.0f && g_visibleChunks > minimum)
             g_visibleChunks--;
     }
 }
@@ -216,7 +216,7 @@ void handle_game()
     Log("calling -> handle_game_cameras()\n");
     HandleRaceCamera();
     UpdateListener();
-    UpdateParticleSystems(g_timing.GetUnk0x0c(), g_objectTypes[g_objects[g_playerObject].m_type].m_matrix);
+    UpdateParticleSystems(g_timing.GetElapsed(), g_objectTypes[g_objects[g_playerObject].m_type].m_matrix);
     UpdateSlipping();
     MakeSkidMark(g_playerObject, g_skid);
     Log("calling -> check_game_keys()\n");
@@ -424,7 +424,7 @@ void render_game()
         FatalError(" %s(%d) : D3DError End Scene : %s\n", SOURCE, 797, GetDirect3DError(error));
     if (g_tweakMode && IsKeyDown(VK_F12))
     {
-        PrintText(GetRenderfocus(), 10, 80, "frameRate: %f Real: %f", 1.0f / g_timing.GetUnk0x0c(),
+        PrintText(GetRenderfocus(), 10, 80, "frameRate: %f Real: %f", 1.0f / g_timing.GetElapsed(),
                   g_timing.m_elapsed <= 0.0f ? 0.0f : 1.0f / g_timing.m_elapsed);
         PrintText(GetRenderfocus(), 10, 100, "vchunks: %d", g_visibleChunks);
         PrintText(GetRenderfocus(), 10, 120, "road tris/verts: [%d]/[%d]", g_road.m_drawnTriangleCount,

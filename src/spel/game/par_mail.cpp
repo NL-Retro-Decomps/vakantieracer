@@ -54,7 +54,7 @@ CEmitter* CreateMailSystem(D3DMATRIX matrix, Vector3 velocity, Vector3 angle)
     direction.y = speed.y;
     direction.z = speed.z;
     NormalizeVector(&direction);
-    return new CMailEmitter((int)(40.0f - g_timing.GetUnk0x0c() * (1.0f / 0.00325f)), matrix, speed, &direction);
+    return new CMailEmitter((int)(40.0f - g_timing.GetElapsed() * (1.0f / 0.00325f)), matrix, speed, &direction);
 }
 
 // FUNCTION: SPEL 0x00445bd0

@@ -148,7 +148,7 @@ int UpdateTrafficPath(PathState* state)
             int list = g_animSystem.Find(vehicle.m_model.c_str());
             g_objectTypes[g_objects[state->m_object].m_type].m_list = list;
             float time = rand() % 5 + 5.0f;
-            state->m_stepCount = (int)(time / g_timing.GetUnk0x0c());
+            state->m_stepCount = (int)(time / g_timing.GetElapsed());
             RoundSteps(state);
             state->m_step = 0;
         }

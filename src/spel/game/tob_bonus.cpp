@@ -34,7 +34,7 @@ float g_fieldOfViewDelay = 1.0f;
 // The operator [] of the array is needed for the match, here and where the time is set.
 inline float GetTimeSincePickup(int object)
 {
-    return g_timing.GetUnk0x08() - g_objectArray[object].m_pickupTime;
+    return g_timing.GetTime() - g_objectArray[object].m_pickupTime;
 }
 
 // The name is that of the bonus in the script. Here the operator is needed as well.
@@ -42,7 +42,7 @@ inline float GetTimeSincePickup(int object)
 int InitBonus(int object, const char* name)
 {
     g_objectArray[object].SetName(name);
-    g_objectArray[object].m_pickupTime = g_timing.GetUnk0x08();
+    g_objectArray[object].m_pickupTime = g_timing.GetTime();
     g_objectArray[object].m_respawnTime = -1.0f;
     g_objectArray[object].m_fadeOutTime = 1.0f;
     g_objectArray[object].m_hasEffect = 0.0f;
@@ -76,7 +76,7 @@ int HandleBonus(int object)
         break;
     case 1:
         g_bonusScript.CallPickup(object, g_objects[object].GetName());
-        g_objectArray[object].m_pickupTime = g_timing.GetUnk0x08();
+        g_objectArray[object].m_pickupTime = g_timing.GetTime();
         g_objects[object].m_hasEffect = 1.0f;
         g_objects[object].m_state = 2;
         break;
@@ -183,7 +183,7 @@ void UpdateBonusEffects()
     UpdateFastForward();
     if (g_wantedFieldOfView != g_unk0x0054cc62)
     {
-        g_unk0x0054cc62 += g_timing.GetUnk0x0c() * (g_wantedFieldOfView - g_unk0x0054cc62) / g_fieldOfViewDelay;
+        g_unk0x0054cc62 += g_timing.GetElapsed() * (g_wantedFieldOfView - g_unk0x0054cc62) / g_fieldOfViewDelay;
         g_d3dDevice.SetProjection(GetProjectionMatrix(0.5f / g_unk0x0054cc62, 12500.0f, PI * g_unk0x0054cc62));
     }
 }

@@ -187,7 +187,7 @@ void StartCloud(int index, Vector3 position, Vector3 speed)
     matrix._43 = position.z;
     g_cloudTable[CheckCloudIndex(index)].m_matrix = matrix;
     g_cloudTable[CheckCloudIndex(index)].m_isActive = 1;
-    g_cloudTable[CheckCloudIndex(index)].m_life = 4.0f / g_timing.GetUnk0x0c();
+    g_cloudTable[CheckCloudIndex(index)].m_life = 4.0f / g_timing.GetElapsed();
     g_cloudTable[CheckCloudIndex(index)].m_age = rand() % 3;
     float x = ((rand() / 32767.0f * 0.25f + 0.75f) * speed.x);
     float z = D3DVAL((rand() / 32767.0f * 0.25f + 0.75f) * speed.z);
@@ -202,9 +202,9 @@ void StartCloud(int index, Vector3 position, Vector3 speed)
 // FUNCTION: SPEL 0x004335e0
 int IsCloudTime()
 {
-    if (g_timing.GetUnk0x08() - g_lastCloudTime < 0.1f)
+    if (g_timing.GetTime() - g_lastCloudTime < 0.1f)
         return 0;
-    g_lastCloudTime = g_timing.GetUnk0x08();
+    g_lastCloudTime = g_timing.GetTime();
     return 1;
 }
 
@@ -234,7 +234,7 @@ void MakeClouds(Vector3 position, Vector3 speed)
 {
     if (!g_clouds)
         return;
-    if (1.0f / g_timing.GetUnk0x0c() < 12.0f)
+    if (1.0f / g_timing.GetElapsed() < 12.0f)
         return;
     for (int i = 0; i < 1; i++)
     {
@@ -314,7 +314,7 @@ void init_clouds()
     InitDefaultCloud();
     ResetClouds();
     g_cloudTexture = g_animSystem.FindTexture("S_SFX.PCX");
-    g_lastCloudTime = g_timing.GetUnk0x08();
+    g_lastCloudTime = g_timing.GetTime();
 }
 
 // FUNCTION: SPEL 0x00433970
@@ -355,7 +355,7 @@ void DrawClouds()
 {
     if (!g_clouds)
         return;
-    if (1.0f / g_timing.GetUnk0x0c() < 10.0f)
+    if (1.0f / g_timing.GetElapsed() < 10.0f)
     {
         DeleteClouds();
         return;
