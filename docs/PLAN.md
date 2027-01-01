@@ -4,23 +4,29 @@ Where the project stands and what is next. History is in git.
 
 ## State
 
-- **`VRacer.exe`:** finished. Its six functions and its variables match.
-- **`spel.dat`:** nearly all functions match. `data/matched.txt` lists the ones that do.
-- **`Menu.exe`:** the compiler and its settings are known, the functions are listed by unit, and all of them match.
+**Every function that counts matches, in all three programs: 4,793 functions, 836,692 bytes.** The tag `1.0-matching` (1 January 2027) marks it, and `data/matched.txt` lists them.
+
+- **`VRacer.exe`:** 6 functions.
+- **`spel.dat`:** 4,079 functions.
+- **`Menu.exe`:** 708 functions, in 69 units.
 - **CI:** our own server builds and compares every pull request ([CI.md](CI.md)).
 - **The site:** progress, scoreboard and claims at [vakantieracer.retrodecomps.nl](https://vakantieracer.retrodecomps.nl), updated by every build of `main`.
 - **Port:** not started.
-- **Research:** the driving, the race, the AI racers, the police, the traffic, the trailers and the file formats are described in `docs/reference/`, so much of `spel.dat` can be named while it is being matched.
+- **Research:** the driving, the race, the AI racers, the police, the traffic, the trailers and the file formats are described in `docs/reference/`, which helps to name what is in `src/`.
+
+A match says that our source compiles to the same code. It does not say that the original source looked like ours: most names are ours, and where the form is a guess a comment says so. The programs that we build are not compared as a whole.
 
 ## What is left
 
-1. **`spel.dat`:** the last functions. `tools/starters.py --all` lists them. A2 Racer II's source helps for the files that both games have; it was built with Visual C++ 5.0, so expect differences.
-2. **`Menu.exe`**, below.
-3. **The port.**
+1. **Keep it at 100%.** CI fails when a function gets worse.
+2. **Link `spel.dat` completely.** Six methods of the script engine are declared but not written, because the original's linker kept one copy of equal functions: `Read` and `Write` of `BinaryInstruction`, `Set` and `Pop` of `ScriptConstant`, `CallInstruction::Write` and `PushVariableInstruction::Read`. The build links with `/FORCE:UNRESOLVED` until they are there.
+3. **Names.** Replace `g_unk0x…` and `m_unk0x…` by what the variable does, where the code or a capture shows it.
+4. **The questions** in [open-questions.md](research/open-questions.md), and those about `Menu.exe` below.
+5. **The port.**
 
 ## Menu.exe
 
-`data/menu.csv` has 708 functions to write, in 69 units. What helps:
+What helps to read it:
 
 - The optimizer was off, so the code follows the source line by line.
 - The program keeps the names of classes and of event handlers. `tools/delphi/disasm.py UNIT` shows a unit with its classes and all names that are known.
