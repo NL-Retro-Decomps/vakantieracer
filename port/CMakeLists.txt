@@ -148,7 +148,7 @@ endif()
 
 # What stands in for Windows and DirectX.
 add_library(platform STATIC platform/direct3d.cpp platform/directdraw.cpp platform/directinput.cpp
-    platform/directsound.cpp platform/files.cpp platform/renderer.cpp platform/settings.cpp platform/window.cpp
+    platform/directsound.cpp platform/files.cpp platform/mixer.cpp platform/renderer.cpp platform/settings.cpp platform/window.cpp
     platform/windows.cpp)
 target_include_directories(platform PUBLIC compat/linux)
 target_compile_options(platform PRIVATE -Wall)

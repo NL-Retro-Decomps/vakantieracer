@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <windows.h>
 
+#include "mixer.h"
 #include "port.h"
 #include "renderer.h"
 
@@ -96,7 +97,10 @@ ATOM RegisterClass(const WNDCLASS* windowClass)
 static void OpenWindow()
 {
     if (g_isHidden)
+    {
         SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+        SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "dummy");
+    }
     SDL_SetAppMetadata("Vakantie Racer", NULL, NULL);
     if (!SDL_Init(SDL_INIT_VIDEO))
     {
@@ -111,6 +115,7 @@ static void OpenWindow()
 
 void PortCloseWindow()
 {
+    PortStopSound();
     PortStopRenderer();
     SDL_DestroyWindow(g_window);
     g_window = NULL;
@@ -315,6 +320,8 @@ static void HandleEvents()
             g_isClosing = true;
             PostMessage(THE_WINDOW, WM_CLOSE, 0, 0);
         }
+        else if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST || event.type == SDL_EVENT_WINDOW_FOCUS_GAINED)
+            PortMuteSound(event.type == SDL_EVENT_WINDOW_FOCUS_LOST);
         else if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat)
         {
             if (event.key.scancode == SDL_SCANCODE_RETURN && event.key.mod & SDL_KMOD_ALT)

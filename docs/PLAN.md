@@ -41,7 +41,7 @@ The steps:
 1. **Done:** everything compiles.
 2. **Done:** it starts, reads the game's files and settings, and writes the same log as the original until the race begins, without a picture ([how that was compared](../port/README.md#compare-with-the-original)).
 3. **Done:** the picture and the keys. Every stage can be driven on.
-4. The sound, and a whole race on every stage, compared with the original.
+4. **Done:** the sound, and a whole race on every stage ([what was compared with the original](../port/README.md#compare-with-the-original)).
 5. The menu. `Menu.exe` is Delphi. To decide when the race works: write it again in C++, which also suits a browser, or build `src/menu` with Free Pascal.
 6. Windows and the browser.
 

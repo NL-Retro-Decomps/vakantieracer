@@ -14,7 +14,7 @@ void PortSetFrameLimit(int count);
 // Saves the last of those pictures in this file, a BMP.
 void PortSetScreenshot(const std::string& path);
 
-// Draws without a window, for tests.
+// Draws without a window and plays without being heard, for tests.
 void PortHideWindow();
 
 // Holds a key the whole race, by its name in SDL ("Up"), for tests. False when there is no such key.
@@ -26,7 +26,10 @@ const char* PortCountFrame();
 // Pixels are red, green, blue and alpha, a byte each.
 void PortSavePicture(const char* path, int width, int height, const unsigned char* pixels);
 
-// Closes the window.
+// Plays on without being heard, as DirectSound does when another window is in front.
+void PortMuteSound(bool isMuted);
+
+// Closes the window and the sound.
 void PortCloseWindow();
 
 // The keys for DirectInput: 256 bytes, by DIK code, 0x80 for a key that is down.
