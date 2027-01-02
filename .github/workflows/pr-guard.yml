@@ -47,7 +47,7 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      - uses: NL-Retro-Decomps/.github/actions/guard@aad541518122312ddc3a423116c6374cff6e5112
+      - uses: NL-Retro-Decomps/.github/actions/guard@08f281966bcfeecfcb524a1c8b9660dabede400c
         with:
           allowed: src/ docs/ data/spel_names.txt
           maintainers: ${{ vars.MAINTAINERS }}
@@ -64,7 +64,7 @@ jobs:
     permissions: {}
     steps:
       # Without the App's secrets nothing is approved.
-      - uses: NL-Retro-Decomps/.github/actions/approve@aad541518122312ddc3a423116c6374cff6e5112
+      - uses: NL-Retro-Decomps/.github/actions/approve@08f281966bcfeecfcb524a1c8b9660dabede400c
         with:
           client-id: ${{ secrets.APPROVER_APP_CLIENT_ID }}
           private-key: ${{ secrets.APPROVER_APP_KEY }}
