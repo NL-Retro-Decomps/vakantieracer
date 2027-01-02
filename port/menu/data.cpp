@@ -304,7 +304,7 @@ int ReadResolution()
 
 bool Player::Load(int number)
 {
-    std::string path = PortFindFile(GetPlayerFile(number).c_str());
+    fs::path path = PortFindFile(GetPlayerFile(number).c_str());
     std::ifstream file(path, std::ios::binary);
     PlayerReader reader;
     reader.m_data.assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
@@ -480,7 +480,7 @@ std::string FindKeyName(const std::vector<KeyName>& keys, int code)
 
 static fs::path GetSaveFolder()
 {
-    return fs::path(PortPathToWrite("menu.ini")).parent_path();
+    return PortPathToWrite("menu.ini").parent_path();
 }
 
 // The saved games in the folder, by number. prefix: "" or "b", for those to go back to.
@@ -490,11 +490,11 @@ static std::vector<std::pair<int, fs::path>> FindFiles(const fs::path& folder, c
     std::error_code error;
     for (fs::directory_iterator it(folder, error), end; !error && it != end; it.increment(error))
     {
-        std::string name = it->path().filename().string();
+        std::string name = it->path().filename().u8string();
         for (char& letter : name)
             letter = tolower((unsigned char) letter);
         std::string start = prefix + "savegame";
-        if (name.compare(0, start.size(), start) || it->path().extension().string().size() != 4 ||
+        if (name.compare(0, start.size(), start) || it->path().extension().u8string().size() != 4 ||
             name.compare(name.size() - 4, 4, ".rcr"))
             continue;
         std::string number = name.substr(start.size(), name.size() - 4 - start.size());
@@ -555,8 +555,8 @@ void ImportPlayers()
     std::error_code error;
     if (fs::exists(GetSaveFolder() / "menu.ini", error))
         return;
-    std::string raser = PortFindFile("static.ini");
-    fs::path folder = fs::path(raser).parent_path();
+    fs::path raser = PortFindFile("static.ini");
+    fs::path folder = raser.parent_path();
     CopyAll(folder, "", "");
 }
 

@@ -6,6 +6,13 @@
 
 #include <windows.h>
 
+// A number of DirectX. On Windows SDL brings its own copy of some of them, with the same name and value.
+#ifdef _WIN32
+#define PORT_GUID extern const __attribute__((selectany)) GUID
+#else
+#define PORT_GUID const GUID
+#endif
+
 // An object of DirectX: it counts its users, and goes away with the last one.
 template <class Interface>
 class Object : public Interface

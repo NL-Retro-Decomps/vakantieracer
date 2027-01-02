@@ -11,10 +11,19 @@
         "CMAKE_CXX_FLAGS_INIT": "-m32"
       },
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+    },
+    {
+      "name": "windows",
+      "displayName": "Windows, 32-bit, made on Linux with MinGW-w64",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/../build/port-windows",
+      "toolchainFile": "${sourceDir}/cmake/mingw.cmake",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
     }
   ],
   "buildPresets": [
-    { "name": "linux", "configurePreset": "linux" }
+    { "name": "linux", "configurePreset": "linux" },
+    { "name": "windows", "configurePreset": "windows" }
   ],
   "testPresets": [
     { "name": "linux", "configurePreset": "linux", "output": { "outputOnFailure": true } }

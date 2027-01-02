@@ -7,7 +7,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
-#include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <vector>
@@ -159,16 +158,21 @@ long filelength(int file)
 // The game only looks for one file at a time, by its name.
 long _findfirst(const char* pattern, _finddata_t* file)
 {
-    std::string path = PortFindFile(pattern);
+    std::filesystem::path path = PortFindFile(pattern);
+#ifdef _WIN32
+    struct _stat status;
+    if (path.empty() || _wstat(path.c_str(), &status))
+#else
     struct stat status;
     if (path.empty() || stat(path.c_str(), &status))
+#endif
         return -1;
     *file = {};
     file->attrib = _A_ARCH;
     file->time_create = file->time_write = status.st_mtime;
     file->time_access = status.st_atime;
     file->size = status.st_size;
-    snprintf(file->name, sizeof(file->name), "%s", path.substr(path.rfind('/') + 1).c_str());
+    snprintf(file->name, sizeof(file->name), "%s", path.filename().u8string().c_str());
     return 1;
 }
 
@@ -182,6 +186,7 @@ int _findclose(long search)
     return search == -1 ? -1 : 0;
 }
 
+#ifndef _WIN32 // there the C library is Microsoft's
 char* _itoa(int value, char* text, int base)
 {
     if (base == 10)
@@ -284,6 +289,7 @@ int _snprintf(char* text, size_t size, const char* format, ...)
     va_end(arguments);
     return length;
 }
+#endif
 
 // At most 1024 characters.
 int wsprintf(LPSTR text, LPCSTR format, ...)

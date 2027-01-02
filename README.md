@@ -33,7 +33,7 @@ It consists of three programs, and all three count:
 
 ## Play
 
-The port runs the whole game on Linux, from the menu to the results. Few people have played it yet, and the versions for Windows and the browser are still to come. It is made from the decompiled source: see [the plan](docs/PLAN.md#the-port).
+The port runs the whole game on Linux, from the menu to the results. Few people have played it yet. The Windows version works under Wine but nobody has tried it on a real Windows, and the version for the browser is still to come. It is made from the decompiled source: see [the plan](docs/PLAN.md#the-port).
 
 The original runs under Wine: [docs/reference/runtime-wine.md](docs/reference/runtime-wine.md).
 

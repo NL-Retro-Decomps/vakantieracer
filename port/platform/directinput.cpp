@@ -8,7 +8,7 @@
 #include "object.h"
 #include "port.h"
 
-const GUID IID_IDirectInputDevice2A = {0x5944e682, 0xc92e, 0x11cf, {0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
+PORT_GUID IID_IDirectInputDevice2A = {0x5944e682, 0xc92e, 0x11cf, {0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
 const DIDATAFORMAT c_dfDIJoystick = {sizeof(DIJOYSTATE)};
 const DIDATAFORMAT c_dfDIKeyboard = {256};
 const DIDATAFORMAT c_dfDIMouse = {sizeof(DIMOUSESTATE)};

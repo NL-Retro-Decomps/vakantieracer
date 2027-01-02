@@ -380,18 +380,25 @@ static void TestHelp()
     const Picture& picture = help.m_pictures[0];
     CHECK(picture.m_width == 2 && picture.Get(0, 0) == (SOLID | 0x202020) && picture.Get(1, 1) == (SOLID | 0x101010));
 
+    auto damageAll = [&file]() {
+        Damage(file, [](const Bytes& data) {
+            HelpFile damaged;
+            ReadHelpFile(data, damaged);
+        });
+    };
+#ifdef _WIN32
+    damageAll();
+#else
     // That says each time what is wrong, which is not for here.
     FILE* old = stderr;
     stderr = fopen("/dev/null", "w");
     if (stderr)
     {
-        Damage(file, [](const Bytes& data) {
-            HelpFile damaged;
-            ReadHelpFile(data, damaged);
-        });
+        damageAll();
         fclose(stderr);
     }
     stderr = old;
+#endif
 
     std::vector<HelpEntry> entries =
         ReadHelpContents(ToBytes(":Title X\r\n1 One\r\n2 Two=A_1@x.hlp\r\n:include y\r\n"));

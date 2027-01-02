@@ -6,12 +6,15 @@
 #ifndef PORT_WINDOWS_H
 #define PORT_WINDOWS_H
 
-// The part of Windows that the game's code uses, for systems without <windows.h>. The numbers are those of Windows.
+// The part of Windows that the game's code uses, for systems without <windows.h>. The port uses it on
+// Windows too, so that it is the same everywhere. The numbers are those of Windows.
 
 #include <math.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef int BOOL;
@@ -47,9 +50,14 @@ typedef void* HLOCAL;
 #define TRUE 1
 #define FALSE 0
 
+// On Windows the compiler and SDL have their own for these.
+#undef __stdcall
+#undef __fastcall
+#undef __cdecl
 #define __stdcall
 #define __fastcall
 #define __cdecl
+#undef WINAPI
 #define WINAPI
 #define CALLBACK
 
@@ -165,7 +173,7 @@ struct WNDCLASS
     LPCSTR lpszClassName;
 };
 
-struct MSG
+typedef struct tagMSG
 {
     HWND hwnd;
     UINT message;
@@ -173,7 +181,7 @@ struct MSG
     LPARAM lParam;
     DWORD time;
     POINT pt;
-};
+} MSG;
 
 #define WM_ACTIVATE 0x0006
 #define WM_DESTROY 0x0002
@@ -415,11 +423,18 @@ BOOL TextOut(HDC dc, int x, int y, LPCSTR text, int length);
 
 // Microsoft's names in the C library.
 
+#undef __max
+#undef __min
 #define __max(a, b) ((a) > (b) ? (a) : (b))
 #define __min(a, b) ((a) < (b) ? (a) : (b))
 
 int _access(const char* path, int mode);
 char* _getcwd(char* path, int size);
+int wsprintf(LPSTR text, LPCSTR format, ...);
+#define _strcmpi _stricmp
+#define strcmpi _stricmp
+#define stricmp _stricmp
+#ifndef _WIN32
 char* _itoa(int value, char* text, int base);
 void _makepath(char* path, const char* drive, const char* folder, const char* name, const char* extension);
 int _snprintf(char* text, size_t size, const char* format, ...);
@@ -428,9 +443,6 @@ int _stricmp(const char* a, const char* b);
 int _strnicmp(const char* a, const char* b, size_t count);
 char* _strupr(char* text);
 int _vsnprintf(char* text, size_t size, const char* format, va_list arguments);
-int wsprintf(LPSTR text, LPCSTR format, ...);
-#define _strcmpi _stricmp
-#define strcmpi _stricmp
-#define stricmp _stricmp
+#endif
 
 #endif

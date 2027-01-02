@@ -44,3 +44,45 @@ jobs:
       - run: cmake --preset linux
       - run: cmake --build --preset linux -j 4
       - run: ctest --preset linux
+
+  # Makes the Windows programs on Linux, as the README says.
+  windows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: port
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the compiler for Windows
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++-mingw-w64-i686-posix
+      - run: cmake --preset windows
+      - run: cmake --build --preset windows -j 4
+      # Only for the next job. There is nothing of the game in them.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-programs
+          path: build/port-windows/*.exe
+          if-no-files-found: error
+          retention-days: 1
+
+  # Runs them on a real Windows.
+  windows-tests:
+    needs: windows
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-programs
+      - run: ./platform_tests.exe
+        shell: bash
+      - run: ./menu_tests.exe
+        shell: bash
+      # It starts, and says that there is no game here.
+      - run: ./vakantieracer.exe --help | grep GPL
+        shell: bash
