@@ -45,6 +45,16 @@ A matching decompilation of the Windows game Vakantie Racer (Davilex, 2000, Dutc
 2. [docs/PLAN.md](docs/PLAN.md); for matching also [docs/MATCHING.md](docs/MATCHING.md).
 3. For research: search `docs/research/` and `docs/reference/` first, then look at how A2 Racer II solved the same subsystem.
 
+## Claims
+
+Others, and their assistants, work on this at the same time. [docs/CLAIMS.md](docs/CLAIMS.md) is the guide.
+
+1. **Claim before you start**, on your own branch: `python3 -I tools/claim.py take src/spel/game/gm_clock.cpp`. Every function matches, so claim the files you are going to change, headers too. Claim what you will do now, not what you may do later.
+2. **Refused because someone else has it?** Choose something else, or ask the person you help. Never work around it.
+3. **Release when you stop** without a pull request: `python3 -I tools/claim.py release <number>`. Only release claims that you made in this session.
+4. **No token?** Ask the person you help to run `python3 -I tools/claim.py login` in their own terminal. Never ask for the token, read its file or print it.
+5. **No token, or the website doesn't answer?** Claims are optional: say so, and go on.
+
 ## Where things go
 
 | What | Where |
@@ -60,6 +70,7 @@ Do not duplicate a finding; link to it.
 ## Commands
 
 ```sh
+python3 -I tools/claim.py list                  # who is working on what
 tools/setup.sh                                  # what is missing on this computer
 tools/check.sh                                  # build, compare, progress
 tools/lint.sh                                   # what CI checks

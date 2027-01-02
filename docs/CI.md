@@ -17,6 +17,8 @@ A branch of this repository is built with all of its changes, also in the merge 
 
 A second check, `guard`, looks at the list of changed files. Contributors can change `src/`, `docs/` and `data/spel_names.txt`, and cannot delete or rename files. Ask a maintainer when you need more.
 
+A third, `notice`, writes a comment when you touch what someone else has [claimed](CLAIMS.md). It never blocks a pull request.
+
 The first time, a maintainer may have to start the checks for you. "Waiting for approval" is not an error.
 
 ## Run the same check
@@ -46,6 +48,8 @@ The build needs two self-hosted runners, labelled `vakantieracer` (pull requests
 | `AUTO_APPROVE_USERS` | whose pull requests are approved automatically once `guard` passes |
 | `RECORD_PROGRESS` | `true` lets CI write `data/matched.txt` and the README's numbers after a build of `main`. Without it nothing is written |
 | `PROGRESS_URL` | where the website takes reports, `https://vakantieracer.retrodecomps.nl/api/ingest`. Without it nothing is sent |
+
+The steps of the build and of `guard` are shared with our other games. They are in [NL-Retro-Decomps/.github](https://github.com/NL-Retro-Decomps/.github/blob/main/docs/CI.md), and the workflows here name the commit they use. Change them there.
 
 Automatic approval also needs the secrets `APPROVER_APP_CLIENT_ID` and `APPROVER_APP_KEY` of the project's GitHub App.
 
