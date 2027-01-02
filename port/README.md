@@ -111,7 +111,10 @@ SDL_AUDIO_DRIVER=disk SDL_AUDIO_DISK_OUTPUT_FILE=sound.raw ../build/port/vakanti
 
 In such a file the music starts with the race, and it is as loud as the game's setting says. We have not put it next to a recording of the original.
 
-Whole races were driven by a test driver: a few lines, not in the repository, that press the arrow keys to follow the lanes. It finished all six stages without opponents, traffic and police, and stages 0 and 4 with opponents. The clock ran 40 ms for each picture. The results are in `game.ini` after each race, and the results screen has the same parts in the same places as a picture of the original. With traffic and police on, it drove 9,000 pictures on stages 0 and 4, but not to the finish.
+Whole races were driven by a test driver: a few lines, not in the repository, that press the arrow keys to follow the lanes. It finished all six stages without opponents, traffic and police, and stages 0 and 4 with opponents. The clock ran 40 ms for each picture. The results are in `game.ini` after each race, and the results screen has the same parts in the same places as a picture of the original. 
+The same driver played the vacation race through the real window, from the menu, against the four opponents but without traffic and police. It had to drive stages 3 and 4 again until it qualified, and won the last one; then came the winner's film, and the menu showed six finished stages. That was one saved player in two sittings. With traffic and police on, it finished stages 0 and 1.
+
+A car can get stuck against another car or a sign, and then moves neither forward nor back. That is a bug of the original, and the port keeps it on purpose: see "A car that gets stuck" in [discoveries.md](../docs/research/discoveries.md).
 
 ## How it is put together
 
