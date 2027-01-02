@@ -3,6 +3,8 @@
 // Additional attribution term under GPL section 7(b): see NOTICE.md
 #include "popups.h"
 
+#include "help.h"
+
 namespace menu
 {
 
@@ -176,7 +178,11 @@ bool AskDisplay(Settings& settings)
     Form popup(g_menu.GetForm("TFRMDISPLAYSETTINGS"));
     popup.Get<Panel>("pnlGeneral").m_caption = g_menu.m_settings.m_strings[22];
     popup.Get<Panel>("pnlProblems").m_caption = g_menu.m_settings.m_strings[23];
-    popup.Get<PlainButton>("btnHelpStd").m_isEnabled = false;
+    popup.Get<PlainButton>("btnHelpStd").m_isEnabled = HasHelp();
+    popup.OnClick("btnHelpStd", [&]() {
+        const int GENERAL = 24, PROBLEMS = 11;
+        ShowHelp(popup.Get<Pages>("PageControl").GetPage() == 0 ? GENERAL : PROBLEMS);
+    });
     auto box = [&](const char* name) -> PlainButton& { return popup.Get<PlainButton>(name); };
     ComboBox& drivers = popup.Get<ComboBox>("cboDriver");
     ComboBox& resolutions = popup.Get<ComboBox>("cboResolution");

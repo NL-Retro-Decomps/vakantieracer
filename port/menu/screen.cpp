@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "help.h"
+
 namespace menu
 {
 
@@ -26,8 +28,7 @@ Screen::Screen(const std::string& name, bool hasBulbs) : Form([&]() {
     if (hasBulbs)
         for (int i = 0; i < 26; i++)
             Add(std::make_unique<Bulb>(*this, Get<Image>("imgBulb").m_picture, i * 17 + 182, 96, 1 - i % 2));
-    // The original has a help file for an old part of Windows. The port has none, and then this button doesn't work.
-    Get<Button>("btnHelp").m_isEnabled = false;
+    ConnectHelp(*this);
 }
 
 void Screen::Show()
@@ -48,6 +49,7 @@ Popup::Popup(const std::string& name, const std::string& picture) : Form(g_menu.
     Get<Image>("imgBackGround").SetPicture(g_menu.LoadPicture(picture));
     if (Button* help = dynamic_cast<Button*>(Find("btnHelp")))
         help->m_caption = g_menu.m_settings.m_strings[18];
+    ConnectHelp(*this);
 }
 
 void DrawPoints(Canvas& canvas, int x, int y, int value, int change)

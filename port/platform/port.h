@@ -46,12 +46,14 @@ struct PortInput
         MOUSE_MOVE,
         MOUSE_DOWN,
         MOUSE_UP,
+        MOUSE_WHEEL,
         KEY,
         TEXT
     };
 
     Kind m_kind;
     int m_x, m_y;       // of the mouse, in a picture of 800 by 600
+    int m_steps;        // of the wheel, up is more than 0
     int m_key;          // its number in Windows
     bool m_isShift;     // the shift key is down too
     std::string m_text; // in UTF-8

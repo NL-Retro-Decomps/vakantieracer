@@ -17,6 +17,13 @@ namespace menu
 // What is on the screens of the menu. The classes stand in for those of Delphi and of the original menu; each says for
 // which. The values come from the forms in Menu.exe.
 
+// The look of Windows itself, for the popup with display settings and the help.
+const Color FACE = 0xc8d0d4;
+const Color SHADOW = 0x808080;
+const Color SELECTED = 0x800000;
+
+void DrawBox(Canvas& canvas, const Area& area, Color color, bool isRaised);
+
 // Keys, with their numbers in Windows.
 enum
 {
@@ -304,6 +311,7 @@ public:
     void Press(int x, int y) override;
     bool Has(int, int y) const override { return y < m_children[0]->m_top; }
     bool TakeKey(int key) override;
+    int GetPage() const { return m_page; }
 
 private:
     int m_page = 0;
@@ -417,8 +425,9 @@ public:
     void OnClick(const std::string& name, std::function<void()> action) { Get<Control>(name).m_onClick = action; }
     void Add(std::unique_ptr<Control> control);
 
-    void Paint(Canvas& canvas);
+    virtual void Paint(Canvas& canvas);
     void Tick(long long now);
+    virtual void TurnWheel(int) {} // up is more than 0
     void PressMouse(int x, int y);
     void MoveMouse(int x, int y);
     void ReleaseMouse(int x, int y);

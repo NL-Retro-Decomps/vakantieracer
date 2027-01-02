@@ -59,11 +59,28 @@ static Face* GetFace(const Font& font)
     return &face;
 }
 
+// Draws it a second time, one pixel further.
+static void MakeBold(Glyph& glyph)
+{
+    Glyph bold = glyph;
+    bold.m_width++;
+    bold.m_advance++;
+    bold.m_pixels.assign(bold.m_width * bold.m_height, 0);
+    for (int y = 0; y < glyph.m_height; y++)
+        for (int x = 0; x < glyph.m_width; x++)
+            for (int i = 0; i < 2; i++)
+            {
+                unsigned char& pixel = bold.m_pixels[y * bold.m_width + x + i];
+                pixel = std::max(pixel, glyph.m_pixels[y * glyph.m_width + x]);
+            }
+    glyph = bold;
+}
+
 static const Glyph& GetGlyph(const Font& font, unsigned char letter)
 {
     static const Glyph nothing = {};
     Face& face = g_faces[font.m_face];
-    int key = font.m_size << 8 | letter;
+    int key = font.m_size << 9 | font.m_isBold << 8 | letter;
     auto found = face.m_glyphs.find(key);
     if (found != face.m_glyphs.end())
         return found->second;
@@ -75,6 +92,8 @@ static const Glyph& GetGlyph(const Font& font, unsigned char letter)
     for (int y = 0; y < glyph.m_height; y++)
         for (int x = 0; x < glyph.m_width; x++)
             glyph.m_pixels.push_back(slot->bitmap.buffer[y * slot->bitmap.pitch + x]);
+    if (font.m_isBold)
+        MakeBold(glyph);
     return face.m_glyphs[key] = glyph;
 }
 
@@ -138,6 +157,11 @@ static int GetPart(const Font& font, bool isAbove)
 int GetLineHeight(const Font& font)
 {
     return GetPart(font, true) + GetPart(font, false);
+}
+
+int GetAscent(const Font& font)
+{
+    return GetPart(font, true);
 }
 
 int GetTextWidth(const Font& font, const std::string& text)
