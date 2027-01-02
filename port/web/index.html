@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!--
+  SPDX-License-Identifier: GPL-3.0-or-later
+  Copyright (C) 2026 The Grachten Racer decomp contributors
+  Copyright (C) 2027 The vakantieracer contributors
+  Additional attribution term under GPL section 7(b): see NOTICE.md
+  From the port of Grachten Racer (https://github.com/NL-Retro-Decomps/grachtenracer), changed for this game.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vakantie Racer, the port in a browser</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 1.25rem auto; max-width: 46rem; padding: 0 1rem; }
+  body.playing > :not(canvas, #loading) { display: none; }
+  body.playing { background: #000; }
+  #loading { position: fixed; z-index: 1; inset: auto 0 2rem; text-align: center; color: #fff; }
+</style>
+</head>
+<body>
+<!-- To try the browser version while working on it. -->
+<h1>Vakantie Racer, the port in a browser</h1>
+<p id="status" role="status">Loading the program…</p>
+<div id="pick" hidden>
+<p><label>The folder of the installed game, or the CD: <input id="folder" type="file" webkitdirectory></label></p>
+<p><label>Or an image of the CD (.iso or .bin): <input id="cd" type="file" multiple></label></p>
+</div>
+<p id="ready" hidden>
+<button id="play" type="button">Play</button>
+<button id="fullscreen" type="button">Play full screen</button>
+<button id="forget" type="button">Forget the game files</button>
+</p>
+<pre id="log"></pre>
+<footer>
+<p><strong>Based on the Vakantie Racer decompilation by NL Retro Decomps</strong><br>
+<a href="https://github.com/NL-Retro-Decomps/vakantieracer">https://github.com/NL-Retro-Decomps/vakantieracer</a></p>
+<p>Copyright (C) 2026-2027 The vakantieracer contributors. Free software under the
+<a href="LICENSE">GNU GPL, version 3 or later</a>, with an <a href="NOTICE.md">additional attribution term</a>, and
+without any warranty. Parts were under the <a href="LICENSES/MIT.txt">MIT License</a> before.</p>
+</footer>
+<p id="loading" hidden>Loading…</p>
+<canvas id="canvas" width="1" height="1" tabindex="-1"></canvas>
+<script src="cd.js"></script>
+<script src="game.js"></script>
+<script src="index.js"></script>
+</body>
+</html>

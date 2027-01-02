@@ -8,12 +8,16 @@
 namespace menu
 {
 
-bool ShowStartInfo()
+void ShowStartInfo(std::function<void()> next)
 {
     Settings& settings = g_menu.m_player->m_settings;
     if (!settings.m_showsStartInfo || settings.m_controls.m_kind != 1)
-        return true;
-    Popup popup("TFRMSTARTINFO", "POP_STRT");
+    {
+        next();
+        return;
+    }
+    auto form = std::make_unique<Popup>("TFRMSTARTINFO", "POP_STRT");
+    Popup& popup = *form;
     std::vector<KeyName> keys = ReadKeyNames();
     const Controls& controls = settings.m_controls;
     const std::pair<const char*, int> labels[] = {
@@ -25,12 +29,15 @@ bool ShowStartInfo()
     for (const auto& label : labels)
         popup.Get<Label>(label.first).SetText(FindKeyName(keys, label.second));
     Button& check = popup.Get<Button>("chkStartInfo");
-    popup.OnClick("btnOk", [&]() {
+    popup.OnClick("btnOk", [&settings, &check, &popup]() {
         settings.m_showsStartInfo = check.m_isChecked;
         popup.m_result = RESULT_OK;
     });
     popup.Get<Button>("btnOk").Focus();
-    return g_menu.ShowPopup(popup) == RESULT_OK;
+    g_menu.ShowPopup(std::move(form), [next](int result) {
+        if (result == RESULT_OK)
+            next();
+    });
 }
 
 class KeyPopup : public Popup
@@ -147,20 +154,23 @@ private:
 
 void AskKeys(Controls& controls)
 {
-    KeyPopup popup(controls);
-    g_menu.ShowPopup(popup);
+    g_menu.ShowPopup(std::make_unique<KeyPopup>(controls));
 }
 
 void AskSense(Controls& controls)
 {
     bool isJoystick = controls.m_kind == 3;
     int& sense = isJoystick ? controls.m_joystickSense : controls.m_wheelSense;
-    Popup popup(isJoystick ? "TFRMJOYSTICKSETTINGS" : "TFRMWHEELSETTINGS", isJoystick ? "pop_joys" : "pop_whee");
+    auto form = std::make_unique<Popup>(isJoystick ? "TFRMJOYSTICKSETTINGS" : "TFRMWHEELSETTINGS",
+                                        isJoystick ? "pop_joys" : "pop_whee");
+    Popup& popup = *form;
     Slider& slider = popup.Get<Slider>("sldrSensitivity");
     slider.SetPosition(sense);
     popup.Get<Button>("btnOk").Focus();
-    if (g_menu.ShowPopup(popup) == RESULT_OK)
-        sense = slider.GetPosition();
+    g_menu.ShowPopup(std::move(form), [&sense, &slider](int result) {
+        if (result == RESULT_OK)
+            sense = slider.GetPosition();
+    });
 }
 
 struct Mode
@@ -173,70 +183,94 @@ static const Mode g_modes[] = {
     {6, "320 x 200"}, {3, "640 x 480"}, {4, "800 x 600"}, {7, "1024 x 768"}, {8, "1280 x 1024"}, {9, "1600 x 1200"},
 };
 
-bool AskDisplay(Settings& settings)
+class DisplayPopup : public Form
 {
-    Form popup(g_menu.GetForm("TFRMDISPLAYSETTINGS"));
-    popup.Get<Panel>("pnlGeneral").m_caption = g_menu.m_settings.m_strings[22];
-    popup.Get<Panel>("pnlProblems").m_caption = g_menu.m_settings.m_strings[23];
-    popup.Get<PlainButton>("btnHelpStd").m_isEnabled = HasHelp();
-    popup.OnClick("btnHelpStd", [&]() {
-        const int GENERAL = 24, PROBLEMS = 11;
-        ShowHelp(popup.Get<Pages>("PageControl").GetPage() == 0 ? GENERAL : PROBLEMS);
-    });
-    auto box = [&](const char* name) -> PlainButton& { return popup.Get<PlainButton>(name); };
-    ComboBox& drivers = popup.Get<ComboBox>("cboDriver");
-    ComboBox& resolutions = popup.Get<ComboBox>("cboResolution");
-    // After "standaard" and "automatisch" come the video cards. The port has one, and there all sizes can be chosen.
-    drivers.m_items.push_back("SDL");
-    std::vector<int> modes;
-    auto showModes = [&]() {
-        bool isChosen = drivers.GetChoice() > 1;
+public:
+    explicit DisplayPopup(const Settings& settings)
+        : Form(g_menu.GetForm("TFRMDISPLAYSETTINGS")), m_resolution(settings.m_resolution),
+          m_drivers(Get<ComboBox>("cboDriver")), m_resolutions(Get<ComboBox>("cboResolution"))
+    {
+        Get<Panel>("pnlGeneral").m_caption = g_menu.m_settings.m_strings[22];
+        Get<Panel>("pnlProblems").m_caption = g_menu.m_settings.m_strings[23];
+        GetBox("btnHelpStd").m_isEnabled = HasHelp();
+        OnClick("btnHelpStd", [this]() {
+            const int GENERAL = 24, PROBLEMS = 11;
+            ShowHelp(Get<Pages>("PageControl").GetPage() == 0 ? GENERAL : PROBLEMS);
+        });
+        // After "standaard" and "automatisch" come the video cards. The port has one, and there all sizes can be
+        // chosen.
+        m_drivers.m_items.push_back("SDL");
+        m_drivers.SetChoice(settings.m_driver + 1);
+        m_drivers.m_onChange = [this]() { ShowModes(); };
+        ShowModes();
+
+        GetBox("btnBilinearFiltering").m_isChecked = settings.m_isSmooth;
+        GetBox("btnAlphaBlending").m_isChecked = settings.m_hasAlpha;
+        GetBox("btnRenderToVideoMemory").m_isChecked = settings.m_renderFocus == 0;
+        GetBox("btnWaitVbl").m_isChecked = settings.m_waitsForScreen;
+        GetBox(settings.m_gamma == 1 ? "btnBrightnessDark" : "btnBrightnessLight").m_isChecked = true;
+        for (const char* name : {"BilinearFiltering", "AlphaBlending", "RenderToVideoMemory", "WaitVbl",
+                                 "BrightnessLight", "BrightnessDark"})
+        {
+            PlainButton& button = GetBox(std::string("btn") + name);
+            OnClick(std::string("lbl") + name, [&button]() {
+                if (button.m_isEnabled)
+                    button.Click();
+            });
+        }
+        OnClick("btnCancel1", [this]() { m_result = RESULT_CANCEL; });
+        GetBox("btnOk1").Focus();
+    }
+
+    void Store(Settings& settings)
+    {
+        settings.m_isSmooth = GetBox("btnBilinearFiltering").m_isChecked;
+        settings.m_hasAlpha = GetBox("btnAlphaBlending").m_isChecked;
+        settings.m_renderFocus = GetBox("btnRenderToVideoMemory").m_isChecked ? 0 : 1;
+        settings.m_waitsForScreen = GetBox("btnWaitVbl").m_isChecked;
+        settings.m_gamma = GetBox("btnBrightnessDark").m_isChecked ? 1 : 0;
+        settings.m_driver = m_drivers.GetChoice() - 1;
+        if (m_resolutions.GetChoice() >= 0)
+            settings.m_resolution = m_modes[m_resolutions.GetChoice()];
+    }
+
+private:
+    PlainButton& GetBox(const std::string& name) { return Get<PlainButton>(name); }
+
+    void ShowModes()
+    {
+        bool isChosen = m_drivers.GetChoice() > 1;
         std::vector<std::string> names;
-        modes.clear();
+        m_modes.clear();
         for (const Mode& mode : g_modes)
             if (isChosen || mode.m_number == 3)
             {
-                modes.push_back(mode.m_number);
+                m_modes.push_back(mode.m_number);
                 names.push_back(mode.m_name);
             }
-        resolutions.SetItems(names);
-        for (size_t i = 0; i < modes.size(); i++)
-            if (!isChosen || modes[i] == settings.m_resolution)
-                resolutions.SetChoice(i);
-        resolutions.m_isEnabled = isChosen;
-    };
-    drivers.SetChoice(settings.m_driver + 1);
-    drivers.m_onChange = showModes;
-    showModes();
-
-    box("btnBilinearFiltering").m_isChecked = settings.m_isSmooth;
-    box("btnAlphaBlending").m_isChecked = settings.m_hasAlpha;
-    box("btnRenderToVideoMemory").m_isChecked = settings.m_renderFocus == 0;
-    box("btnWaitVbl").m_isChecked = settings.m_waitsForScreen;
-    box(settings.m_gamma == 1 ? "btnBrightnessDark" : "btnBrightnessLight").m_isChecked = true;
-    for (const char* name : {"BilinearFiltering", "AlphaBlending", "RenderToVideoMemory", "WaitVbl", "BrightnessLight",
-                             "BrightnessDark"})
-    {
-        PlainButton& button = box((std::string("btn") + name).c_str());
-        popup.OnClick(std::string("lbl") + name, [&button]() {
-            if (button.m_isEnabled)
-                button.Click();
-        });
+        m_resolutions.SetItems(names);
+        for (size_t i = 0; i < m_modes.size(); i++)
+            if (!isChosen || m_modes[i] == m_resolution)
+                m_resolutions.SetChoice(i);
+        m_resolutions.m_isEnabled = isChosen;
     }
-    popup.OnClick("btnCancel1", [&]() { popup.m_result = RESULT_CANCEL; });
-    popup.Get<PlainButton>("btnOk1").Focus();
-    if (g_menu.ShowPopup(popup) != RESULT_OK)
-        return false;
 
-    settings.m_isSmooth = box("btnBilinearFiltering").m_isChecked;
-    settings.m_hasAlpha = box("btnAlphaBlending").m_isChecked;
-    settings.m_renderFocus = box("btnRenderToVideoMemory").m_isChecked ? 0 : 1;
-    settings.m_waitsForScreen = box("btnWaitVbl").m_isChecked;
-    settings.m_gamma = box("btnBrightnessDark").m_isChecked ? 1 : 0;
-    settings.m_driver = drivers.GetChoice() - 1;
-    if (resolutions.GetChoice() >= 0)
-        settings.m_resolution = modes[resolutions.GetChoice()];
-    return true;
+    int m_resolution; // in raser.ini
+    ComboBox& m_drivers;
+    ComboBox& m_resolutions;
+    std::vector<int> m_modes;
+};
+
+void AskDisplay(Settings& settings, std::function<void()> next)
+{
+    auto form = std::make_unique<DisplayPopup>(settings);
+    DisplayPopup& popup = *form;
+    g_menu.ShowPopup(std::move(form), [&settings, &popup, next](int result) {
+        if (result != RESULT_OK)
+            return;
+        popup.Store(settings);
+        next();
+    });
 }
 
 } // namespace menu

@@ -2,7 +2,7 @@
 
 Vakantie Racer as a program for today's computers, built from the source in `src/`. The plan is in [docs/PLAN.md](../docs/PLAN.md#the-port).
 
-**The whole game works on Linux and Windows:** the menu, the players, the quick race and the vacation race with its prizes, with the keyboard, a gamepad, a joystick or a steering wheel. Not yet: the version for the browser. The Windows version was tried only under Wine so far, see [below](#windows).
+**The whole game works on Linux, on Windows and in a browser:** the menu, the players, the quick race and the vacation race with its prizes, with the keyboard, a gamepad, a joystick or a steering wheel. The Windows version was tried only under Wine so far, see [below](#windows).
 
 Please open an issue before you start on a part of it, so that two people don't make the same one.
 
@@ -51,6 +51,33 @@ That gives `../build/port-windows/vakantieracer.exe`, one file that needs nothin
 The port uses its own headers for Windows and DirectX on Windows too, so both versions are the same program. Only where the files are, and how the program finds itself and the CD, is different.
 
 What was tried, with Wine 9 on Linux: the tests; the same race next to the Linux version, with the same picture at the start; the same 53 screens of the menu that are [compared with the original](#the-menu); and from the menu into a race and back, with the program in a folder with an accent in its name. On GitHub the tests run on a real Windows, without a graphics card. Not tried: the game itself on a real Windows, its sound there, and a real controller.
+
+## Build for a browser
+
+You need [Emscripten](https://emscripten.org) 7.0.5. In this folder:
+
+```sh
+emcmake cmake -S . -B ../build/web -DCMAKE_BUILD_TYPE=Release
+cmake --build ../build/web -j 8
+ctest --test-dir ../build/web
+python3 -m http.server --bind 127.0.0.1 --directory ../build/web/site 8000
+```
+
+Then open <http://127.0.0.1:8000> and choose your game: the folder where it is installed, the CD, or an image of the CD (`.iso`, or the `.bin` with the data). The page copies the files into the storage of your browser, about 250 MB, and sends nothing anywhere. Your players, settings and records are kept there too. `?options=--seed 1` behind the address gives the program the options of the other versions.
+
+- `web/game.js` keeps the files, starts the game and does full screen. A page needs that file, `cd.js`, `vakantieracer.js` and `vakantieracer.wasm`; the comment at the top says how. A page for everybody also has to show the credit and the licence, see [NOTICE.md](../NOTICE.md).
+- `web/cd.js` reads the CD images.
+- `web/index.html` is a bare page to try it with.
+- The browser draws with WebGL 2 (`platform/renderer_web.cpp`).
+- Alt+Enter is full screen here too. In Firefox and Safari Escape leaves full screen before the game gets it.
+
+What differs from the other versions:
+
+- A program in a browser can't wait: the browser calls it for each picture. So the loop of the race is cut into steps (`PortRunLoop`), and the pause, the question whether you want to stop, and the end of a race wait in steps of their own (`PortWaitFor`). While you look at another tab the race stands still.
+- The menus for the makers of the game (`TWEAK_MODE` in `raser.ini`) are off, as they wait for keys everywhere.
+- There is no x87 processor, so numbers are rounded differently and a race slowly drifts away from the same race on Linux.
+
+What was tried, with the browsers of Playwright (Chromium, Firefox, WebKit) on Linux and without a graphics card: the tests; the film, a new player, a race, the pause, stopping and back to the menu; the results after a finish that was forced; reloading the page; sound in the menu and the race; images of a CD that were made from the files of the game; and twelve parts after each other, for the memory. The first picture of a race is the same as on Linux to the last pixel. With a clock that goes equally fast in both, and Linux without the x87, 0.1% of the picture clearly differs before the start and 1% after 600 pictures with the gas down. Not tried: a whole race, a real graphics card, a controller, Safari itself, and a phone.
 
 ## Gamepads, joysticks and wheels
 
@@ -161,8 +188,9 @@ The files in `src/` have to stay as they are for Visual C++ 6.0, so the port doe
 | `compat/linux/` | the part of Windows and DirectX that the game uses. We wrote these headers ourselves; nothing of Microsoft's is in them. The Windows version uses them too |
 | `menu/` | the menu, see [above](#the-menu). `forms.cpp` reads the screens from `Menu.exe`, `controls.cpp` has the buttons and the other parts, `screens.cpp` and `results.cpp` have what each screen does, `help_file.cpp` and `help.cpp` are the help |
 | `third_party/` | code of others: [what it is](third_party/README.md) |
-| `platform/` | what does the work of Windows and DirectX: files, settings, the window and the keys, the controllers (`controller.cpp`), and the picture: `direct3d.cpp` puts everything in its place on the screen, `renderer.cpp` has the graphics card draw it, with the programs in `shaders/`. `mixer.cpp` adds up the sounds; the game itself works out how loud each one is, from which side it comes and how high it sounds |
-| `tests/` | tests of `platform/` and `menu/`, without the game |
+| `platform/` | what does the work of Windows and DirectX: files, settings, the window and the keys, the controllers (`controller.cpp`), and the picture: `direct3d.cpp` puts everything in its place on the screen, `renderer.cpp` has the graphics card draw it, with the programs in `shaders/`, or `renderer_web.cpp` in a browser; `commands.cpp` keeps for both what has to be drawn. `mixer.cpp` adds up the sounds; the game itself works out how loud each one is, from which side it comes and how high it sounds |
+| `web/` | the browser version around the program, see [above](#build-for-a-browser) |
+| `tests/` | tests of `platform/`, `menu/` and `web/`, without the game |
 | `cmake/` | the copying and changing of `src/spel`, and the compiler for Windows |
 
 Files with a version of their own, and why:

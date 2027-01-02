@@ -541,8 +541,8 @@ void ShowHelp(int context)
     if (!help)
         return;
     auto found = help->m_contexts.find(context);
-    HelpWindow window(*help, found == help->m_contexts.end() ? CONTENTS : found->second);
-    g_menu.ShowPopup(window);
+    int topic = found == help->m_contexts.end() ? CONTENTS : found->second;
+    g_menu.ShowPopup(std::make_unique<HelpWindow>(*help, topic));
 }
 
 void ConnectHelp(Form& form)

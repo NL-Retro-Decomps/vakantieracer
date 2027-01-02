@@ -11,6 +11,7 @@
 #include <string.h>
 #include <vector>
 
+#include "commands.h"
 #include "shaders/shaders.h"
 
 static const SDL_GPUTextureFormat COLOR_FORMAT = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
@@ -31,29 +32,6 @@ struct RenderTexture
     bool m_hasKey;
 };
 
-enum CommandType
-{
-    COMMAND_CLEAR,
-    COMMAND_DRAW,
-    COMMAND_COPY
-};
-
-struct Command
-{
-    CommandType m_type;
-    RenderTarget* m_target;
-    bool m_clearsColor;
-    bool m_clearsDepth;
-    uint32_t m_color;
-    RenderTexture* m_texture;
-    RenderState m_state;
-    int m_first;
-    int m_count;
-    RenderTarget* m_from;
-    RenderArea m_part;
-    RenderArea m_place;
-};
-
 struct Mix // as in face.frag
 {
     float m_fogColor[4];
@@ -72,10 +50,7 @@ static SDL_GPUTextureFormat g_depthFormat = SDL_GPU_TEXTUREFORMAT_D32_FLOAT;
 static RenderTexture* g_white; // for what has no texture
 static auto& g_pipelines = *new std::map<int, SDL_GPUGraphicsPipeline*>;
 
-// What the game drew since the last time that the card got it. These are never deleted: the game still deletes pictures
-// after the end of main.
-static auto& g_commands = *new std::vector<Command>;
-static auto& g_vertices = *new std::vector<RenderVertex>;
+// Never deleted, like those of commands.h.
 static auto& g_oldTextures = *new std::vector<RenderTexture*>;
 static auto& g_oldTargets = *new std::vector<RenderTarget*>;
 
@@ -158,8 +133,8 @@ void PortStopRenderer()
     if (!g_device)
         return;
     SDL_WaitForGPUIdle(g_device);
-    g_commands.clear();
-    g_vertices.clear();
+    g_renderCommands.clear();
+    g_renderVertices.clear();
     PortDeleteTexture(g_white);
     g_white = NULL;
     DeleteOld();
@@ -274,59 +249,6 @@ RenderTexture* PortCreateTexture(int width, int height, const uint8_t* pixels, b
     return new RenderTexture{texture, hasAlpha, hasKey};
 }
 
-void PortClear(RenderTarget* target, bool clearsColor, uint32_t color, bool clearsDepth)
-{
-    if (!target || (!clearsColor && !clearsDepth))
-        return;
-    Command command = {};
-    command.m_type = COMMAND_CLEAR;
-    command.m_target = target;
-    command.m_clearsColor = clearsColor;
-    command.m_clearsDepth = clearsDepth;
-    command.m_color = color;
-    g_commands.push_back(command);
-}
-
-void PortDraw(RenderTarget* target, RenderTexture* texture, const RenderState& state, const RenderVertex* vertices,
-              int count)
-{
-    if (!target || !count)
-        return;
-    int first = g_vertices.size();
-    g_vertices.insert(g_vertices.end(), vertices, vertices + count);
-    if (!g_commands.empty())
-    {
-        Command& last = g_commands.back();
-        if (last.m_type == COMMAND_DRAW && last.m_target == target && last.m_texture == texture &&
-            !memcmp(&last.m_state, &state, sizeof(state)))
-        {
-            last.m_count += count;
-            return;
-        }
-    }
-    Command command = {};
-    command.m_type = COMMAND_DRAW;
-    command.m_target = target;
-    command.m_texture = texture;
-    memcpy(&command.m_state, &state, sizeof(state));
-    command.m_first = first;
-    command.m_count = count;
-    g_commands.push_back(command);
-}
-
-void PortCopyTarget(RenderTarget* from, const RenderArea& part, RenderTarget* to, const RenderArea& place)
-{
-    if (!from || !to)
-        return;
-    Command command = {};
-    command.m_type = COMMAND_COPY;
-    command.m_from = from;
-    command.m_part = part;
-    command.m_target = to;
-    command.m_place = place;
-    g_commands.push_back(command);
-}
-
 static SDL_GPUBlendFactor GetBlendFactor(int blend)
 {
     static const SDL_GPUBlendFactor factors[] = {
@@ -404,7 +326,7 @@ static SDL_GPUGraphicsPipeline* GetPipeline(const RenderState& state)
 
 static bool UploadVertices(SDL_GPUCommandBuffer* commands)
 {
-    Uint32 size = g_vertices.size() * sizeof(RenderVertex);
+    Uint32 size = g_renderVertices.size() * sizeof(RenderVertex);
     if (!size)
         return true;
     if (size > g_vertexBytes)
@@ -425,7 +347,7 @@ static bool UploadVertices(SDL_GPUCommandBuffer* commands)
         g_vertexBuffer && g_vertexTransfer ? SDL_MapGPUTransferBuffer(g_device, g_vertexTransfer, true) : NULL;
     if (!memory)
         return false;
-    memcpy(memory, g_vertices.data(), size);
+    memcpy(memory, g_renderVertices.data(), size);
     SDL_UnmapGPUTransferBuffer(g_device, g_vertexTransfer);
     SDL_GPUCopyPass* pass = SDL_BeginGPUCopyPass(commands);
     SDL_GPUTransferBufferLocation source = {g_vertexTransfer, 0};
@@ -518,7 +440,7 @@ static void Replay(SDL_GPUCommandBuffer* commands)
     }
     SDL_GPURenderPass* pass = NULL;
     RenderTarget* target = NULL;
-    for (const Command& command : g_commands)
+    for (const Command& command : g_renderCommands)
     {
         if (pass && (command.m_type != COMMAND_DRAW || command.m_target != target))
         {
@@ -548,14 +470,14 @@ static void Replay(SDL_GPUCommandBuffer* commands)
 
 static void Finish()
 {
-    g_commands.clear();
-    g_vertices.clear();
+    g_renderCommands.clear();
+    g_renderVertices.clear();
     DeleteOld();
 }
 
 static void Flush()
 {
-    if (g_commands.empty())
+    if (g_renderCommands.empty())
         return;
     SDL_GPUCommandBuffer* commands = SDL_AcquireGPUCommandBuffer(g_device);
     if (commands)

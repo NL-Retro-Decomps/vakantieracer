@@ -30,11 +30,11 @@ It is made like [Grachten Racer's](https://github.com/NL-Retro-Decomps/grachtenr
 | Subject | Decision |
 |---|---|
 | Code | The files of `src/spel` as they are. The build copies them, puts the port's own versions on top and changes single lines in the copy |
-| Build | CMake, with GCC; for Windows with MinGW-w64, which is GCC too |
-| Libraries | SDL3 for the window, the input and the sound; SDL_GPU for the picture |
+| Build | CMake, with GCC; for Windows with MinGW-w64, which is GCC too; for the browser with Emscripten |
+| Libraries | SDL3 for the window, the input and the sound; SDL_GPU for the picture, and WebGL 2 in a browser |
 | Where the game ends | The game draws through DirectDraw and Direct3D 5, and reads keys and plays sounds through DirectInput and DirectSound. The port has its own classes behind those interfaces, with only the methods that the game calls |
 | Menu | `Menu.exe` is Delphi. The port has its menu written again in C++, after `src/menu`, which also suits a browser. What the screens look like comes from the player's own `Menu.exe` |
-| Program type | 32-bit with the maths of the x87 processor first |
+| Program type | 32-bit with the maths of the x87 processor; the browser has no x87 |
 | Game files | The player's own. Nothing of the game is distributed |
 
 The steps:
@@ -45,7 +45,7 @@ The steps:
 4. **Done:** the sound, and a whole race on every stage ([what was compared with the original](../port/README.md#compare-with-the-original)).
 5. **Done:** the menu ([what was compared with the original](../port/README.md#the-menu)), with its help file.
 6. Windows: it builds and works under Wine ([what was tried](../port/README.md#windows)). Still to do: a real Windows.
-7. The browser.
+7. The browser: it works in Chromium, Firefox and WebKit ([what was tried](../port/README.md#build-for-a-browser)). Still to do: a page for players, and trying it with a real graphics card and a controller.
 
 ## Menu.exe
 

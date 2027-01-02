@@ -386,7 +386,7 @@ static void TestHelp()
             ReadHelpFile(data, damaged);
         });
     };
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__EMSCRIPTEN__)
     damageAll();
 #else
     // That says each time what is wrong, which is not for here.

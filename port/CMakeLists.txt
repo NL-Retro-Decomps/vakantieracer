@@ -18,6 +18,11 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
 
+if(EMSCRIPTEN)
+    add_compile_options(-fwasm-exceptions)
+    add_link_options(-fwasm-exceptions)
+endif()
+
 include(cmake/sources.cmake)
 
 # Visual C++ 6.0 accepts a few things that today's compilers don't. In templates: no "typename" for a type of the
@@ -62,8 +67,171 @@ patch_source(davi_script/function.cpp
                                  GetTypeName((*parameter)->m_type.GetBase()));"
     "m_name.c_str(), (int)(arg - args.begin()), GetTypeName(arg->GetType()).c_str(),
                                  GetTypeName((*parameter)->m_type.GetBase()).c_str());")
+# The date in a script has 4 bytes, also where a time_t has more.
+patch_source(davi_script/module.cpp "in.read((char*)&m_compileTime, sizeof(m_compileTime));"
+    "m_compileTime = ReadInt(in);")
 # The two parts of the text overlap. Visual C++ copies them from the front.
 patch_source(engine/obj_mstx.cpp "memcpy(text, text + 1, NAME_SIZE - 1);" "memmove(text, text + 1, NAME_SIZE - 1);")
+# The loop of the race as a function for one picture, see PortRunLoop.
+patch_source(game/main.cpp "#include \"settings.h\"" "#include \"settings.h\"\n#include <port.h>")
+patch_source(game/main.cpp "        while (g_isRunning)
+        {" "        PortRunLoop([]() {
+            if (!g_isRunning)
+                return false;")
+patch_source(game/main.cpp "            if (HandleGameMessages())
+                break;" "            if (HandleGameMessages())
+                return false;")
+patch_source(game/main.cpp "            g_copRadio.Update();
+        }" "            g_copRadio.Update();
+            return true;
+        }, []() {")
+patch_source(game/main.cpp "        exit_main();
+    }" "        exit_main();
+        });
+    }")
+if(EMSCRIPTEN)
+    patch_source(davi_script/items.h "struct ScriptItem
+{" "struct ScriptPointer
+{
+    void* m_pointer;
+    ScriptPointer(int = 0) : m_pointer(0) {}
+    template <class T> ScriptPointer(T* function) : m_pointer((void*)function) {}
+    operator void*() const { return m_pointer; }
+};
+
+struct ScriptItem
+{")
+    patch_source(davi_script/items.h "void* m_get;" "ScriptPointer m_get;")
+    patch_source(davi_script/items.h "void* m_set;" "ScriptPointer m_set;")
+    # In its library cout is in a namespace of its own.
+    patch_source(davi_script/log.cpp "namespace std
+{
+extern ostream cout;
+}" "#include <iostream>")
+    # Visual C++ and GCC work out the arguments of a function from the last to the first, and Clang the other way
+    # around. That matters where more than one is a random number.
+    foreach(file game/gfx_sprk.cpp game/par_main.cpp game/par_spark.cpp)
+        patch_source(${file} "#include \"settings.h\"" "#include \"settings.h\"\nstatic float g_second, g_third;")
+    endforeach()
+    set(number "rand() % 500 - 250.0f")
+    patch_source(game/gfx_sprk.cpp "Vector3(${number}, ${number}, ${number})"
+        "Vector3((g_third = ${number}, g_second = ${number}, ${number}), g_second, g_third)")
+    macro(patch_random_pair file first second)
+        patch_source(${file} "GetRandom(${first}), GetRandom(${second})"
+            "(g_second = GetRandom(${second}), GetRandom(${first})), g_second")
+    endmacro()
+    patch_random_pair(game/par_main.cpp "1.0f, 3.0f" "0.5f, 2.0f")
+    patch_random_pair(game/par_main.cpp "1.5f, 2.5f" "0.25f, 1.0f")
+    patch_random_pair(game/par_spark.cpp "0.0f, 1.0f" "0.5f, 2.0f")
+    # A program in a browser can't wait for a key: it only hears about keys between two pictures. See PortWaitFor.
+    patch_source(game/gm_main.cpp "#include \"settings.h\"" "#include \"settings.h\"\n#include <port.h>")
+    patch_source(game/gm_main.cpp "void WaitForKey()
+{
+    int isPressed = 0;
+    while (IsKeyDown('P'))
+        ;
+    do
+    {
+        for (int key = 0; key < 256; key++)
+        {
+            if (IsKeyDown(key))
+            {
+                isPressed = 1;
+                while (IsKeyDown(key))
+                    ;
+            }
+        }
+    } while (!isPressed);
+}" "bool WaitForKey()
+{
+    static int s_held = 'P';
+    static bool s_isPressed = false;
+    if (s_held && IsKeyDown(s_held))
+        return false;
+    s_held = 0;
+    for (int key = 1; key < 256 && !s_held; key++)
+        if (IsKeyDown(key))
+            s_held = key;
+    if (s_held)
+        s_isPressed = true;
+    else if (s_isPressed)
+    {
+        s_held = 'P';
+        s_isPressed = false;
+        return true;
+    }
+    return false;
+}")
+    patch_source(game/gm_main.cpp "void AskToQuit()
+{
+    int quit = 0;
+    while (IsKeyDown(VK_ESCAPE))
+        ;
+    while (!quit)
+    {
+        if (IsKeyDown('J') || IsKeyDown('Y'))
+        {
+            quit = 1;
+            SetGameState(4);
+        }
+        if (IsKeyDown(VK_ESCAPE) || IsKeyDown('N'))
+        {
+            while (IsKeyDown(VK_ESCAPE))
+                ;
+            return;
+        }
+    }
+}" "bool AskToQuit()
+{
+    static bool s_isAsking = false, s_isLeaving = false;
+    if (IsKeyDown(VK_ESCAPE))
+    {
+        s_isLeaving = s_isAsking;
+        return false;
+    }
+    s_isAsking = true;
+    bool quits = !s_isLeaving && (IsKeyDown('J') || IsKeyDown('Y'));
+    if (quits)
+        SetGameState(4);
+    if (!quits && !s_isLeaving && !IsKeyDown('N'))
+        return false;
+    s_isAsking = s_isLeaving = false;
+    return true;
+}")
+    patch_source(game/gm_main.cpp "    int timers[3] =" "    static int timers[3] =")
+    patch_source(game/gm_main.cpp "    int volume = GetLineVolume(4);" "    static int volume;
+    volume = GetLineVolume(4);")
+    patch_source(game/gm_main.cpp "    switch (g_pauseMode)
+    {
+    case 1:
+        WaitForKey();
+        break;
+    case 2:
+        AskToQuit();
+        break;
+    }
+    g_overlay.m_state" "    PortWaitFor(g_pauseMode == 1 ? WaitForKey : AskToQuit, []() {
+    int i;
+    g_overlay.m_state")
+    patch_source(game/gm_main.cpp "    SetLineVolume(4, volume);
+    g_timing.Reset();
+}" "    SetLineVolume(4, volume);
+    g_timing.Reset();
+    });
+}")
+    patch_source(game/ev_finis.cpp "    if (!IsKeyDown(VK_ESCAPE) && !IsKeyDown(VK_RETURN) && !IsKeyDown(VK_SPACE))
+        return 0;
+    while (IsKeyDown(VK_ESCAPE) || IsKeyDown(VK_RETURN) || IsKeyDown(VK_SPACE))
+        ;
+    return 1;" "    static bool s_isPressed = false;
+    bool isDown = IsKeyDown(VK_ESCAPE) || IsKeyDown(VK_RETURN) || IsKeyDown(VK_SPACE);
+    bool isOver = s_isPressed && !isDown;
+    s_isPressed = isDown;
+    return isOver;")
+    # The menus for the makers of the game wait for keys everywhere.
+    patch_source(game/gm_ini.cpp "g_tweakMode = read_ini_value_setting(\"helpdesk\", \"tweak_mode\");"
+        "g_tweakMode = 0;")
+endif()
 # A stream can't be copied any more. This one writes to the same place.
 patch_source(davi_script/log.cpp
     "static std::ostream s_output = std::cout;" "static std::ostream s_output(std::cout.rdbuf());")
@@ -115,17 +283,19 @@ list(TRANSFORM PLACES REPLACE "^[^ ]+ " "" OUTPUT_VARIABLE GAME_FILES)
 game_sources(GAME_SOURCES ${GAME_FILES})
 
 add_library(game OBJECT ${GAME_SOURCES})
-target_include_directories(game PRIVATE ${GAME_TREE} compat compat/linux)
+target_include_directories(game PRIVATE ${GAME_TREE} compat compat/linux platform)
 # The original reads one type as another in many places, now and then asks whether "this" is NULL, and has the maths
 # of the x87 processor. Some loops read one item past the end of an array before they look at the index; GCC would leave
 # out that look.
-target_compile_options(game PRIVATE -mfpmath=387 -fno-strict-aliasing -fno-delete-null-pointer-checks
-    -fno-aggressive-loop-optimizations -fwrapv
+if(NOT EMSCRIPTEN) # that has no x87, and another compiler
+    target_compile_options(game PRIVATE -mfpmath=387 -fno-aggressive-loop-optimizations)
+endif()
+target_compile_options(game PRIVATE -fno-strict-aliasing -fno-delete-null-pointer-checks -fwrapv
     "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/compat/vc6.h"
     -Wno-unknown-pragmas -Wno-unused-result -Wno-deprecated)
-# These two keep functions of all kinds as void*.
+# These two keep functions of all kinds as void*. Clang has no option for that, so there the type of the list changes.
 set_source_files_properties(${GAME_TREE}/davi_script/builtins.cpp ${GAME_TREE}/game/script.cpp
-    PROPERTIES COMPILE_OPTIONS "-fpermissive;-w")
+    PROPERTIES COMPILE_OPTIONS "$<$<CXX_COMPILER_ID:GNU>:-fpermissive>;-w")
 
 # SDL3: the installed one if there is one for 32-bit programs, else its source.
 option(PORT_SYSTEM_SDL "Use the SDL3 of the system" OFF)
@@ -147,9 +317,14 @@ else()
 endif()
 
 # What stands in for Windows and DirectX.
-add_library(platform STATIC platform/controller.cpp platform/direct3d.cpp platform/directdraw.cpp
-    platform/directinput.cpp    platform/directsound.cpp platform/files.cpp platform/mixer.cpp platform/renderer.cpp platform/settings.cpp
+add_library(platform STATIC platform/commands.cpp platform/controller.cpp platform/direct3d.cpp platform/directdraw.cpp
+    platform/directinput.cpp platform/directsound.cpp platform/files.cpp platform/mixer.cpp platform/settings.cpp
     platform/window.cpp platform/windows.cpp)
+if(EMSCRIPTEN)
+    target_sources(platform PRIVATE platform/renderer_web.cpp)
+else()
+    target_sources(platform PRIVATE platform/renderer.cpp)
+endif()
 target_include_directories(platform PUBLIC compat/linux)
 target_compile_options(platform PRIVATE -Wall)
 target_link_libraries(platform PUBLIC SDL3::SDL3)
@@ -181,6 +356,23 @@ if(WIN32)
     set_target_properties(vakantieracer PROPERTIES WIN32_EXECUTABLE ON)
 endif()
 
+if(EMSCRIPTEN)
+    target_link_options(platform PUBLIC -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH)
+    # web/game.js starts it, for each part anew, once the player's files are there.
+    target_link_options(vakantieracer PRIVATE
+        -sINITIAL_MEMORY=128MB -sSTACK_SIZE=4MB -sINVOKE_RUN=0 -sEXIT_RUNTIME -sFORCE_FILESYSTEM
+        -sMODULARIZE -sEXPORT_NAME=createVakantieRacer -sEXPORTED_RUNTIME_METHODS=callMain,FS)
+    set_target_properties(vakantieracer PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/site)
+    foreach(file cd.js game.js index.html index.js)
+        configure_file(web/${file} ${CMAKE_CURRENT_BINARY_DIR}/site/${file} COPYONLY)
+    endforeach()
+    foreach(file LICENSE NOTICE.md LICENSES/MIT.txt)
+        configure_file(../${file} ${CMAKE_CURRENT_BINARY_DIR}/site/${file} COPYONLY)
+    endforeach()
+    # The tests run in Node, with the files of the computer.
+    add_link_options(-sNODERAWFS -sSTACK_SIZE=4MB -sEXIT_RUNTIME)
+endif()
+
 enable_testing()
 add_executable(platform_tests tests/tests.cpp)
 target_link_libraries(platform_tests PRIVATE platform)
@@ -188,3 +380,6 @@ add_test(NAME platform COMMAND platform_tests)
 add_executable(menu_tests tests/menu_tests.cpp)
 target_link_libraries(menu_tests PRIVATE menu)
 add_test(NAME menu COMMAND menu_tests)
+if(EMSCRIPTEN)
+    add_test(NAME web COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/tests/web_test.js)
+endif()

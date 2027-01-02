@@ -213,8 +213,7 @@ QuickRaceScreen::QuickRaceScreen() : Screen("QuickRace")
     OnClick("btnOk", [this]() {
         GetPlayer().m_quickCharacter = m_character;
         GetPlayer().m_hasExtraCar = m_character == EXTRA_CAR;
-        if (ShowStartInfo())
-            g_menu.Exit();
+        ShowStartInfo([]() { g_menu.Exit(); });
     });
 }
 
@@ -230,8 +229,7 @@ void QuickRaceScreen::Entered()
 {
     if (!g_menu.Has(RR_WINALL))
         return;
-    Popup popup("TFRMFERRARI2", "pop_gwin");
-    g_menu.ShowPopup(popup);
+    g_menu.ShowPopup(std::make_unique<Popup>("TFRMFERRARI2", "pop_gwin"));
 }
 
 void QuickRaceScreen::ChooseTrack(int index)
@@ -269,10 +267,7 @@ GarageScreen::GarageScreen() : Screen("Garage")
 {
     OnClick("btnMain", []() { g_menu.ShowScreen("MainScreen"); });
     OnClick("btnCancel", []() { g_menu.GoBack(); });
-    OnClick("btnOk", []() {
-        if (ShowStartInfo())
-            g_menu.Exit();
-    });
+    OnClick("btnOk", []() { ShowStartInfo([]() { g_menu.Exit(); }); });
     for (int i = 0; i < CHOICE_COUNT; i++)
         OnClick(BUTTONS[i], [this, i]() {
             m_choice = i;
@@ -384,10 +379,12 @@ PlayerScreen::PlayerScreen() : Screen("Player")
         g_menu.GoBack();
     });
     OnClick("btnDeletePlayer", [this]() {
-        if (g_menu.ShowDialog(FormatText(GetString(4), GetPlayer().m_name), "", true) != RESULT_YES)
-            return;
-        DeletePlayer(GetPlayer().m_number);
-        Choose(0);
+        g_menu.ShowDialog(FormatText(GetString(4), GetPlayer().m_name), "", true, [this](int result) {
+            if (result != RESULT_YES)
+                return;
+            DeletePlayer(GetPlayer().m_number);
+            Choose(0);
+        });
     });
     for (int i = 0; i < BUTTON_COUNT; i++)
         OnClick("btn" + std::to_string(i + 1), [this, i]() { Choose(i); });
@@ -415,17 +412,20 @@ void PlayerScreen::Load(int number)
 void PlayerScreen::Choose(int button)
 {
     if (button < (int) m_players.size())
-        Load(m_players[button]);
-    else
     {
-        // A new player keeps the settings of this one, but not the difficulty.
-        Settings settings = GetPlayer().m_settings;
-        g_menu.AskNewPlayer();
-        settings.m_difficulty = GetPlayer().m_settings.m_difficulty;
-        GetPlayer().m_settings = settings;
-        GetPlayer().Save();
+        Load(m_players[button]);
+        ShowPlayers();
+        return;
     }
-    ShowPlayers();
+    // A new player keeps the settings of this one, but not the difficulty.
+    Settings settings = GetPlayer().m_settings;
+    g_menu.AskNewPlayer([this, settings]() {
+        int difficulty = GetPlayer().m_settings.m_difficulty;
+        GetPlayer().m_settings = settings;
+        GetPlayer().m_settings.m_difficulty = difficulty;
+        GetPlayer().Save();
+        ShowPlayers();
+    });
 }
 
 void PlayerScreen::ShowPlayers()
@@ -526,8 +526,7 @@ OptionsScreen::OptionsScreen() : Screen("Options")
     });
     OnClick("btnVideoAdvanced", [this]() {
         ReadControls();
-        if (AskDisplay(m_settings))
-            ShowSettings();
+        AskDisplay(m_settings, [this]() { ShowSettings(); });
     });
 }
 

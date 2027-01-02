@@ -4,6 +4,7 @@
 // The window, its messages and the keys, with SDL. There is one window, and the game always thinks that it is in front.
 #include <SDL3/SDL.h>
 #include <chrono>
+#include <functional>
 #include <deque>
 #include <dinput.h>
 #include <stdio.h>
@@ -12,6 +13,10 @@
 #include "mixer.h"
 #include "port.h"
 #include "renderer.h"
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 
 static const HWND THE_WINDOW = (HWND) 1;
 
@@ -62,11 +67,76 @@ void PortSavePicture(const char* path, int width, int height, const unsigned cha
     SDL_DestroySurface(picture);
 }
 
+static long long g_lostTime; // in which the browser did not call the program
+
 long long PortGetMicroseconds()
 {
     static const auto start = std::chrono::steady_clock::now();
-    return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count();
+    auto time = std::chrono::steady_clock::now() - start;
+    return std::chrono::duration_cast<std::chrono::microseconds>(time).count() - g_lostTime;
 }
+
+static std::function<bool()>& g_step = *new std::function<bool()>;
+static std::function<void()>& g_end = *new std::function<void()>;
+static std::function<void()>& g_exit = *new std::function<void()>;
+
+void PortSetExit(std::function<void()> exit)
+{
+    g_exit = exit;
+}
+
+#ifdef __EMSCRIPTEN__
+static std::function<bool()>& g_isWaitOver = *new std::function<bool()>;
+static std::function<void()>& g_afterWait = *new std::function<void()>;
+
+void PortWaitFor(std::function<bool()> isOver, std::function<void()> next)
+{
+    g_isWaitOver = isOver;
+    g_afterWait = next;
+}
+
+static bool Step()
+{
+    if (!g_isWaitOver)
+        return g_step();
+    if (g_isWaitOver())
+    {
+        g_isWaitOver = nullptr;
+        g_afterWait();
+    }
+    return true;
+}
+
+static void StepInBrowser()
+{
+    // Nobody calls while the player looks at another page. The race waits then.
+    static long long last = PortGetMicroseconds();
+    long long away = PortGetMicroseconds() - last;
+    if (away > 500000)
+        g_lostTime += away;
+    bool isGoingOn = Step();
+    last = PortGetMicroseconds();
+    if (isGoingOn)
+        return;
+    emscripten_cancel_main_loop();
+    g_end();
+    g_exit();
+}
+
+void PortRunLoop(std::function<bool()> step, std::function<void()> end)
+{
+    g_step = step;
+    g_end = end;
+    emscripten_set_main_loop(StepInBrowser, 0, false);
+}
+#else
+void PortRunLoop(std::function<bool()> step, std::function<void()> end)
+{
+    while (step())
+        ;
+    end();
+}
+#endif
 
 DWORD GetTickCount()
 {
@@ -116,6 +186,9 @@ static void OpenWindow()
             return (int) GetPrivateProfileIntA("WINDOW", key, value, WINDOW_INI);
         };
         SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+#ifdef __EMSCRIPTEN__
+        flags |= SDL_WINDOW_OPENGL; // web/game.js makes it as large as the page, and does full screen
+#endif
         if (get("FULLSCREEN", 0))
             flags |= SDL_WINDOW_FULLSCREEN;
         int width = SDL_max(320, get("WIDTH", 960));
@@ -137,6 +210,7 @@ bool PortOpenWindow()
 
 static void RememberWindow()
 {
+#ifndef __EMSCRIPTEN__
     bool isFull = SDL_GetWindowFlags(g_window) & SDL_WINDOW_FULLSCREEN;
     int width, height, x, y;
     WritePrivateProfileStringA("WINDOW", "FULLSCREEN", isFull ? "1" : "0", WINDOW_INI);
@@ -145,6 +219,7 @@ static void RememberWindow()
     const std::pair<const char*, int> values[] = {{"WIDTH", width}, {"HEIGHT", height}, {"X", x}, {"Y", y}};
     for (const auto& value : values)
         WritePrivateProfileStringA("WINDOW", value.first, std::to_string(value.second).c_str(), WINDOW_INI);
+#endif
 }
 
 void PortCloseWindow()
