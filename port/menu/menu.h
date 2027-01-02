@@ -4,6 +4,7 @@
 #ifndef MENU_MENU_H
 #define MENU_MENU_H
 
+#include <functional>
 #include <memory>
 #include <set>
 
@@ -75,18 +76,23 @@ struct Menu
 
     void ShowScreen(const std::string& name);
     void GoBack();
-    int ShowPopup(Form& form);
-    int ShowDialog(const std::string& text, const std::string& title, bool isQuestion);
-    void AskNewPlayer();
-    // Goes on until the text isn't empty.
-    std::string AskName(const std::string& picture, const std::string& question, const std::string& name);
+    // These come back at once. When the player has answered, or the menu stops (RESULT_CANCEL), they call what to do
+    // next. In the original they wait for the answer themselves, but a browser doesn't let a program wait.
+    void ShowPopup(std::unique_ptr<Form> form, std::function<void(int result)> next = nullptr);
+    void ShowDialog(const std::string& text, const std::string& title, bool isQuestion,
+                    std::function<void(int result)> next = nullptr);
+    void AskNewPlayer(std::function<void()> next);
+    // Goes on until the text isn't empty, unless the menu stops.
+    void AskName(const std::string& picture, const std::string& question, const std::string& name,
+                 std::function<void(const std::string& name)> next);
     void CreatePlayer(const std::string& name);
 
     void Start(bool isFirst);
     // After the film, or without it.
     void EndIntro();
     void StartMusic();
-    void Run();
+    // One picture. False when the menu is over.
+    bool Step();
     void Exit() { m_isOver = true; }
     void Save();
 
@@ -98,16 +104,22 @@ struct Menu
     std::map<std::string, std::unique_ptr<Screen>> m_kept;
     std::vector<std::unique_ptr<Screen>> m_released;
     Screen* m_screen = NULL;
-    std::vector<Form*> m_popups;
+    struct OpenPopup
+    {
+        std::unique_ptr<Form> m_form;
+        std::function<void(int result)> m_next;
+    };
+    std::vector<OpenPopup> m_popups; // the last one is in front
     int m_mouseX = -1, m_mouseY = -1;
 
 private:
     Screen* Enter(const std::string& name);
-    void Step();
+    void Continue();
+    void ClosePopups();
     void HandleInput(Form* form);
     void ShowCanvas(const Picture& canvas);
     void FillResults();
-    void AskForCd();
+    void AskForCd(std::function<void()> next);
     bool HasIntro() const;
 };
 
@@ -120,8 +132,8 @@ enum MenuEnd
     MENU_FAILED
 };
 
-// isFirst: with the film, and without the results of a race.
-MenuEnd RunMenu(bool isFirst);
+// isFirst: with the film, and without the results of a race. Calls end when the menu is over.
+void RunMenu(bool isFirst, std::function<void(MenuEnd)> end);
 
 } // namespace menu
 

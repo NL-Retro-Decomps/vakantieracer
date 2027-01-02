@@ -24,11 +24,22 @@ static SDL_Joystick* g_joystick; // also set for a gamepad
 // Which axis of a joystick or wheel is what; below 0 for none.
 static int g_steerAxis, g_gasAxis, g_brakeAxis;
 
+static bool IsGamepad(SDL_JoystickID id)
+{
+#ifdef __EMSCRIPTEN__
+    // In a browser SDL calls everything a gamepad.
+    SDL_JoystickType type = SDL_GetJoystickTypeForID(id);
+    if (type == SDL_JOYSTICK_TYPE_WHEEL || type == SDL_JOYSTICK_TYPE_FLIGHT_STICK)
+        return false;
+#endif
+    return SDL_IsGamepad(id);
+}
+
 // "Gamepad" in the menu wants a gamepad, the others rather a wheel or a joystick. But one of another kind is better
 // than none.
 static int Rate(SDL_JoystickID id, bool isPad)
 {
-    if (SDL_IsGamepad(id))
+    if (IsGamepad(id))
         return isPad ? 4 : 1;
     SDL_JoystickType type = SDL_GetJoystickTypeForID(id);
     return type == SDL_JOYSTICK_TYPE_WHEEL ? 3 : 2;
@@ -56,7 +67,7 @@ static void Open(bool isPad)
     SDL_free(ids);
     if (!best)
         return;
-    if (SDL_IsGamepad(best))
+    if (IsGamepad(best))
         g_gamepad = SDL_OpenGamepad(best);
     g_joystick = g_gamepad ? SDL_GetGamepadJoystick(g_gamepad) : SDL_OpenJoystick(best);
     if (!g_joystick)

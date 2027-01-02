@@ -4,6 +4,7 @@
 #ifndef PORT_PORT_H
 #define PORT_PORT_H
 
+#include <functional>
 #include <string>
 
 // What the parts of the port have to tell each other.
@@ -80,5 +81,14 @@ void PortShowError(const std::string& text);
 
 // The time since the start, in millionths of a second.
 long long PortGetMicroseconds();
+
+// Calls step until it gives false, and then end. In a browser it comes back at once, as that calls a program for each
+// picture, and after end it calls what PortSetExit got: there is no way back to what came before.
+void PortRunLoop(std::function<bool()> step, std::function<void()> end);
+void PortSetExit(std::function<void()> exit);
+
+// Only in a browser: from now on calls isOver in place of the step of PortRunLoop, until it gives true. Then it calls
+// next and goes on with the steps.
+void PortWaitFor(std::function<bool()> isOver, std::function<void()> next);
 
 #endif

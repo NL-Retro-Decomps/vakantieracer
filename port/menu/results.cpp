@@ -68,9 +68,10 @@ void ResultsScreen::Entered()
 {
     if (!g_menu.Has(RR_BESTLAP))
         return;
-    std::string name = g_menu.AskName("pop_rond", "", GetPlayer().m_name);
-    if (!name.empty())
-        g_menu.m_settings.m_scores[GetPlayer().m_track].m_name = name;
+    g_menu.AskName("pop_rond", "", GetPlayer().m_name, [](const std::string& name) {
+        if (!name.empty())
+            g_menu.m_settings.m_scores[GetPlayer().m_track].m_name = name;
+    });
 }
 
 HostScreen::HostScreen() : Screen("Host")

@@ -14,6 +14,10 @@
 #include <vector>
 #include <windows.h>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 #include "menu/menu.h"
 #include "platform/files.h"
 #include "platform/port.h"
@@ -104,19 +108,36 @@ enum
     EXIT_CLOSED     // the player closed the window
 };
 
+static int g_exitCode;
+
+static void EndPart()
+{
+    PortCloseWindow();
+#ifdef __EMSCRIPTEN__
+    emscripten_force_exit(g_exitCode); // web/game.js starts the next part
+#endif
+}
+
 static int RunPart(const std::string& part)
 {
+    PortSetExit(EndPart);
     if (part == "race")
     {
         char commandLine[] = "";
-        int code = WinMain(NULL, NULL, commandLine, 1);
-        bool isClosing = PortIsClosing();
-        PortCloseWindow();
-        return isClosing ? EXIT_CLOSED : code;
+        g_exitCode = WinMain(NULL, NULL, commandLine, 1);
+        if (PortIsClosing())
+            g_exitCode = EXIT_CLOSED;
     }
-    menu::MenuEnd end = menu::RunMenu(part == "menu");
-    PortCloseWindow();
-    return end == menu::MENU_RACE ? EXIT_RACE : end == menu::MENU_STOP ? 0 : 1;
+    else
+    {
+        menu::RunMenu(part == "menu", [](menu::MenuEnd end) {
+            g_exitCode = end == menu::MENU_RACE ? EXIT_RACE : end == menu::MENU_STOP ? 0 : 1;
+        });
+    }
+#ifndef __EMSCRIPTEN__ // there it has only begun
+    EndPart();
+#endif
+    return g_exitCode;
 }
 
 // Starts this program again for one part, and waits until it is over.

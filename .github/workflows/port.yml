@@ -86,3 +86,19 @@ jobs:
       # It starts, and says that there is no game here.
       - run: ./vakantieracer.exe --help | grep GPL
         shell: bash
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Emscripten 7.0.5
+    container: emscripten/emsdk@sha256:b65cf3fb6a6737d45401458342164e1e5a1f20b5917bc4dc6c445bae6a0f10c1
+    defaults:
+      run:
+        working-directory: port
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: emcmake cmake -S . -B ../build/web -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build ../build/web -j 4
+      - run: ctest --test-dir ../build/web --output-on-failure

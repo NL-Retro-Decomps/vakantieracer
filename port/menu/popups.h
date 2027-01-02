@@ -9,16 +9,17 @@
 namespace menu
 {
 
-// Each asks the player something, and is over when the function returns.
+// Each asks the player something. They come back at once: what they change, changes when the player says OK.
 
-// Shows which keys do what, when the player wants to see that before a race. False when the player goes back.
-bool ShowStartInfo();
+// Shows which keys do what, when the player wants to see that before a race. Goes on with next, unless the player goes
+// back.
+void ShowStartInfo(std::function<void()> next);
 
 // These change the settings when the player says OK.
 void AskKeys(Controls& controls);
 // With the joystick or the wheel.
 void AskSense(Controls& controls);
-bool AskDisplay(Settings& settings);
+void AskDisplay(Settings& settings, std::function<void()> next); // next: only after a change
 
 } // namespace menu
 
