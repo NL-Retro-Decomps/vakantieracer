@@ -113,8 +113,9 @@ def main():
 
     before = {line for line in MATCHED.read_text().splitlines() if line and line[0] != '#'} if MATCHED.exists() else set()
     key = lambda line: tuple(line.split()[:2])  # noqa: E731  a new name is not a new match
-    lost = [x for x in sorted(before) if key(x) not in set(map(key, matched))]
-    new = [x for x in sorted(matched) if key(x) not in set(map(key, before))]
+    matched_keys, before_keys = set(map(key, matched)), set(map(key, before))
+    lost = [x for x in sorted(before) if key(x) not in matched_keys]
+    new = [x for x in sorted(matched) if key(x) not in before_keys]
     for x in new:
         print(f'NEW   {x}')
     for x in lost:
