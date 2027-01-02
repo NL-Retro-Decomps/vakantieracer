@@ -4282,7 +4282,9 @@ void plm_audio_read_samples(plm_audio_t *self, int ch, int sb, int part) {
 	}
 
 	// Postmultiply samples
-	int scale = 65536 / (adj + 1);
+	// Changed for Vakantie Racer on 2027-01-02: this was adj + 1, which made the sound too soft, most of all (by a
+	// quarter) where it has only 3 levels.
+	int scale = 65536 / adj;
 	adj = ((adj + 1) >> 1) - 1;
 
 	val = (adj - sample[0]) * scale;

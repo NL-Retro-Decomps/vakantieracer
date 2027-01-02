@@ -70,7 +70,7 @@ We tested this with controllers made in software: a gamepad, a joystick and a wh
 
 In the original, `VRacer.exe` starts the menu, then the race, then the menu again. The port does the same with itself: it starts once more for each part. They talk through the same files as in the original.
 
-We went through the original under Wine and through the port with the same clicks, and compared 53 pictures of the screens. Apart from the edges of the letters they differ in what moves (the light bulbs, the pictures of the stages, the film, the wheel), the blue of selected text, and the window with the display settings, which has the colors of Windows itself. After four vacation races with made-up results the port had written the same `menu.ini`, `game.ini`, `raser.ini` and saved game as the original, apart from the prize of the wheel, which is a matter of luck. The five films of the winners were the same as what ffmpeg makes of them, in every picture. We have not compared the sound with a recording.
+We went through the original under Wine and through the port with the same clicks, and compared 53 pictures of the screens. Apart from the edges of the letters they differ in what moves (the light bulbs, the pictures of the stages, the film, the wheel), the blue of selected text, and the window with the display settings, which has the colors of Windows itself. After four vacation races with made-up results the port had written the same `menu.ini`, `game.ini`, `raser.ini` and saved game as the original, apart from the prize of the wheel, which is a matter of luck. The five films of the winners were the same as what ffmpeg makes of them, in every picture. The sound is [below](#compare-with-the-original).
 
 What differs on purpose:
 
@@ -119,7 +119,13 @@ The sound can be written to a file instead of played: 32-bit floats, left and ri
 SDL_AUDIO_DRIVER=disk SDL_AUDIO_DISK_OUTPUT_FILE=sound.raw ../build/port/vakantieracer --game /path/to/the/game --hidden --hold Up --frames 1500
 ```
 
-In such a file the music starts with the race, and it is as loud as the game's setting says. We have not put it next to a recording of the original.
+We put the sound next to recordings of the original under Wine, with Wine's log of every call to DirectSound:
+
+- **The race**, on the first stage with opponents: as long as the cars stand still, the game asks for the same volume, side and pitch for each sound in both (the side of a car at most 3 of 10,000 apart). The music is as loud to within 1%. We also gave the 55,000 calls of the original to `mixer.cpp` and compared half seconds: both sides were nearly always within 0.3 dB. Two engines that play the same sound at nearly the same pitch make it louder or softer together, depending on a shift of a few milliseconds; there it was up to 1.5 dB.
+- **The menu:** the music and its volume, and the sounds of the buttons in the part we compared, are the same. The original spreads some clicks over 50 ms, as it draws more slowly.
+- **The film at the start**, next to what ffmpeg makes of it: the same, at 98% of the loudness.
+
+What stays different: above 11,000 Hz the port lets through a little more hiss than Wine, as it makes the steps between samples in a simpler way, and it bends what gets too loud where Wine cuts it off. We don't know how Windows 98 sounded with a sound card of the time. The sound of a whole race, with police and traffic, was not compared.
 
 Whole races were driven by a test driver: a few lines, not in the repository, that press the arrow keys to follow the lanes. It finished all six stages without opponents, traffic and police, and stages 0 and 4 with opponents. The clock ran 40 ms for each picture. The results are in `game.ini` after each race, and the results screen has the same parts in the same places as a picture of the original. 
 The same driver played the vacation race through the real window, from the menu, against the four opponents but without traffic and police. It had to drive stages 3 and 4 again until it qualified, and won the last one; then came the winner's film, and the menu showed six finished stages. That was one saved player in two sittings. With traffic and police on, it finished stages 0 and 1.
