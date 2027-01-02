@@ -65,8 +65,9 @@ python3 -m http.server --bind 127.0.0.1 --directory ../build/web/site 8000
 
 Then open <http://127.0.0.1:8000> and choose your game: the folder where it is installed, the CD, or an image of the CD (`.iso`, or the `.bin` with the data). The page copies the files into the storage of your browser, about 250 MB, and sends nothing anywhere. Your players, settings and records are kept there too. `?options=--seed 1` behind the address gives the program the options of the other versions.
 
-- `web/game.js` keeps the files, starts the game and does full screen. A page needs that file, `cd.js`, `vakantieracer.js` and `vakantieracer.wasm`; the comment at the top says how. A page for everybody also has to show the credit and the licence, see [NOTICE.md](../NOTICE.md).
+- `web/game.js` keeps the files, starts the game and does full screen. A page needs that file, `cd.js`, `savedgames.js`, `vakantieracer.js` and `vakantieracer.wasm`; the comment at the top says how. A page for everybody also has to show the credit and the licence, see [NOTICE.md](../NOTICE.md).
 - `web/cd.js` reads the CD images.
+- `web/savedgames.js` packs the saved games into a `.zip` file and reads them back. The files in it are the ones of the save folder, so they work in the other versions too.
 - `web/index.html` is a bare page to try it with.
 - The browser draws with WebGL 2 (`platform/renderer_web.cpp`).
 - Alt+Enter is full screen here too. In Firefox and Safari Escape leaves full screen before the game gets it.
