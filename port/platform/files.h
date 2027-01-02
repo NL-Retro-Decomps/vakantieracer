@@ -26,6 +26,9 @@ std::string PortFindFile(const char* path);
 // The real path for a file of the game to write. An empty string if there is no folder for it.
 std::string PortPathToWrite(const char* path);
 
+// Settings files are kept in memory. This makes the port read them again.
+void PortForgetSettings();
+
 // fopen for a file of the game.
 FILE* PortOpenFile(const char* path, const char* mode);
 

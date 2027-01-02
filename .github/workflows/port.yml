@@ -33,10 +33,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install the 32-bit compiler
+      # mesa-vulkan-drivers draws without a graphics card, for the test of the picture.
+      - name: Install the 32-bit compiler and libraries
         run: |
+          sudo dpkg --add-architecture i386
           sudo apt-get update
-          sudo apt-get install -y cmake g++-multilib
+          sudo apt-get install -y cmake g++-multilib pkg-config libx11-dev:i386 libxext-dev:i386 libxcursor-dev:i386 \
+            libxi-dev:i386 libxfixes-dev:i386 libxrandr-dev:i386 libxss-dev:i386 libvulkan1:i386 mesa-vulkan-drivers:i386
       - run: cmake --preset linux
       - run: cmake --build --preset linux -j 4
       - run: ctest --preset linux

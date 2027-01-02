@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "object.h"
+#include "renderer.h"
 
 class Surface;
 
@@ -23,7 +24,8 @@ private:
     Surface* m_surface;
 };
 
-// A picture in memory. The screens are such pictures too.
+// A picture in memory. The screens are such pictures too, and have a second copy on the graphics card once something is
+// drawn there. What was changed last is copied to the other one when the game asks for that.
 class Surface : public Object<IDirectDrawSurface2>
 {
 public:
@@ -48,12 +50,27 @@ public:
 
     bool CopyFrom(const Surface& source);
 
+    // To draw on with the graphics card. NULL without one.
+    RenderTarget* GetTargetToDraw();
+    // The picture as a texture. NULL without a graphics card.
+    RenderTexture* GetRenderTexture();
+
 private:
+    RenderTarget* GetTarget();
+    void UpdateMemory();
+    void MarkMemoryChanged();
+    bool CopyOnCard(Surface& source, const RECT& part, const RECT& area);
+    void Show();
     ~Surface() override;
 
     DDSURFACEDESC m_description;
     std::vector<BYTE> m_pixels;
     DDCOLORKEY m_colorKey;
+    bool m_hasColorKey;
+    RenderTarget* m_target;
+    bool m_isTargetOld;
+    bool m_isMemoryOld;
+    RenderTexture* m_renderTexture;
     Surface* m_back;             // the screen that a flip shows
     IDirectDrawSurface* m_depth; // the depth buffer
     Texture m_texture;

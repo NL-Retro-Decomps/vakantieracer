@@ -36,7 +36,10 @@ struct D3DVECTOR
     union { D3DVALUE y; D3DVALUE dvY; };
     union { D3DVALUE z; D3DVALUE dvZ; };
 
-    D3DVECTOR() {}
+    // Microsoft's leaves them as they are. The game works with parts that it never set: the height of a vector that
+    // TurnVector turned, in every collision. In the original they are what other functions left in memory. With GCC that
+    // can be a huge number, and then a bump throws the car off the road.
+    D3DVECTOR() : x(0.0f), y(0.0f), z(0.0f) {}
     D3DVECTOR(D3DVALUE value) : x(value), y(value), z(value) {}
     D3DVECTOR(const D3DVALUE* values) : x(values[0]), y(values[1]), z(values[2]) {}
     D3DVECTOR(D3DVALUE x, D3DVALUE y, D3DVALUE z) : x(x), y(y), z(z) {}

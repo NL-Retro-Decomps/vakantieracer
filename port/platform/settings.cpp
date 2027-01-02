@@ -5,6 +5,7 @@
 #include <ctype.h>
 #include <fstream>
 #include <iterator>
+#include <map>
 #include <stdlib.h>
 #include <windows.h>
 
@@ -22,6 +23,23 @@ static std::string ReadWhole(const std::string& path)
 {
     std::ifstream file(path, std::ios::binary);
     return std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+}
+
+// The files that were read, by the name that the game gives them. It asks for thousands of settings when it loads a stage,
+// one at a time. Never deleted, like the folders in files.cpp.
+static std::map<std::string, std::string>& g_files = *new std::map<std::string, std::string>;
+
+static const std::string& GetFile(const char* path)
+{
+    auto found = g_files.find(path);
+    if (found == g_files.end())
+        found = g_files.emplace(path, ReadWhole(PortFindFile(path))).first;
+    return found->second;
+}
+
+void PortForgetSettings()
+{
+    g_files.clear();
 }
 
 struct Place
@@ -77,7 +95,7 @@ static Place FindKey(const std::string& text, const char* section, const char* k
 
 DWORD GetPrivateProfileStringA(LPCSTR section, LPCSTR key, LPCSTR value, LPSTR text, DWORD size, LPCSTR path)
 {
-    Place place = FindKey(ReadWhole(PortFindFile(path)), section, key);
+    Place place = FindKey(GetFile(path), section, key);
     std::string result = place.m_line == std::string::npos ? value : place.m_value;
     if (!size)
         return 0;
@@ -88,13 +106,13 @@ DWORD GetPrivateProfileStringA(LPCSTR section, LPCSTR key, LPCSTR value, LPSTR t
 
 UINT GetPrivateProfileIntA(LPCSTR section, LPCSTR key, int value, LPCSTR path)
 {
-    Place place = FindKey(ReadWhole(PortFindFile(path)), section, key);
+    Place place = FindKey(GetFile(path), section, key);
     return place.m_line == std::string::npos ? value : strtol(place.m_value.c_str(), NULL, 10);
 }
 
 BOOL WritePrivateProfileStringA(LPCSTR section, LPCSTR key, LPCSTR value, LPCSTR path)
 {
-    std::string text = ReadWhole(PortFindFile(path));
+    std::string text = GetFile(path);
     std::string line = std::string(key) + "=" + value + "\r\n";
     Place place = FindKey(text, section, key);
     if (place.m_line != std::string::npos)

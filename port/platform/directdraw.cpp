@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2027 The vakantieracer contributors
 // Additional attribution term under GPL section 7(b): see NOTICE.md
-// DirectDraw: pictures in memory. Nothing shows them yet.
+// DirectDraw: pictures in memory and on the graphics card.
 #include <ddraw.h>
+#include <utility>
 
 #include "port.h"
 #include "surface.h"
@@ -24,7 +25,8 @@ static int BytesPerPixel(const DDSURFACEDESC& description)
 }
 
 Surface::Surface(const DDSURFACEDESC& description)
-    : m_description(description), m_colorKey(), m_back(NULL), m_depth(NULL), m_texture(this)
+    : m_description(description), m_colorKey(), m_hasColorKey(false), m_target(NULL), m_isTargetOld(true),
+      m_isMemoryOld(false), m_renderTexture(NULL), m_back(NULL), m_depth(NULL), m_texture(this)
 {
     bool isScreen = description.ddsCaps.dwCaps & DDSCAPS_PRIMARYSURFACE;
     if (isScreen)
@@ -54,10 +56,149 @@ Surface::Surface(const DDSURFACEDESC& description)
 
 Surface::~Surface()
 {
+    PortDeleteTarget(m_target);
+    PortDeleteTexture(m_renderTexture);
     if (m_back)
         m_back->Release();
     if (m_depth)
         m_depth->Release();
+}
+
+// One color of a pixel, as 0 to 255.
+static BYTE GetColor(DWORD pixel, DWORD mask)
+{
+    if (!mask)
+        return 255;
+    DWORD lowest = mask & -mask;
+    DWORD most = mask / lowest;
+    return ((unsigned long long) ((pixel & mask) / lowest) * 255 + most / 2) / most;
+}
+
+static DWORD MakeColor(BYTE color, DWORD mask)
+{
+    if (!mask)
+        return 0;
+    DWORD lowest = mask & -mask;
+    DWORD most = mask / lowest;
+    return (DWORD) (((unsigned long long) color * most + 127) / 255) * lowest;
+}
+
+static std::vector<BYTE> ToCard(const DDSURFACEDESC& description, const std::vector<BYTE>& pixels, const DWORD* key)
+{
+    const DDPIXELFORMAT& format = description.ddpfPixelFormat;
+    int size = BytesPerPixel(description);
+    std::vector<BYTE> result(description.dwWidth * description.dwHeight * 4);
+    BYTE* to = result.data();
+    for (DWORD y = 0; y < description.dwHeight; y++)
+    {
+        for (DWORD x = 0; x < description.dwWidth; x++, to += 4)
+        {
+            DWORD pixel = 0;
+            memcpy(&pixel, &pixels[y * description.lPitch + x * size], size);
+            to[0] = GetColor(pixel, format.dwRBitMask);
+            to[1] = GetColor(pixel, format.dwGBitMask);
+            to[2] = GetColor(pixel, format.dwBBitMask);
+            to[3] = key && pixel == *key ? 0 : GetColor(pixel, format.dwRGBAlphaBitMask);
+        }
+    }
+    return result;
+}
+
+RenderTarget* Surface::GetTarget()
+{
+    if (!PortHasRenderer())
+        return NULL;
+    if (!m_target)
+        m_target = PortCreateTarget(m_description.dwWidth, m_description.dwHeight);
+    if (m_isTargetOld)
+        PortWriteTarget(m_target, ToCard(m_description, m_pixels, NULL).data());
+    m_isTargetOld = false;
+    return m_target;
+}
+
+RenderTarget* Surface::GetTargetToDraw()
+{
+    RenderTarget* target = GetTarget();
+    if (target)
+        m_isMemoryOld = true;
+    return target;
+}
+
+RenderTexture* Surface::GetRenderTexture()
+{
+    if (!m_renderTexture && PortHasRenderer())
+    {
+        UpdateMemory();
+        const DWORD* key = m_hasColorKey ? &m_colorKey.dwColorSpaceLowValue : NULL;
+        m_renderTexture = PortCreateTexture(m_description.dwWidth, m_description.dwHeight,
+                                            ToCard(m_description, m_pixels, key).data(),
+                                            m_description.ddpfPixelFormat.dwRGBAlphaBitMask, m_hasColorKey);
+    }
+    return m_renderTexture;
+}
+
+void Surface::UpdateMemory()
+{
+    if (!m_isMemoryOld)
+        return;
+    m_isMemoryOld = false;
+    std::vector<BYTE> pixels(m_description.dwWidth * m_description.dwHeight * 4);
+    if (!PortReadTarget(m_target, pixels.data()))
+        return;
+    const DDPIXELFORMAT& format = m_description.ddpfPixelFormat;
+    int size = BytesPerPixel(m_description);
+    const BYTE* from = pixels.data();
+    for (DWORD y = 0; y < m_description.dwHeight; y++)
+    {
+        for (DWORD x = 0; x < m_description.dwWidth; x++, from += 4)
+        {
+            DWORD pixel = MakeColor(from[0], format.dwRBitMask) | MakeColor(from[1], format.dwGBitMask) |
+                MakeColor(from[2], format.dwBBitMask);
+            memcpy(&m_pixels[y * m_description.lPitch + x * size], &pixel, size);
+        }
+    }
+}
+
+void Surface::MarkMemoryChanged()
+{
+    m_isTargetOld = true;
+    PortDeleteTexture(m_renderTexture);
+    m_renderTexture = NULL;
+}
+
+// For a picture that is newer on the card than in memory: reading it back is slow.
+bool Surface::CopyOnCard(Surface& source, const RECT& part, const RECT& area)
+{
+    if (!source.m_isMemoryOld || &source == this)
+        return false;
+    bool isWhole = !area.left && !area.top && area.right == (LONG) m_description.dwWidth &&
+        area.bottom == (LONG) m_description.dwHeight;
+    if (isWhole && m_target)
+        m_isTargetOld = false; // all of it gets new pixels
+    RenderTarget* target = GetTargetToDraw();
+    if (!target)
+        return false;
+    PortCopyTarget(source.m_target, {part.left, part.top, part.right - part.left, part.bottom - part.top}, target,
+                   {area.left, area.top, area.right - area.left, area.bottom - area.top});
+    PortDeleteTexture(m_renderTexture);
+    m_renderTexture = NULL;
+    return true;
+}
+
+// The screen has a new picture.
+void Surface::Show()
+{
+    RenderTarget* target = GetTarget();
+    PortShowTarget(target);
+    const char* screenshot = PortCountFrame();
+    if (!screenshot)
+        return;
+    std::vector<BYTE> pixels(m_description.dwWidth * m_description.dwHeight * 4);
+    if (!target)
+        pixels = ToCard(m_description, m_pixels, NULL);
+    else if (!PortReadTarget(target, pixels.data()))
+        return;
+    PortSavePicture(screenshot, m_description.dwWidth, m_description.dwHeight, pixels.data());
 }
 
 HRESULT Surface::QueryInterface(const GUID& id, void** object)
@@ -101,6 +242,8 @@ HRESULT Surface::Blt(RECT* to, IDirectDrawSurface* source, RECT* from, DWORD fla
     int pitch = m_description.lPitch;
     if (flags & DDBLT_COLORFILL)
     {
+        UpdateMemory();
+        MarkMemoryChanged();
         for (int y = area.top; y < area.bottom; y++)
             for (int x = area.left; x < area.right; x++)
                 memcpy(&m_pixels[y * pitch + x * size], &effects->dwFillColor, size);
@@ -112,6 +255,16 @@ HRESULT Surface::Blt(RECT* to, IDirectDrawSurface* source, RECT* from, DWORD fla
         return DDERR_INVALIDPARAMS;
     if (BytesPerPixel(picture->m_description) != size)
         return DDERR_UNSUPPORTED;
+    bool isScreen = m_description.ddsCaps.dwCaps & DDSCAPS_PRIMARYSURFACE;
+    if (!(flags & DDBLT_KEYSRC) && CopyOnCard(*picture, part, area))
+    {
+        if (isScreen)
+            Show();
+        return DD_OK;
+    }
+    picture->UpdateMemory();
+    UpdateMemory();
+    MarkMemoryChanged();
     // From a copy when it is the same picture, so that the parts may overlap.
     std::vector<BYTE> copy;
     const BYTE* pixels = picture->m_pixels.data();
@@ -136,8 +289,8 @@ HRESULT Surface::Blt(RECT* to, IDirectDrawSurface* source, RECT* from, DWORD fla
             memcpy(&m_pixels[(area.top + y) * pitch + (area.left + x) * size], pixel, size);
         }
     }
-    if (m_description.ddsCaps.dwCaps & DDSCAPS_PRIMARYSURFACE)
-        PortCountFrame();
+    if (isScreen)
+        Show();
     return DD_OK;
 }
 
@@ -146,7 +299,11 @@ HRESULT Surface::Flip(IDirectDrawSurface*, DWORD)
     if (!m_back)
         return DDERR_NOFLIPHW;
     m_pixels.swap(m_back->m_pixels);
-    PortCountFrame();
+    std::swap(m_target, m_back->m_target);
+    std::swap(m_isTargetOld, m_back->m_isTargetOld);
+    std::swap(m_isMemoryOld, m_back->m_isMemoryOld);
+    std::swap(m_renderTexture, m_back->m_renderTexture);
+    Show();
     return DD_OK;
 }
 
@@ -198,6 +355,7 @@ HRESULT Surface::Lock(RECT* area, DDSURFACEDESC* description, DWORD, HANDLE)
     RECT part;
     if (!GetArea(area, m_description, part))
         return DDERR_INVALIDPARAMS;
+    UpdateMemory();
     *description = m_description;
     description->lpSurface =
         m_pixels.data() + part.top * m_description.lPitch + part.left * BytesPerPixel(m_description);
@@ -206,6 +364,7 @@ HRESULT Surface::Lock(RECT* area, DDSURFACEDESC* description, DWORD, HANDLE)
 
 HRESULT Surface::Unlock(LPVOID)
 {
+    MarkMemoryChanged();
     return DD_OK;
 }
 
@@ -217,6 +376,9 @@ HRESULT Surface::SetClipper(IDirectDrawClipper*)
 HRESULT Surface::SetColorKey(DWORD, DDCOLORKEY* key)
 {
     m_colorKey = *key;
+    m_hasColorKey = true;
+    PortDeleteTexture(m_renderTexture);
+    m_renderTexture = NULL;
     return DD_OK;
 }
 
@@ -230,6 +392,8 @@ bool Surface::CopyFrom(const Surface& source)
     if (source.m_pixels.size() != m_pixels.size() || source.m_description.lPitch != m_description.lPitch)
         return false;
     m_pixels = source.m_pixels;
+    m_isMemoryOld = false;
+    MarkMemoryChanged();
     return true;
 }
 

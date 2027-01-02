@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2027 The vakantieracer contributors
 // Additional attribution term under GPL section 7(b): see NOTICE.md
-// DirectInput: a keyboard and a mouse that nobody touches yet.
+// DirectInput: the keyboard, and a mouse that nobody touches: the race doesn't need one.
 #include <dinput.h>
 
 #include "object.h"
+#include "port.h"
 
 const GUID IID_IDirectInputDevice2A = {0x5944e682, 0xc92e, 0x11cf, {0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
 const DIDATAFORMAT c_dfDIJoystick = {sizeof(DIJOYSTATE)};
@@ -52,6 +53,8 @@ public:
     HRESULT GetDeviceState(DWORD size, LPVOID state) override
     {
         memset(state, 0, size);
+        if (m_device.m_type == DIDEVTYPE_KEYBOARD && size == 256)
+            PortGetKeys((unsigned char*) state);
         return DI_OK;
     }
     HRESULT GetProperty(const GUID&, DIPROPHEADER*) override { return E_NOTIMPL; }
