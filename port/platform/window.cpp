@@ -417,6 +417,13 @@ bool PortTakeInput(PortInput& input)
             input.m_kind = event.button.down ? PortInput::MOUSE_DOWN : PortInput::MOUSE_UP;
             PlaceMouse(event.button.x, event.button.y, input);
             return true;
+        case SDL_EVENT_MOUSE_WHEEL:
+            if (!event.wheel.integer_y)
+                break;
+            input.m_kind = PortInput::MOUSE_WHEEL;
+            input.m_steps = event.wheel.integer_y;
+            PlaceMouse(event.wheel.mouse_x, event.wheel.mouse_y, input);
+            return true;
         case SDL_EVENT_KEY_DOWN:
             input.m_kind = PortInput::KEY;
             input.m_key = GetVirtualKey(event.key.scancode);

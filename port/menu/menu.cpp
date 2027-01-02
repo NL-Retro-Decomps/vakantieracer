@@ -13,6 +13,7 @@
 #include "../platform/files.h"
 #include "../platform/port.h"
 #include "../platform/renderer.h"
+#include "help.h"
 #include "screen.h"
 #include "sounds.h"
 
@@ -201,6 +202,7 @@ std::string Menu::AskName(const std::string& picture, const std::string& questio
     if (!question.empty())
         form.Get<Label>("lblEnterName").SetText(question);
     form.Get<Button>("btnCancel").m_isVisible = false;
+    ConnectHelp(form);
     ok.m_left = (form.m_width - ok.m_width) / 2;
     edit.m_back = 0x00d6ff;
     edit.m_onChange = [&]() { ok.m_isEnabled = !edit.m_caption.empty(); };
@@ -410,6 +412,9 @@ void Menu::HandleInput(Form* form)
             break;
         case PortInput::MOUSE_UP:
             form->ReleaseMouse(input.m_x, input.m_y);
+            break;
+        case PortInput::MOUSE_WHEEL:
+            form->TurnWheel(input.m_steps);
             break;
         case PortInput::KEY:
             form->TakeKey(input.m_key, input.m_isShift);

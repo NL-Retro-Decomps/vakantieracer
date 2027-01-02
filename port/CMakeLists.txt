@@ -168,8 +168,9 @@ FetchContent_Declare(freetype
 FetchContent_MakeAvailable(freetype)
 
 # The menu: written again in C++, after the Delphi source in src/menu.
-add_library(menu STATIC menu/controls.cpp menu/data.cpp menu/films.cpp menu/forms.cpp menu/menu.cpp menu/picture.cpp
-    menu/popups.cpp menu/results.cpp menu/screen.cpp menu/screens.cpp menu/sounds.cpp menu/text.cpp)
+add_library(menu STATIC menu/controls.cpp menu/data.cpp menu/films.cpp menu/forms.cpp menu/help.cpp menu/help_file.cpp
+    menu/menu.cpp menu/picture.cpp menu/popups.cpp menu/results.cpp menu/screen.cpp menu/screens.cpp menu/sounds.cpp
+    menu/text.cpp)
 target_compile_options(menu PRIVATE -Wall)
 target_link_libraries(menu PUBLIC platform PRIVATE freetype)
 

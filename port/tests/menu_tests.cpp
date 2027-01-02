@@ -11,6 +11,7 @@
 #include "../menu/data.h"
 #include "../menu/films.h"
 #include "../menu/forms.h"
+#include "../menu/help_file.h"
 #include "../menu/picture.h"
 #include "../menu/text.h"
 #include "../platform/files.h"
@@ -272,6 +273,132 @@ static void TestText()
     DrawText(canvas, font, "a b c", {0, 0, 10, 10}, TEXT_WRAP);
 }
 
+// A sorted list with one page.
+static std::string HelpTree(int count, const std::string& items)
+{
+    std::string page = Number(0, 2) + Number(count, 2) + Number(0xffff, 2) + Number(0xffff, 2) + items;
+    return Number(0x293b, 2) + Number(0, 2) + Number(page.size(), 2) + std::string(16, 0) + Number(0) + Number(0, 2) +
+           Number(0xffff, 2) + Number(1, 2) + Number(1, 2) + Number(count) + page;
+}
+
+// A part of the texts: what it is made of, then the texts.
+static std::string HelpLink(int place, int kind, const std::string& codes, const std::string& text, bool isLast = false)
+{
+    int start = 21 + codes.size();
+    int size = start + text.size();
+    return Number(size) + Number(text.size()) + Number(0) + Number(isLast ? 0xffffffff : place + size) +
+           Number(start) + (char) kind + codes + text;
+}
+
+// A help file with one page: a heading, and a table with a picture and a text.
+static std::string MakeHelp()
+{
+    const std::string NOTHING(1, 0);
+    std::string system = Number(0x36c, 2) + Number(33, 2) + Number(1, 2) + Number(0) + Number(0, 2) + Number(1, 2) +
+                         Number(5, 2) + "Test" + NOTHING;
+    std::string window = Number(0x300, 2) + std::string(80, 0) + Number(0x030201) + Number(0x060504);
+    system += Number(6, 2) + Number(window.size(), 2) + window;
+
+    std::string look = std::string("\x01\x1c\0\0\0\x01\x01\0\0\0\0", 11);
+    std::string red = std::string("\0\x14\0\0\0\xff\0\0\0\0\0", 11);
+    std::string name = "Arial" + std::string(27, 0);
+    std::string fonts = Number(1, 2) + Number(2, 2) + Number(8, 2) + Number(8 + name.size(), 2) + name + look + red;
+
+    std::string plain = Number(0x8000, 2) + Number(5 * 2, 1) + Number(0); // the size, 5 letters, and nothing
+    std::string first = plain + Number(2 | 0x10, 2) + (char) ((4 + 64) * 2) + (char) ((14 + 64) * 2) +
+                        std::string("\x80\0\0\x82\xff", 5);
+    std::string cell = Number(0, 2) + NOTHING + Number(0) + Number(0, 2);
+    std::string table = Number(0x8000, 2) + Number(5 * 2, 1) + "\x02\x01" + Number(100, 2) + Number(1, 2) +
+                        Number(300, 2) + Number(7, 2);
+    table += Number(0, 2) + cell + std::string("\x86\x22", 2) + Number((4 + 0x4000) * 2, 2) + NOTHING + Number(0) +
+             std::string("\x82\xff", 2);
+    table += Number(1, 2) + cell + std::string("\x80\x01\0\x83\x82\xff", 6) + Number(0xffff, 2);
+    std::string topics = Number(0) + Number(12) + Number(0);
+    int place = 12;
+    std::string title = std::string("Page") + NOTHING;
+    int heading = place + 21 + 28 + title.size();
+    int rest = heading + 21 + first.size() + 9;
+    topics += HelpLink(place, 2, std::string(16, 0) + Number(heading) + Number(rest) + Number(0xffffffff), title);
+    topics += HelpLink(heading, 0x20, first, std::string("\0Title\0\0", 8) + NOTHING);
+    topics += HelpLink(rest, 0x23, table, std::string("\0\0\0\0A \0B\0\0", 10), true);
+
+    // Two by two pixels: a run of six, then two that differ.
+    std::string pixels = std::string("\x06\x10\x82\0\0\x06\x20\x82\0\0", 10);
+    std::string picture = std::string("\x06\x01", 2) + Number(0, 2) + Number(0, 2) + (char) 2 + (char) (24 * 2) +
+                          Number(2 * 2, 2) + Number(2 * 2, 2) + Number(0, 2) + Number(0, 2) +
+                          Number(pixels.size() * 2, 2) + Number(0, 2);
+    picture += Number(picture.size() + 8) + Number(0) + pixels;
+
+    const std::pair<const char*, std::string> files[] = {
+        {"|CONTEXT", HelpTree(1, Number(((17 * 43) + 13) * 43 + 1) + Number(0))}, // A_1
+        {"|CTXOMAP", Number(1, 2) + Number(7) + Number(0)},
+        {"|FONT", fonts},
+        {"|SYSTEM", system},
+        {"|TOPIC", topics},
+        {"|bm0", Number(0x706c, 2) + Number(1, 2) + Number(8) + picture},
+    };
+    std::string names, data;
+    for (const auto& file : files)
+    {
+        names += file.first + NOTHING + Number(16 + data.size());
+        data += Number(file.second.size() + 9) + Number(file.second.size()) + NOTHING + file.second;
+    }
+    std::string list = HelpTree(6, names);
+    return Number(0x35f3f) + Number(16 + data.size()) + Number(0xffffffff) +
+           Number(16 + data.size() + 9 + list.size()) + data + Number(list.size() + 9) + Number(list.size()) + NOTHING +
+           list;
+}
+
+static void TestHelp()
+{
+    std::string file = MakeHelp();
+    HelpFile help;
+    bool isRead = ReadHelpFile(ToBytes(file), help);
+    CHECK(isRead);
+    if (!isRead || help.m_topics.size() != 1 || help.m_topics[0].m_blocks.size() != 2 || help.m_pictures.size() != 1)
+    {
+        CHECK(false);
+        return;
+    }
+    CHECK(help.m_title == "Test" && help.m_back == 0x030201 && help.m_headingBack == 0x060504);
+    CHECK(help.m_fonts.size() == 2 && help.m_fonts[0].m_isBold && help.m_fonts[0].m_size == 28);
+    CHECK(help.m_fonts[0].m_color == 0 && help.m_fonts[1].m_color == 0xff);
+    CHECK(help.m_contexts.count(7) && help.FindName("A_1") == 0 && help.FindName("a_1") == 0);
+    CHECK(help.FindName("A_2") == -1);
+
+    const HelpTopic& topic = help.m_topics[0];
+    CHECK(topic.m_title == "Page" && topic.m_blocks[0].m_isHeading && !topic.m_blocks[1].m_isHeading);
+    const HelpParagraph& heading = topic.m_blocks[0].m_columns[0].m_paragraphs[0];
+    CHECK(heading.m_above == 4 && heading.m_left == 14 && heading.m_pieces.size() == 1);
+    CHECK(heading.m_pieces[0].m_text == "Title");
+    const std::vector<HelpColumn>& columns = topic.m_blocks[1].m_columns;
+    CHECK(columns.size() == 2 && columns[0].m_width == 100 && columns[1].m_gap == 1 && columns[1].m_width == 300);
+    CHECK(columns[0].m_paragraphs[0].m_pieces[0].m_kind == HelpPiece::PICTURE);
+    const std::vector<HelpPiece>& pieces = columns[1].m_paragraphs[0].m_pieces;
+    CHECK(pieces.size() == 3 && pieces[0].m_text == "A " && pieces[1].m_kind == HelpPiece::TAB);
+    CHECK(pieces[2].m_text == "B" && pieces[2].m_font == 1);
+    const Picture& picture = help.m_pictures[0];
+    CHECK(picture.m_width == 2 && picture.Get(0, 0) == (SOLID | 0x202020) && picture.Get(1, 1) == (SOLID | 0x101010));
+
+    // That says each time what is wrong, which is not for here.
+    FILE* old = stderr;
+    stderr = fopen("/dev/null", "w");
+    if (stderr)
+    {
+        Damage(file, [](const Bytes& data) {
+            HelpFile damaged;
+            ReadHelpFile(data, damaged);
+        });
+        fclose(stderr);
+    }
+    stderr = old;
+
+    std::vector<HelpEntry> entries =
+        ReadHelpContents(ToBytes(":Title X\r\n1 One\r\n2 Two=A_1@x.hlp\r\n:include y\r\n"));
+    CHECK(entries.size() == 2 && entries[0].m_title == "One" && entries[0].m_name.empty());
+    CHECK(entries.size() == 2 && entries[1].m_title == "Two" && entries[1].m_name == "A_1");
+}
+
 int main()
 {
     fs::path folder = fs::temp_directory_path() / ("vakantieracer-menu-test-" + std::to_string(time(NULL)));
@@ -280,6 +407,7 @@ int main()
     PortSetGameFolder((folder / "game").string());
     PortSetSaveFolder((folder / "save").string());
     TestForms();
+    TestHelp();
     TestPictures();
     TestFilm();
     TestPlayers(folder);

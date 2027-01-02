@@ -26,6 +26,7 @@ struct Font
     FontFace m_face = FONT_ARIAL;
     int m_size = 11; // in pixels
     Color m_color = 0;
+    bool m_isBold = false; // made from the normal one, as Windows does without a bold font
 };
 
 enum TextFlags
@@ -42,6 +43,7 @@ bool LoadFont(FontFace face, const std::vector<unsigned char>& file);
 
 int GetTextWidth(const Font& font, const std::string& text);
 int GetLineHeight(const Font& font);
+int GetAscent(const Font& font); // the part of it above the line
 
 // How high the text gets in this width.
 int GetWrappedHeight(const Font& font, const std::string& text, int width);

@@ -43,7 +43,7 @@ The steps:
 2. **Done:** it starts, reads the game's files and settings, and writes the same log as the original until the race begins, without a picture ([how that was compared](../port/README.md#compare-with-the-original)).
 3. **Done:** the picture and the keys. Every stage can be driven on.
 4. **Done:** the sound, and a whole race on every stage ([what was compared with the original](../port/README.md#compare-with-the-original)).
-5. **Done:** the menu ([what was compared with the original](../port/README.md#the-menu)). Without the help file.
+5. **Done:** the menu ([what was compared with the original](../port/README.md#the-menu)), with its help file.
 6. Windows and the browser.
 
 ## Menu.exe

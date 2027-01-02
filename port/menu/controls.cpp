@@ -12,12 +12,8 @@
 namespace menu
 {
 
-// The look of Windows itself, for the popup with display settings.
-static const Color FACE = 0xc8d0d4;
-static const Color SHADOW = 0x808080;
 static const Color WHITE = 0xffffff;
 static const Color BLACK = 0;
-static const Color SELECTED = 0x800000;
 
 Color ReadColor(const FormValue* value, Color normal)
 {
@@ -648,7 +644,7 @@ Area Pages::GetTab(int page) const
 }
 
 // A raised box, or one that is pressed in.
-static void DrawBox(Canvas& canvas, const Area& area, Color color, bool isRaised)
+void DrawBox(Canvas& canvas, const Area& area, Color color, bool isRaised)
 {
     canvas.Fill(area, color);
     canvas.Fill({area.m_left, area.m_top, area.m_width, 1}, isRaised ? WHITE : SHADOW);

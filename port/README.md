@@ -2,7 +2,7 @@
 
 Vakantie Racer as a program for today's computers, built from the source in `src/`. The plan is in [docs/PLAN.md](../docs/PLAN.md#the-port).
 
-**The whole game works on Linux:** the menu, the players, the quick race and the vacation race with its prizes, with the keyboard, a gamepad, a joystick or a steering wheel. Not yet: the help, and the versions for Windows and the browser.
+**The whole game works on Linux:** the menu, the players, the quick race and the vacation race with its prizes, with the keyboard, a gamepad, a joystick or a steering wheel. Not yet: the versions for Windows and the browser.
 
 Please open an issue before you start on a part of it, so that two people don't make the same one.
 
@@ -74,10 +74,20 @@ We went through the original under Wine and through the port with the same click
 
 What differs on purpose:
 
-- The button Help on the screens is gray, as there is no help.
+- The help opens in front of the menu and has to be closed first, see [below](#the-help). In the original Windows shows it in a window of its own.
 - In the display settings there is one video card, "SDL", with all sizes. "3D kaart" in the options stays on, as the port doesn't draw in 256 colors.
 - Closing the window stops the whole game. The player is saved.
 - A damaged saved game is skipped; the original stops with an error.
+
+### The help
+
+The button Help shows the page about the screen you are on. The pages come from the game's own `VRacer.hlp`, a help file of Windows 95, which today's Windows can't open any more. `help_file.cpp` reads the parts of that format that this file uses; `help.cpp` shows them. The port looks for the file in the game's folder and then on the CD. Without it the button is gray, as in the original.
+
+The arrow keys, Page Up, Page Down, Home, End and the mouse wheel move the page. "Help-onderwerpen" gives the list of all pages, from `VRacer.cnt`, and Esc closes the help.
+
+All 24 pages of that list were opened, and the button was tried on each screen and popup that has one. The page of the main menu was compared with what the viewer of Wine shows when the original `Menu.exe` asks for it: the same text, pictures and columns. Which page belongs to which screen comes from the code of the original. That has two of them the wrong way around, and the port keeps that: after a quick race you get the page about the results of the vacation race, and after the vacation race the one about the quick race.
+
+The bold letters are made from the normal ones, as `Menu.exe` has only those. The other help file on the CD, `LEESMIJ.HLP`, is not shown: no button of the menu opens it.
 
 ## Compare with the original
 
@@ -127,7 +137,7 @@ The files in `src/` have to stay as they are for Visual C++ 6.0, so the port doe
 | `src/` | our versions of files of the game |
 | `compat/vc6.h` | what the code expects of its old compiler: the `vector` of Visual C++ 6.0. Every file of the game gets it |
 | `compat/linux/` | the part of Windows and DirectX that the game uses. We wrote these headers ourselves; nothing of Microsoft's is in them |
-| `menu/` | the menu, see [above](#the-menu). `forms.cpp` reads the screens from `Menu.exe`, `controls.cpp` has the buttons and the other parts, `screens.cpp` and `results.cpp` have what each screen does |
+| `menu/` | the menu, see [above](#the-menu). `forms.cpp` reads the screens from `Menu.exe`, `controls.cpp` has the buttons and the other parts, `screens.cpp` and `results.cpp` have what each screen does, `help_file.cpp` and `help.cpp` are the help |
 | `third_party/` | code of others: [what it is](third_party/README.md) |
 | `platform/` | what does the work of Windows and DirectX: files, settings, the window and the keys, the controllers (`controller.cpp`), and the picture: `direct3d.cpp` puts everything in its place on the screen, `renderer.cpp` has the graphics card draw it, with the programs in `shaders/`. `mixer.cpp` adds up the sounds; the game itself works out how loud each one is, from which side it comes and how high it sounds |
 | `tests/` | tests of `platform/` and `menu/`, without the game |
