@@ -7,6 +7,7 @@
 // Draws with the graphics card, through SDL_GPU. Without PortStartRenderer all of this does nothing.
 
 #include <stdint.h>
+#include <vector>
 
 struct SDL_Window;
 struct RenderTarget;  // a screen, with its depth buffer
@@ -67,8 +68,12 @@ struct RenderArea
 };
 void PortCopyTarget(RenderTarget* from, const RenderArea& part, RenderTarget* to, const RenderArea& place);
 
-// The whole picture of a target, as in PortCreateTexture. Slow.
+// The picture of a target as the game knows it, as in PortCreateTexture. Slow.
 bool PortReadTarget(RenderTarget* target, uint8_t* pixels);
+
+// The same with every pixel of the card, and what is beside the 4 by 3 of the game.
+bool PortReadWholeTarget(RenderTarget* target, int& width, int& height, std::vector<uint8_t>& pixels);
+
 void PortWriteTarget(RenderTarget* target, const uint8_t* pixels);
 
 // Shows it in the window, as large as fits.

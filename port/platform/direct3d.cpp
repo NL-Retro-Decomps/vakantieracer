@@ -5,6 +5,7 @@
 #include <d3d.h>
 #include <math.h>
 
+#include "enhanced.h"
 #include "renderer.h"
 #include "surface.h"
 
@@ -281,17 +282,17 @@ HRESULT Viewport::Clear(DWORD, D3DRECT*, DWORD planes)
     return D3D_OK;
 }
 
-// From -1 to 1 in the viewport to -1 to 1 on the screen. In this Direct3D a whole number is the middle of a pixel, on
-// today's cards its corner. That makes half a pixel.
+// From -1 to 1 in the viewport to -1 to 1 on the screen.
 void Device::Finish(RenderVertex& vertex) const
 {
     const D3DVIEWPORT2& viewport = m_viewport->m_data;
     DDSURFACEDESC screen;
     m_screen->GetSurfaceDesc(&screen);
-    float left = viewport.dwX + 0.5f;
-    float top = viewport.dwY + 0.5f;
+    float left = viewport.dwX;
+    float top = viewport.dwY;
     vertex.m_x = ((vertex.m_x + vertex.m_w) * viewport.dwWidth + 2.0f * left * vertex.m_w) / screen.dwWidth - vertex.m_w;
     vertex.m_y = vertex.m_w - ((vertex.m_w - vertex.m_y) * viewport.dwHeight + 2.0f * top * vertex.m_w) / screen.dwHeight;
+    vertex.m_x += PortGetShift() * vertex.m_w;
     // How much nearer a picture on the road is than the road.
     vertex.m_z -= m_states[D3DRENDERSTATE_ZBIAS] * 0.00005f * vertex.m_w;
 }
@@ -320,8 +321,9 @@ RenderVertex Device::PlaceOnScreen(const D3DTLVERTEX& vertex) const
     RenderVertex result;
     float w = vertex.rhw > 0.0f ? 1.0f / vertex.rhw : 1.0f;
     float depth = fminf(fmaxf(vertex.sz, 0.0f), 1.0f);
-    result.m_x = (2.0f * (vertex.sx + 0.5f) / screen.dwWidth - 1.0f) * w;
-    result.m_y = (1.0f - 2.0f * (vertex.sy + 0.5f) / screen.dwHeight) * w;
+    // Only the map of the road comes this way. It stays at the left edge.
+    result.m_x = (2.0f * vertex.sx / screen.dwWidth - 1.0f - 2.0f * PortGetSideSpace()) * w;
+    result.m_y = (1.0f - 2.0f * vertex.sy / screen.dwHeight) * w;
     result.m_z = depth * w;
     result.m_w = w;
     return result;

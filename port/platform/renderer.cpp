@@ -16,12 +16,11 @@
 
 static const SDL_GPUTextureFormat COLOR_FORMAT = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
 
-struct RenderTarget
+struct RenderTarget : TargetShape
 {
     SDL_GPUTexture* m_color;
+    SDL_GPUTexture* m_samples; // with four in every pixel, which go to the one above; or NULL
     SDL_GPUTexture* m_depth;
-    int m_width;
-    int m_height;
     bool m_isFresh; // nothing was drawn on it yet
 };
 
@@ -45,7 +44,7 @@ static SDL_GPUDevice* g_device;
 static SDL_Window* g_window;
 static SDL_GPUShader* g_vertexShader;
 static SDL_GPUShader* g_fragmentShader;
-static SDL_GPUSampler* g_samplers[2]; // sharp and smooth
+static SDL_GPUSampler* g_samplers[3]; // coarse, smooth, and for the enhanced picture
 static SDL_GPUTextureFormat g_depthFormat = SDL_GPU_TEXTUREFORMAT_D32_FLOAT;
 static RenderTexture* g_white; // for what has no texture
 static auto& g_pipelines = *new std::map<int, SDL_GPUGraphicsPipeline*>;
@@ -86,11 +85,18 @@ static bool CreateObjects(SDL_Window* window)
     g_window = window;
     g_vertexShader = CreateShader(SDL_GPU_SHADERSTAGE_VERTEX, g_face_vert, sizeof(g_face_vert), 0);
     g_fragmentShader = CreateShader(SDL_GPU_SHADERSTAGE_FRAGMENT, g_face_frag, sizeof(g_face_frag), 1);
-    for (int i = 0; i < 2; i++)
+    for (int i = 0; i < 3; i++)
     {
         SDL_GPUSamplerCreateInfo info = {};
         info.min_filter = info.mag_filter = i ? SDL_GPU_FILTER_LINEAR : SDL_GPU_FILTER_NEAREST;
         info.address_mode_u = info.address_mode_v = info.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_REPEAT;
+        if (i == 2)
+        {
+            info.mipmap_mode = SDL_GPU_SAMPLERMIPMAPMODE_LINEAR;
+            info.max_lod = TEXTURE_LEVELS - 1;
+            info.enable_anisotropy = true;
+            info.max_anisotropy = 16.0f;
+        }
         g_samplers[i] = SDL_CreateGPUSampler(g_device, &info);
     }
     // Every card has one of the two.
@@ -99,7 +105,7 @@ static bool CreateObjects(SDL_Window* window)
         g_depthFormat = SDL_GPU_TEXTUREFORMAT_D24_UNORM;
     const uint8_t white[4] = {255, 255, 255, 255};
     g_white = PortCreateTexture(1, 1, white, false, false);
-    return g_vertexShader && g_fragmentShader && g_samplers[0] && g_samplers[1] && g_white;
+    return g_vertexShader && g_fragmentShader && g_samplers[0] && g_samplers[1] && g_samplers[2] && g_white;
 }
 
 bool PortStartRenderer(SDL_Window* window)
@@ -109,6 +115,12 @@ bool PortStartRenderer(SDL_Window* window)
     Complain("starting");
     PortStopRenderer();
     return false;
+}
+
+static void ReleasePictures(RenderTarget* target)
+{
+    for (SDL_GPUTexture* picture : {target->m_color, target->m_samples, target->m_depth})
+        SDL_ReleaseGPUTexture(g_device, picture);
 }
 
 static void DeleteOld()
@@ -121,8 +133,7 @@ static void DeleteOld()
     g_oldTextures.clear();
     for (RenderTarget* target : g_oldTargets)
     {
-        SDL_ReleaseGPUTexture(g_device, target->m_color);
-        SDL_ReleaseGPUTexture(g_device, target->m_depth);
+        ReleasePictures(target);
         delete target;
     }
     g_oldTargets.clear();
@@ -143,10 +154,13 @@ void PortStopRenderer()
     g_pipelines.clear();
     SDL_ReleaseGPUShader(g_device, g_vertexShader);
     SDL_ReleaseGPUShader(g_device, g_fragmentShader);
-    SDL_ReleaseGPUSampler(g_device, g_samplers[0]);
-    SDL_ReleaseGPUSampler(g_device, g_samplers[1]);
+    for (SDL_GPUSampler* sampler : g_samplers)
+        SDL_ReleaseGPUSampler(g_device, sampler);
     SDL_ReleaseGPUBuffer(g_device, g_vertexBuffer);
     SDL_ReleaseGPUTransferBuffer(g_device, g_vertexTransfer);
+    g_vertexBuffer = NULL;
+    g_vertexTransfer = NULL;
+    g_vertexBytes = 0;
     if (g_window)
         SDL_ReleaseWindowFromGPUDevice(g_device, g_window);
     SDL_DestroyGPUDevice(g_device);
@@ -159,29 +173,55 @@ bool PortHasRenderer()
     return g_device;
 }
 
-RenderTarget* PortCreateTarget(int width, int height)
+static bool HasSamples()
 {
-    if (!g_device)
-        return NULL;
+    return SDL_GPUTextureSupportsSampleCount(g_device, COLOR_FORMAT, SDL_GPU_SAMPLECOUNT_4) &&
+        SDL_GPUTextureSupportsSampleCount(g_device, g_depthFormat, SDL_GPU_SAMPLECOUNT_4);
+}
+
+static void CreatePictures(RenderTarget* target, const PictureShape& shape)
+{
+    target->m_shape = shape;
     SDL_GPUTextureCreateInfo info = {};
     info.type = SDL_GPU_TEXTURETYPE_2D;
     info.format = COLOR_FORMAT;
     info.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
-    info.width = width;
-    info.height = height;
+    info.width = shape.m_width;
+    info.height = shape.m_height;
     info.layer_count_or_depth = 1;
     info.num_levels = 1;
-    RenderTarget* target = new RenderTarget;
     target->m_color = SDL_CreateGPUTexture(g_device, &info);
+    target->m_samples = NULL;
+    if (shape.m_hasSamples && HasSamples())
+    {
+        info.sample_count = SDL_GPU_SAMPLECOUNT_4;
+        info.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET;
+        target->m_samples = SDL_CreateGPUTexture(g_device, &info);
+        if (!target->m_samples)
+            info.sample_count = SDL_GPU_SAMPLECOUNT_1;
+    }
     info.format = g_depthFormat;
     info.usage = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
     target->m_depth = SDL_CreateGPUTexture(g_device, &info);
-    target->m_width = width;
-    target->m_height = height;
     target->m_isFresh = true;
     if (!target->m_color || !target->m_depth)
         Complain("making a screen");
+}
+
+RenderTarget* PortCreateTarget(int width, int height)
+{
+    if (!g_device)
+        return NULL;
+    RenderTarget* target = new RenderTarget;
+    target->m_gameWidth = width;
+    target->m_gameHeight = height;
+    CreatePictures(target, PortGetPlainShape(width, height));
     return target;
+}
+
+TargetShape& GetShape(RenderTarget* target)
+{
+    return *target;
 }
 
 // Commands that still have to go to the card can use these, so they go after them.
@@ -197,7 +237,7 @@ void PortDeleteTexture(RenderTexture* texture)
         g_oldTextures.push_back(texture);
 }
 
-static bool UploadPixels(SDL_GPUTexture* texture, int width, int height, const uint8_t* pixels)
+static bool UploadPixels(SDL_GPUTexture* texture, int level, int width, int height, const uint8_t* pixels)
 {
     SDL_GPUTransferBufferCreateInfo info = {};
     info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
@@ -218,6 +258,7 @@ static bool UploadPixels(SDL_GPUTexture* texture, int width, int height, const u
     source.transfer_buffer = transfer;
     SDL_GPUTextureRegion place = {};
     place.texture = texture;
+    place.mip_level = level;
     place.w = width;
     place.h = height;
     place.d = 1;
@@ -239,9 +280,13 @@ RenderTexture* PortCreateTexture(int width, int height, const uint8_t* pixels, b
     info.width = width;
     info.height = height;
     info.layer_count_or_depth = 1;
-    info.num_levels = 1;
+    std::vector<TextureLevel> levels = MakeLevels(width, height, pixels);
+    info.num_levels = levels.size() + 1;
     SDL_GPUTexture* texture = SDL_CreateGPUTexture(g_device, &info);
-    if (!UploadPixels(texture, width, height, pixels))
+    bool isSent = UploadPixels(texture, 0, width, height, pixels);
+    for (size_t i = 0; isSent && i < levels.size(); i++)
+        isSent = UploadPixels(texture, i + 1, levels[i].m_width, levels[i].m_height, levels[i].m_pixels.data());
+    if (!isSent)
     {
         SDL_ReleaseGPUTexture(g_device, texture);
         return NULL;
@@ -260,10 +305,10 @@ static SDL_GPUBlendFactor GetBlendFactor(int blend)
     return blend >= 0 && blend < (int) SDL_arraysize(factors) ? factors[blend] : SDL_GPU_BLENDFACTOR_ONE;
 }
 
-static SDL_GPUGraphicsPipeline* GetPipeline(const RenderState& state)
+static SDL_GPUGraphicsPipeline* GetPipeline(const RenderState& state, bool hasSamples)
 {
     int key = state.m_isLines | state.m_isWireframe << 1 | state.m_isBlended << 2 | state.m_testsDepth << 3 |
-        state.m_writesDepth << 4;
+        state.m_writesDepth << 4 | hasSamples << 5;
     if (state.m_isBlended)
         key |= (state.m_sourceBlend & 0xff) << 8 | (state.m_destinationBlend & 0xff) << 16;
     auto found = g_pipelines.find(key);
@@ -310,6 +355,7 @@ static SDL_GPUGraphicsPipeline* GetPipeline(const RenderState& state)
     info.rasterizer_state.cull_mode = state.m_isLines ? SDL_GPU_CULLMODE_NONE : SDL_GPU_CULLMODE_BACK;
     info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_CLOCKWISE;
     info.rasterizer_state.enable_depth_clip = true;
+    info.multisample_state.sample_count = hasSamples ? SDL_GPU_SAMPLECOUNT_4 : SDL_GPU_SAMPLECOUNT_1;
     info.depth_stencil_state.enable_depth_test = state.m_testsDepth;
     info.depth_stencil_state.enable_depth_write = state.m_testsDepth && state.m_writesDepth;
     info.depth_stencil_state.compare_op = SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
@@ -364,6 +410,12 @@ static SDL_GPURenderPass* BeginPass(SDL_GPUCommandBuffer* commands, RenderTarget
     color.load_op =
         target->m_isFresh || (clear && clear->m_clearsColor) ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
     color.store_op = SDL_GPU_STOREOP_STORE;
+    if (target->m_samples)
+    {
+        color.texture = target->m_samples;
+        color.resolve_texture = target->m_color;
+        color.store_op = SDL_GPU_STOREOP_RESOLVE_AND_STORE;
+    }
     color.clear_color.a = 1.0f;
     if (clear && clear->m_clearsColor)
     {
@@ -392,12 +444,13 @@ static SDL_GPURenderPass* BeginPass(SDL_GPUCommandBuffer* commands, RenderTarget
 static void DrawOne(SDL_GPUCommandBuffer* commands, SDL_GPURenderPass* pass, const Command& command)
 {
     const RenderState& state = command.m_state;
-    SDL_GPUGraphicsPipeline* pipeline = GetPipeline(state);
+    SDL_GPUGraphicsPipeline* pipeline = GetPipeline(state, command.m_target->m_samples);
     if (!pipeline)
         return;
     SDL_BindGPUGraphicsPipeline(pass, pipeline);
     RenderTexture* texture = command.m_texture ? command.m_texture : g_white;
-    SDL_GPUTextureSamplerBinding binding = {texture->m_texture, g_samplers[state.m_isSmooth]};
+    SDL_GPUSampler* sampler = g_samplers[PortGetEnhanced().m_isSharp ? 2 : state.m_isSmooth];
+    SDL_GPUTextureSamplerBinding binding = {texture->m_texture, sampler};
     SDL_BindGPUFragmentSamplers(pass, 0, &binding, 1);
     Mix mix = {};
     mix.m_fogColor[0] = (state.m_fogColor >> 16 & 0xff) / 255.0f;
@@ -488,14 +541,20 @@ static void Flush()
     Finish();
 }
 
-bool PortReadTarget(RenderTarget* target, uint8_t* pixels)
+void ReshapeTarget(RenderTarget* target, const PictureShape& shape)
 {
-    if (!target)
-        return false;
     Flush();
+    ReleasePictures(target);
+    CreatePictures(target, shape);
+}
+
+bool ReadPixels(RenderTarget* target, uint8_t* pixels)
+{
+    Flush();
+    const PictureShape& shape = target->m_shape;
     SDL_GPUTransferBufferCreateInfo info = {};
     info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD;
-    info.size = target->m_width * target->m_height * 4;
+    info.size = shape.m_width * shape.m_height * 4;
     SDL_GPUTransferBuffer* transfer = SDL_CreateGPUTransferBuffer(g_device, &info);
     SDL_GPUCommandBuffer* commands = transfer ? SDL_AcquireGPUCommandBuffer(g_device) : NULL;
     bool isRead = false;
@@ -506,8 +565,8 @@ bool PortReadTarget(RenderTarget* target, uint8_t* pixels)
         SDL_GPUCopyPass* pass = SDL_BeginGPUCopyPass(commands);
         SDL_GPUTextureRegion source = {};
         source.texture = target->m_color;
-        source.w = target->m_width;
-        source.h = target->m_height;
+        source.w = shape.m_width;
+        source.h = shape.m_height;
         source.d = 1;
         SDL_GPUTextureTransferInfo place = {};
         place.transfer_buffer = transfer;
@@ -537,6 +596,9 @@ void PortWriteTarget(RenderTarget* target, const uint8_t* pixels)
     if (!target)
         return;
     Flush();
+    PictureShape shape = PortGetPlainShape(target->m_gameWidth, target->m_gameHeight);
+    if (!(target->m_shape == shape))
+        ReshapeTarget(target, shape);
     if (target->m_isFresh)
     {
         // For the depth, which the pixels don't set.
@@ -546,7 +608,7 @@ void PortWriteTarget(RenderTarget* target, const uint8_t* pixels)
             SDL_SubmitGPUCommandBuffer(commands);
         }
     }
-    UploadPixels(target->m_color, target->m_width, target->m_height, pixels);
+    UploadPixels(target->m_color, 0, target->m_gameWidth, target->m_gameHeight, pixels);
 }
 
 void PortShowTarget(RenderTarget* target)
@@ -576,18 +638,16 @@ void PortShowTarget(RenderTarget* target)
         Complain("getting the window's picture");
     else if (screen)
     {
-        // The screens of that time were 4 by 3.
-        Uint32 fitWidth = SDL_min(width, height * 4 / 3);
-        Uint32 fitHeight = SDL_min(height, width * 3 / 4);
+        RenderArea place = PortFitPicture(target->m_shape, width, height);
         SDL_GPUBlitInfo blit = {};
         blit.source.texture = target->m_color;
-        blit.source.w = target->m_width;
-        blit.source.h = target->m_height;
+        blit.source.w = target->m_shape.m_width;
+        blit.source.h = target->m_shape.m_height;
         blit.destination.texture = screen;
-        blit.destination.x = (width - fitWidth) / 2;
-        blit.destination.y = (height - fitHeight) / 2;
-        blit.destination.w = fitWidth;
-        blit.destination.h = fitHeight;
+        blit.destination.x = place.m_left;
+        blit.destination.y = place.m_top;
+        blit.destination.w = place.m_width;
+        blit.destination.h = place.m_height;
         blit.load_op = SDL_GPU_LOADOP_CLEAR;
         blit.clear_color.a = 1.0f;
         blit.filter = SDL_GPU_FILTER_LINEAR;

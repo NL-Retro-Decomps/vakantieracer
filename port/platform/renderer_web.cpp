@@ -5,6 +5,7 @@
 // From the port of Grachten Racer (https://github.com/NL-Retro-Decomps/grachtenracer), changed for this game.
 // What renderer.cpp does, with WebGL 2: SDL_GPU doesn't work in a browser.
 #include <GLES3/gl3.h>
+#include <GLES2/gl2ext.h>
 #include <SDL3/SDL.h>
 #include <stddef.h>
 #include <string.h>
@@ -63,13 +64,13 @@ void main()
 }
 )";
 
-struct RenderTarget
+struct RenderTarget : TargetShape
 {
-    GLuint m_frame;
+    GLuint m_frame; // with the picture
     GLuint m_color;
+    GLuint m_samplesFrame; // what is drawn on. With four samples in every pixel it is not the same as m_frame.
+    GLuint m_samples;
     GLuint m_depth;
-    int m_width;
-    int m_height;
 };
 
 struct RenderTexture
@@ -84,7 +85,7 @@ static SDL_Window* g_window;
 static GLuint g_program;
 static GLint g_fogPlace;
 static GLint g_mixPlace;
-static GLuint g_samplers[2]; // sharp and smooth
+static GLuint g_samplers[3]; // coarse, smooth, and for the enhanced picture
 static GLuint g_vertexBuffer;
 static RenderTexture* g_white; // for what has no texture
 
@@ -135,13 +136,20 @@ static bool CreateObjects(SDL_Window* window)
     g_fogPlace = glGetUniformLocation(g_program, "u_fogColor");
     g_mixPlace = glGetUniformLocation(g_program, "u_mix");
 
-    glGenSamplers(2, g_samplers);
-    for (int i = 0; i < 2; i++)
+    glGenSamplers(3, g_samplers);
+    for (int i = 0; i < 3; i++)
     {
-        glSamplerParameteri(g_samplers[i], GL_TEXTURE_MIN_FILTER, i ? GL_LINEAR : GL_NEAREST);
+        const GLint smaller[] = {GL_NEAREST, GL_LINEAR, GL_LINEAR_MIPMAP_LINEAR};
+        glSamplerParameteri(g_samplers[i], GL_TEXTURE_MIN_FILTER, smaller[i]);
         glSamplerParameteri(g_samplers[i], GL_TEXTURE_MAG_FILTER, i ? GL_LINEAR : GL_NEAREST);
         glSamplerParameteri(g_samplers[i], GL_TEXTURE_WRAP_S, GL_REPEAT);
         glSamplerParameteri(g_samplers[i], GL_TEXTURE_WRAP_T, GL_REPEAT);
+    }
+    if (SDL_GL_ExtensionSupported("GL_EXT_texture_filter_anisotropic"))
+    {
+        float most = 1.0f;
+        glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &most);
+        glSamplerParameterf(g_samplers[2], GL_TEXTURE_MAX_ANISOTROPY_EXT, SDL_min(most, 16.0f));
     }
 
     glGenBuffers(1, &g_vertexBuffer);
@@ -168,6 +176,16 @@ bool PortStartRenderer(SDL_Window* window)
     return false;
 }
 
+static void DeletePictures(RenderTarget* target)
+{
+    if (target->m_samplesFrame != target->m_frame)
+        glDeleteFramebuffers(1, &target->m_samplesFrame);
+    glDeleteFramebuffers(1, &target->m_frame);
+    glDeleteTextures(1, &target->m_color);
+    glDeleteRenderbuffers(1, &target->m_samples);
+    glDeleteRenderbuffers(1, &target->m_depth);
+}
+
 static void DeleteOld()
 {
     for (RenderTexture* texture : g_oldTextures)
@@ -178,9 +196,7 @@ static void DeleteOld()
     g_oldTextures.clear();
     for (RenderTarget* target : g_oldTargets)
     {
-        glDeleteFramebuffers(1, &target->m_frame);
-        glDeleteTextures(1, &target->m_color);
-        glDeleteRenderbuffers(1, &target->m_depth);
+        DeletePictures(target);
         delete target;
     }
     g_oldTargets.clear();
@@ -204,29 +220,39 @@ bool PortHasRenderer()
     return g_context;
 }
 
-static GLuint MakeTexture(int width, int height)
+static GLuint MakeTexture(int width, int height, int levels)
 {
     GLuint texture = 0;
     glGenTextures(1, &texture);
     glBindTexture(GL_TEXTURE_2D, texture);
-    glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, width, height);
+    glTexStorage2D(GL_TEXTURE_2D, levels, GL_RGBA8, width, height);
     return texture;
 }
 
-RenderTarget* PortCreateTarget(int width, int height)
+static void CreatePictures(RenderTarget* target, const PictureShape& shape)
 {
-    if (!g_context)
-        return NULL;
-    RenderTarget* target = new RenderTarget;
-    target->m_width = width;
-    target->m_height = height;
-    target->m_color = MakeTexture(width, height);
+    target->m_shape = shape;
+    int width = shape.m_width;
+    int height = shape.m_height;
+    int samples = shape.m_hasSamples ? 4 : 0;
+    target->m_color = MakeTexture(width, height, 1);
     glGenRenderbuffers(1, &target->m_depth);
     glBindRenderbuffer(GL_RENDERBUFFER, target->m_depth);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT32F, width, height);
+    glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples, GL_DEPTH_COMPONENT32F, width, height);
     glGenFramebuffers(1, &target->m_frame);
     glBindFramebuffer(GL_FRAMEBUFFER, target->m_frame);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target->m_color, 0);
+    target->m_samples = 0;
+    target->m_samplesFrame = target->m_frame;
+    if (samples)
+    {
+        glGenRenderbuffers(1, &target->m_samples);
+        glBindRenderbuffer(GL_RENDERBUFFER, target->m_samples);
+        glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples, GL_RGBA8, width, height);
+        glGenFramebuffers(1, &target->m_samplesFrame);
+        glBindFramebuffer(GL_FRAMEBUFFER, target->m_samplesFrame);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, target->m_samples);
+    }
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, target->m_depth);
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
         SDL_Log("Drawing: no screen of %d by %d", width, height);
@@ -236,7 +262,22 @@ RenderTarget* PortCreateTarget(int width, int height)
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClearDepthf(1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+}
+
+RenderTarget* PortCreateTarget(int width, int height)
+{
+    if (!g_context)
+        return NULL;
+    RenderTarget* target = new RenderTarget;
+    target->m_gameWidth = width;
+    target->m_gameHeight = height;
+    CreatePictures(target, PortGetPlainShape(width, height));
     return target;
+}
+
+TargetShape& GetShape(RenderTarget* target)
+{
+    return *target;
 }
 
 // Commands that still have to go to the card can use these, so they go after them.
@@ -256,8 +297,12 @@ RenderTexture* PortCreateTexture(int width, int height, const uint8_t* pixels, b
 {
     if (!g_context)
         return NULL;
-    GLuint texture = MakeTexture(width, height);
+    std::vector<TextureLevel> levels = MakeLevels(width, height, pixels);
+    GLuint texture = MakeTexture(width, height, levels.size() + 1);
     glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    for (size_t i = 0; i < levels.size(); i++)
+        glTexSubImage2D(GL_TEXTURE_2D, i + 1, 0, 0, levels[i].m_width, levels[i].m_height, GL_RGBA, GL_UNSIGNED_BYTE,
+                        levels[i].m_pixels.data());
     return new RenderTexture{texture, hasAlpha, hasKey};
 }
 
@@ -295,7 +340,7 @@ static void DrawOne(const Command& command)
 
     const RenderTexture* texture = command.m_texture ? command.m_texture : g_white;
     glBindTexture(GL_TEXTURE_2D, texture->m_texture);
-    glBindSampler(0, g_samplers[state.m_isSmooth]);
+    glBindSampler(0, g_samplers[PortGetEnhanced().m_isSharp ? 2 : state.m_isSmooth]);
     float leastAlpha = state.m_skipsKey && texture->m_hasKey ? texture->m_hasAlpha ? 0.002f : 0.5f : 0.0f;
     glUniform4f(g_fogPlace, (state.m_fogColor >> 16 & 0xff) / 255.0f, (state.m_fogColor >> 8 & 0xff) / 255.0f,
                 (state.m_fogColor & 0xff) / 255.0f, 1.0f);
@@ -325,6 +370,19 @@ static void CopyOne(const Command& command)
                       GL_NEAREST);
 }
 
+// From the four samples in every pixel to the picture.
+static void Resolve(const RenderTarget* target)
+{
+    if (!target || target->m_samplesFrame == target->m_frame)
+        return;
+    const PictureShape& shape = target->m_shape;
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, target->m_samplesFrame);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, target->m_frame);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glBlitFramebuffer(0, 0, shape.m_width, shape.m_height, 0, 0, shape.m_width, shape.m_height, GL_COLOR_BUFFER_BIT,
+                      GL_NEAREST);
+}
+
 static void Flush()
 {
     if (!g_renderVertices.empty())
@@ -335,33 +393,41 @@ static void Flush()
     {
         if (command.m_type == COMMAND_COPY)
         {
+            Resolve(target);
             CopyOne(command);
             target = NULL;
             continue;
         }
         if (command.m_target != target)
         {
+            Resolve(target);
             target = command.m_target;
-            glBindFramebuffer(GL_FRAMEBUFFER, target->m_frame);
-            glViewport(0, 0, target->m_width, target->m_height);
+            glBindFramebuffer(GL_FRAMEBUFFER, target->m_samplesFrame);
+            glViewport(0, 0, target->m_shape.m_width, target->m_shape.m_height);
         }
         if (command.m_type == COMMAND_CLEAR)
             Clear(command);
         else
             DrawOne(command);
     }
+    Resolve(target);
     g_renderCommands.clear();
     g_renderVertices.clear();
     DeleteOld();
 }
 
-bool PortReadTarget(RenderTarget* target, uint8_t* pixels)
+void ReshapeTarget(RenderTarget* target, const PictureShape& shape)
 {
-    if (!target)
-        return false;
+    Flush();
+    DeletePictures(target);
+    CreatePictures(target, shape);
+}
+
+bool ReadPixels(RenderTarget* target, uint8_t* pixels)
+{
     Flush();
     glBindFramebuffer(GL_FRAMEBUFFER, target->m_frame);
-    glReadPixels(0, 0, target->m_width, target->m_height, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    glReadPixels(0, 0, target->m_shape.m_width, target->m_shape.m_height, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
     return true;
 }
 
@@ -370,8 +436,11 @@ void PortWriteTarget(RenderTarget* target, const uint8_t* pixels)
     if (!target)
         return;
     Flush();
+    PictureShape shape = PortGetPlainShape(target->m_gameWidth, target->m_gameHeight);
+    if (!(target->m_shape == shape))
+        ReshapeTarget(target, shape);
     glBindTexture(GL_TEXTURE_2D, target->m_color);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, target->m_width, target->m_height, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, shape.m_width, shape.m_height, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
 }
 
 void PortShowTarget(RenderTarget* target)
@@ -382,17 +451,14 @@ void PortShowTarget(RenderTarget* target)
     int width = 0;
     int height = 0;
     SDL_GetWindowSizeInPixels(g_window, &width, &height);
-    // The screens of that time were 4 by 3.
-    int fitWidth = SDL_min(width, height * 4 / 3);
-    int fitHeight = SDL_min(height, width * 3 / 4);
-    int left = (width - fitWidth) / 2;
-    int top = (height - fitHeight) / 2;
+    RenderArea place = PortFitPicture(target->m_shape, width, height);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     glBindFramebuffer(GL_READ_FRAMEBUFFER, target->m_frame);
-    glBlitFramebuffer(0, 0, target->m_width, target->m_height, left, top + fitHeight, left + fitWidth, top,
+    glBlitFramebuffer(0, 0, target->m_shape.m_width, target->m_shape.m_height, place.m_left,
+                      place.m_top + place.m_height, place.m_left + place.m_width, place.m_top,
                       GL_COLOR_BUFFER_BIT, GL_LINEAR);
     SDL_GL_SwapWindow(g_window);
 }

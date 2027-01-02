@@ -12,7 +12,9 @@
 #include <string>
 #include <windows.h>
 
+#include "../platform/commands.h"
 #include "../platform/controller.h"
+#include "../platform/enhanced.h"
 #include "../platform/files.h"
 #include "../platform/mixer.h"
 #include "../platform/port.h"
@@ -289,6 +291,112 @@ static void TestPicture()
     PortCloseWindow();
 }
 
+static const Enhanced ENHANCED = {true, true, VIEW_TWICE, EDGES_SMOOTH, true};
+
+static void TestShapes()
+{
+    Enhanced choices = ENHANCED;
+    CHECK(PortGetShape(640, 480, 1920, 1080, choices) == (PictureShape{1920, 1080, 240, 1440, true}));
+    CHECK(PortGetShape(640, 480, 600, 800, choices) == (PictureShape{600, 450, 0, 600, true}));
+    CHECK(PortGetShape(640, 480, 0, 0, choices) == PortGetPlainShape(640, 480));
+    choices.m_edges = EDGES_SMOOTHER;
+    CHECK(PortGetShape(640, 480, 1920, 1080, choices) == (PictureShape{3840, 2160, 480, 2880, true}));
+    CHECK(PortGetShape(640, 480, 5120, 1440, choices) == (PictureShape{5120, 1440, 1600, 1920, true}));
+    choices.m_isWide = false;
+    choices.m_edges = EDGES_ORIGINAL;
+    CHECK(PortGetShape(640, 480, 1920, 1080, choices) == (PictureShape{1440, 1080, 0, 1440, false}));
+    choices.m_isOn = false;
+    CHECK(PortGetShape(640, 480, 1920, 1080, choices) == PortGetPlainShape(640, 480));
+
+    RenderArea place = PortFitPicture(PortGetPlainShape(640, 480), 1920, 1080);
+    CHECK(place.m_left == 240 && place.m_top == 0 && place.m_width == 1440 && place.m_height == 1080);
+    place = PortFitPicture({1920, 1080, 240, 1440, true}, 1920, 1080);
+    CHECK(place.m_left == 0 && place.m_top == 0 && place.m_width == 1920 && place.m_height == 1080);
+    place = PortFitPicture(PortGetPlainShape(1280, 1024), 800, 900);
+    CHECK(place.m_left == 0 && place.m_top == 150 && place.m_width == 800 && place.m_height == 600);
+
+    // Red, and three pixels that can't be seen; then four of white.
+    uint8_t pixels[4 * 2 * 4];
+    memset(pixels, 255, sizeof(pixels));
+    for (int i : {1, 4, 5})
+        memset(pixels + i * 4, 0, 4);
+    pixels[1] = pixels[2] = 0;
+    std::vector<TextureLevel> levels = MakeLevels(4, 2, pixels);
+    CHECK(levels.size() == 1 && levels[0].m_width == 2 && levels[0].m_height == 1);
+    CHECK(levels[0].m_pixels == (std::vector<uint8_t>{255, 0, 0, 64, 255, 255, 255, 255}));
+}
+
+static void TestEnhanced()
+{
+    Enhanced choices = PortLoadEnhanced();
+    CHECK(choices.m_isOn && choices.m_isWide && choices.m_edges == EDGES_SMOOTH);
+    choices.m_edges = EDGES_SMOOTHER;
+    choices.m_isWide = false;
+    PortSaveEnhanced(choices);
+    choices = PortLoadEnhanced();
+    CHECK(choices.m_isOn && !choices.m_isWide && choices.m_edges == EDGES_SMOOTHER && choices.m_view == VIEW_TWICE);
+    WritePrivateProfileStringA("ENHANCED", "VIEW", "9", "window.ini");
+    CHECK(PortLoadEnhanced().m_view == VIEW_TWICE);
+
+    // There is no window, so nothing is enhanced until the test says how large it is.
+    PortUseEnhanced(ENHANCED);
+    CHECK(!PortGetEnhanced().m_isOn && PortGetVisibleChunks(30, 200) == 30);
+    PortSetWindowSize(64, 24);
+    CHECK(PortGetEnhanced().m_isOn && PortGetVisibleChunks(30, 200) == 60);
+    CHECK(PortGetVisibleChunks(30, 50) == 49 && PortGetVisibleChunks(30, 20) == 30);
+    PortSetWindowSize(0, 0);
+}
+
+// A screen of 8 by 8 in a window that is twice as wide as 4 by 3.
+static void TestWidePicture()
+{
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    if (!SDL_Init(SDL_INIT_VIDEO) || !PortStartRenderer(NULL))
+    {
+        printf("no graphics card: the enhanced picture is not tested\n");
+        return;
+    }
+    PortUseEnhanced(ENHANCED);
+    PortSetWindowSize(64, 24);
+    RenderTarget* screen = PortCreateTarget(8, 8);
+    RenderTarget* copy = PortCreateTarget(8, 8);
+    PortClear(screen, true, 0xff0000ff, true);
+    CHECK(PortGetSideSpace() == 0.5f);
+    // From the left edge of the window to the middle.
+    RenderVertex corners[6] = {};
+    const float places[6][2] = {{-2, -1}, {-2, 1}, {0, 1}, {-2, -1}, {0, 1}, {0, -1}};
+    for (int i = 0; i < 6; i++)
+    {
+        corners[i].m_x = places[i][0];
+        corners[i].m_y = places[i][1];
+        corners[i].m_w = 1.0f;
+        corners[i].m_color = 0xffff0000;
+        corners[i].m_specular = 0xff000000;
+    }
+    RenderState state = {};
+    PortDraw(screen, NULL, state, corners, 6);
+    PortCopyTarget(screen, {0, 0, 8, 8}, copy, {0, 0, 8, 8});
+    int width, height;
+    std::vector<uint8_t> pixels;
+    CHECK(PortReadWholeTarget(copy, width, height, pixels) && width == 64 && height == 24);
+    auto isRed = [&](int x, int y) { return pixels[(y * width + x) * 4] == 255 && !pixels[(y * width + x) * 4 + 2]; };
+    auto isBlue = [&](int x, int y) { return !pixels[(y * width + x) * 4] && pixels[(y * width + x) * 4 + 2] == 255; };
+    CHECK(isRed(1, 12) && isRed(31, 1) && isBlue(33, 12) && isBlue(63, 22));
+    // The game sees only the middle.
+    width = 8;
+    pixels.assign(8 * 8 * 4, 0);
+    CHECK(PortReadTarget(copy, pixels.data()) && isRed(0, 4) && isRed(3, 4) && isBlue(5, 4) && isBlue(7, 7));
+    // What the game paints itself has the size of the game again.
+    PortWriteTarget(copy, pixels.data());
+    CHECK(PortReadWholeTarget(copy, width, height, pixels) && width == 8 && height == 8 && isRed(1, 1));
+    PortSetWindowSize(0, 0);
+    PortClear(screen, true, 0xff0000ff, true);
+    CHECK(PortReadWholeTarget(screen, width, height, pixels) && width == 8 && height == 8 && isBlue(1, 1));
+    PortDeleteTarget(screen);
+    PortDeleteTarget(copy);
+    PortCloseWindow();
+}
+
 static bool IsNear(float a, float b)
 {
     return fabsf(a - b) < 0.01f;
@@ -485,6 +593,9 @@ int main()
     TestSurfaces();
     TestSound();
     TestPicture();
+    TestShapes();
+    TestEnhanced();
+    TestWidePicture();
     TestControllers();
     fs::remove_all(folder);
     puts(g_failures ? "FAILED" : "ok");

@@ -193,12 +193,14 @@ void Surface::Show()
     const char* screenshot = PortCountFrame();
     if (!screenshot)
         return;
-    std::vector<BYTE> pixels(m_description.dwWidth * m_description.dwHeight * 4);
+    int width = m_description.dwWidth;
+    int height = m_description.dwHeight;
+    std::vector<BYTE> pixels;
     if (!target)
         pixels = ToCard(m_description, m_pixels, NULL);
-    else if (!PortReadTarget(target, pixels.data()))
+    else if (!PortReadWholeTarget(target, width, height, pixels))
         return;
-    PortSavePicture(screenshot, m_description.dwWidth, m_description.dwHeight, pixels.data());
+    PortSavePicture(screenshot, width, height, pixels.data());
 }
 
 HRESULT Surface::QueryInterface(const GUID& id, void** object)

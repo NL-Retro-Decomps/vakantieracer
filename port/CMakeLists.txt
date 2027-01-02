@@ -70,6 +70,37 @@ patch_source(davi_script/function.cpp
 # The date in a script has 4 bytes, also where a time_t has more.
 patch_source(davi_script/module.cpp "in.read((char*)&m_compileTime, sizeof(m_compileTime));"
     "m_compileTime = ReadInt(in);")
+# More of the road can be drawn. Only drawn: the cars still go by g_visibleChunks.
+patch_source(game/gm_main.cpp "#include \"settings.h\"" "#include \"settings.h\"\n#include <enhanced.h>")
+foreach(call "g_road.Draw(GetFirstVisibleChunk(2), " "DrawObjects(GetFirstVisibleChunk(2), "
+        "DrawWaypoints(GetFirstVisibleChunk(2), ")
+    patch_source(game/gm_main.cpp "${call}g_visibleChunks" "${call}PortGetVisibleChunks(g_visibleChunks, g_chunkCount)")
+endforeach()
+patch_source(game/gm_main.cpp "chunk = g_cameraChunk - g_visibleChunks + behind;"
+    "chunk = g_cameraChunk - PortGetVisibleChunks(g_visibleChunks, g_chunkCount) + behind;")
+patch_source(game/gm_main.cpp "            chunk = g_cameraChunk - behind;
+        else
+            chunk = g_cameraChunk - g_visibleChunks / 2;"
+    "            chunk = g_cameraChunk - behind;
+        else
+            chunk = g_cameraChunk - PortGetVisibleChunks(g_visibleChunks, g_chunkCount) / 2;")
+patch_source(game/gm_main.cpp "- PortGetVisibleChunks(g_visibleChunks, g_chunkCount) + behind;
+        else
+            chunk = g_cameraChunk - g_visibleChunks / 2;"
+    "- PortGetVisibleChunks(g_visibleChunks, g_chunkCount) + behind;
+        else
+            chunk = g_cameraChunk - PortGetVisibleChunks(g_visibleChunks, g_chunkCount) / 2;")
+# On a wide screen the instruments at the right go to the edge, and the tint of the whole picture covers all of it. The
+# letters of a text go where the text goes.
+patch_source(game/hud_element.cpp "#include \"settings.h\"" "#include \"settings.h\"\n#include <enhanced.h>")
+patch_source(game/hud_element.cpp "    g_objectTypes[m_object].Draw();"
+    "    PortPlaceInstrument(parent.m_position.x != 0.0f ? parent.m_position.x : position.x);
+    g_objectTypes[m_object].Draw();
+    PortPlaceInstrument(0.0f);")
+patch_source(game/hud_element.cpp "    g_objectTypes[m_object].m_scale = parent.m_scale * GetScale();"
+    "    g_objectTypes[m_object].m_scale = parent.m_scale * GetScale();
+    if (GetName() == \"OVL_FROZEN_FRAME\")
+        g_objectTypes[m_object].m_scale.x *= 1.0f + 2.0f * PortGetSideSpace();")
 # The two parts of the text overlap. Visual C++ copies them from the front.
 patch_source(engine/obj_mstx.cpp "memcpy(text, text + 1, NAME_SIZE - 1);" "memmove(text, text + 1, NAME_SIZE - 1);")
 # The loop of the race as a function for one picture, see PortRunLoop.
@@ -318,6 +349,7 @@ endif()
 
 # What stands in for Windows and DirectX.
 add_library(platform STATIC platform/commands.cpp platform/controller.cpp platform/direct3d.cpp platform/directdraw.cpp
+    platform/enhanced.cpp
     platform/directinput.cpp platform/directsound.cpp platform/files.cpp platform/mixer.cpp platform/settings.cpp
     platform/window.cpp platform/windows.cpp)
 if(EMSCRIPTEN)

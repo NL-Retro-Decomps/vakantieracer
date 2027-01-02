@@ -3,6 +3,7 @@
 // Additional attribution term under GPL section 7(b): see NOTICE.md
 #include "popups.h"
 
+#include "../platform/enhanced.h"
 #include "help.h"
 
 namespace menu
@@ -183,11 +184,76 @@ static const Mode g_modes[] = {
     {6, "320 x 200"}, {3, "640 x 480"}, {4, "800 x 600"}, {7, "1024 x 768"}, {8, "1280 x 1024"}, {9, "1600 x 1200"},
 };
 
+static FormObject MakeObject(const std::string& kind, const std::string& name, int left, int top, int width,
+                             int height)
+{
+    FormObject object;
+    object.m_class = kind;
+    object.m_name = name;
+    const std::pair<const char*, int> values[] = {
+        {"Left", left}, {"Top", top}, {"Width", width}, {"Height", height}};
+    for (const auto& value : values)
+        object.m_values[value.first].m_number = value.second;
+    return object;
+}
+
+static FormObject* FindObject(std::vector<FormObject>& objects, const std::string& name)
+{
+    for (FormObject& object : objects)
+    {
+        if (object.m_name == name)
+            return &object;
+        if (FormObject* found = FindObject(object.m_children, name))
+            return found;
+    }
+    return NULL;
+}
+
+// What the port has on the third page, which the original doesn't have.
+struct EnhancedChoice
+{
+    const char* m_name;
+    const char* m_text;
+    std::vector<std::string> m_items; // none for a box to check
+};
+
+static const std::vector<EnhancedChoice>& GetEnhancedChoices()
+{
+    static const std::vector<EnhancedChoice> choices = {
+        {"Enhanced", "Verbeterd beeld (F5 tijdens de race)", {}},
+        {"Wide", "Breedbeeld", {}},
+        {"Sharp", "Scherpe texturen", {}},
+        {"Edges", "Randen", {"origineel", "glad", "extra glad (voor snelle videokaarten)"}},
+        {"View", "Zicht", {"origineel", "2 keer zo ver", "4 keer zo ver"}},
+    };
+    return choices;
+}
+
+static FormObject AddEnhancedPage(FormObject form)
+{
+    FormObject* pages = FindObject(form.m_children, "PageControl");
+    if (!pages)
+        return form;
+    FormObject page = MakeObject("TTabSheet", "pnlEnhanced", 0, 0, 0, 0);
+    int top = 24;
+    for (const EnhancedChoice& choice : GetEnhancedChoices())
+    {
+        std::string name = choice.m_name;
+        bool isBox = choice.m_items.empty();
+        page.m_children.push_back(MakeObject("TLabel", "lbl" + name, isBox ? 64 : 24, top, 380, 20));
+        page.m_children.push_back(isBox ? MakeObject("TCheckBox", "btn" + name, 24, top + 1, 17, 17)
+                                        : MakeObject("TComboBox", "cbo" + name, 120, top - 1, 290, 23));
+        top += isBox ? 34 : 38;
+    }
+    pages->m_children.push_back(page);
+    return form;
+}
+
 class DisplayPopup : public Form
 {
 public:
     explicit DisplayPopup(const Settings& settings)
-        : Form(g_menu.GetForm("TFRMDISPLAYSETTINGS")), m_resolution(settings.m_resolution),
+        : Form(AddEnhancedPage(g_menu.GetForm("TFRMDISPLAYSETTINGS"))), m_resolution(settings.m_resolution),
           m_drivers(Get<ComboBox>("cboDriver")), m_resolutions(Get<ComboBox>("cboResolution"))
     {
         Get<Panel>("pnlGeneral").m_caption = g_menu.m_settings.m_strings[22];
@@ -195,7 +261,7 @@ public:
         GetBox("btnHelpStd").m_isEnabled = HasHelp();
         OnClick("btnHelpStd", [this]() {
             const int GENERAL = 24, PROBLEMS = 11;
-            ShowHelp(Get<Pages>("PageControl").GetPage() == 0 ? GENERAL : PROBLEMS);
+            ShowHelp(Get<Pages>("PageControl").GetPage() == 1 ? PROBLEMS : GENERAL);
         });
         // After "standaard" and "automatisch" come the video cards. The port has one, and there all sizes can be
         // chosen.
@@ -209,8 +275,9 @@ public:
         GetBox("btnRenderToVideoMemory").m_isChecked = settings.m_renderFocus == 0;
         GetBox("btnWaitVbl").m_isChecked = settings.m_waitsForScreen;
         GetBox(settings.m_gamma == 1 ? "btnBrightnessDark" : "btnBrightnessLight").m_isChecked = true;
+        ShowEnhanced();
         for (const char* name : {"BilinearFiltering", "AlphaBlending", "RenderToVideoMemory", "WaitVbl",
-                                 "BrightnessLight", "BrightnessDark"})
+                                 "BrightnessLight", "BrightnessDark", "Enhanced", "Wide", "Sharp"})
         {
             PlainButton& button = GetBox(std::string("btn") + name);
             OnClick(std::string("lbl") + name, [&button]() {
@@ -232,10 +299,47 @@ public:
         settings.m_driver = m_drivers.GetChoice() - 1;
         if (m_resolutions.GetChoice() >= 0)
             settings.m_resolution = m_modes[m_resolutions.GetChoice()];
+        Enhanced enhanced;
+        enhanced.m_isOn = GetBox("btnEnhanced").m_isChecked;
+        enhanced.m_isWide = GetBox("btnWide").m_isChecked;
+        enhanced.m_isSharp = GetBox("btnSharp").m_isChecked;
+        enhanced.m_edges = Get<ComboBox>("cboEdges").GetChoice();
+        enhanced.m_view = Get<ComboBox>("cboView").GetChoice();
+        PortSaveEnhanced(enhanced);
     }
 
 private:
     PlainButton& GetBox(const std::string& name) { return Get<PlainButton>(name); }
+
+    void ShowEnhanced()
+    {
+        Get<Panel>("pnlEnhanced").m_caption = "Verbeterd";
+        const Font& font = Get<Label>("lblBilinearFiltering").m_font;
+        for (const EnhancedChoice& choice : GetEnhancedChoices())
+        {
+            std::string name = choice.m_name;
+            Label& label = Get<Label>("lbl" + name);
+            label.m_font = font;
+            label.SetText(choice.m_text);
+            if (!choice.m_items.empty())
+                Get<ComboBox>("cbo" + name).SetItems(choice.m_items);
+        }
+        Enhanced enhanced = PortLoadEnhanced();
+        GetBox("btnEnhanced").m_isChecked = enhanced.m_isOn;
+        GetBox("btnWide").m_isChecked = enhanced.m_isWide;
+        GetBox("btnSharp").m_isChecked = enhanced.m_isSharp;
+        Get<ComboBox>("cboEdges").SetChoice(enhanced.m_edges);
+        Get<ComboBox>("cboView").SetChoice(enhanced.m_view);
+        OnClick("btnEnhanced", [this]() { AllowEnhanced(); });
+        AllowEnhanced();
+    }
+
+    // The other choices only count when the picture is enhanced.
+    void AllowEnhanced()
+    {
+        for (const char* name : {"btnWide", "btnSharp", "cboEdges", "cboView"})
+            Get<Control>(name).m_isEnabled = GetBox("btnEnhanced").m_isChecked;
+    }
 
     void ShowModes()
     {
