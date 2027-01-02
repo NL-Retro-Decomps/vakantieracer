@@ -2,7 +2,7 @@
 
 Vakantie Racer as a program for today's computers, built from the source in `src/`. The plan is in [docs/PLAN.md](../docs/PLAN.md#the-port).
 
-**You can drive, but not more than that yet.** The program shows a stage and you race on it with the keyboard. There is no menu, and nobody has driven a race to its end yet.
+**You can drive a race, but there is no menu yet.** The program shows a stage and you race on it with the keyboard. After the finish you see the results, and then it stops.
 
 Please open an issue before you start on a part of it, so that two people don't make the same one.
 
@@ -65,6 +65,8 @@ SDL_AUDIO_DRIVER=disk SDL_AUDIO_DISK_OUTPUT_FILE=sound.raw ../build/port/vakanti
 ```
 
 In such a file the music starts with the race, and it is as loud as the game's setting says. We have not put it next to a recording of the original.
+
+Whole races were driven by a test driver: a few lines, not in the repository, that press the arrow keys to follow the lanes. It finished all six stages without opponents, traffic and police, and stages 0 and 4 with opponents. The clock ran 40 ms for each picture. The results are in `game.ini` after each race, and the results screen has the same parts in the same places as a picture of the original. With traffic and police on, it drove 9,000 pictures on stages 0 and 4, but not to the finish.
 
 ## How it is put together
 
