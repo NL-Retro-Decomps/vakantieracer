@@ -48,6 +48,32 @@ A line with `-` is the original, a line with `+` is ours. The build fails when s
 - `effective` means that only registers or the order differ. It does not count as a match.
 - When the instructions are right but the shape is not, try another form of the same source: `else` against an early `return`, `break` against `return`, a temporary more or less. [COMPILER.md](COMPILER.md) lists what helped.
 
+## Addresses are not numbers
+
+`return (void*)0x54cb8e;` scores 100%, but it only works in the original program: in ours, and in a port, something else is at that address. The lint refuses it. Write what is there:
+
+- **A variable:** define it with `// GLOBAL: SPEL 0x...`, and take its address.
+- **The table of a class** (`*(int*)this = 0x4e0404;`): this is a constructor. Write the class with virtual functions.
+- **A function:** declare it and use its name.
+
+A number that only looks like an address, such as a colour, can go in `tools/lint_allowed.txt`. Ask a maintainer.
+
+## Fragile functions
+
+```sh
+python3 -I tools/fragile.py                 # which fragile functions your changes reach
+```
+
+Some functions match, but stop matching when a file they include only gets a new declaration, such as a class that nothing in them uses (CONFIRMED by adding such declarations to every file). `data/fragile.txt` lists them. A pull request that changes such a file gets a comment, and when the build says that one got worse, it adds `(fragile: ...)`.
+
+When that happens, look at your new declarations, not at the function. This helped before:
+
+- a header of its own for a new class, so that fewer files include it
+- a function outside the class in place of a new member
+- merging in another order, when two pull requests only fail together
+
+The list comes from `python3 -I tools/fragile.py --measure`, and only has what its experiments found: a function that is not in it can be fragile too. A maintainer runs it again now and then.
+
 ## Finish
 
 `tools/check.sh` prints `NEW` for each new match and fails with `LOST` when an old one broke. After the merge CI records the new ones in `data/matched.txt` and the README; a maintainer can do it by hand with `tools/check.sh --update`.
