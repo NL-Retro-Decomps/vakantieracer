@@ -1,0 +1,38 @@
+name: Claims
+
+# Comments on a pull request that touches what someone else has claimed on the website
+# (docs/CLAIMS.md). Only a notice: it is not a required check, and it passes when the
+# website is down.
+#
+# Runs as pull_request_target, because a comment on a pull request from a fork needs a
+# token that may write. The script is main's. It reads the pull request through the API
+# and never checks out or runs anything from it.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claims-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  notice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 -I tools/claim_warning.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}

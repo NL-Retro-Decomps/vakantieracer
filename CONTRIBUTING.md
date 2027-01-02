@@ -14,6 +14,10 @@ This needs the game, Wine and Visual C++ 6.0 with Service Pack 3 ([README, Setup
 
 Delphi programmers: the menu needs you. The compiler's settings are known, the optimizer was off, and the first units match: see [docs/MATCHING.md](docs/MATCHING.md#menuexe).
 
+## Claim what you work on
+
+Tell the others which files you are changing, so nobody does the same work: `python3 -I tools/claim.py take src/spel/game/gm_clock.cpp`. This is optional, and needs a token from the website once ([docs/CLAIMS.md](docs/CLAIMS.md)).
+
 ## Research
 
 Give each finding a label (CONFIRMED, STRONGLY SUPPORTED, LIKELY or SPECULATIVE) and the address or experiment it rests on. What is known about A2 Racer II is a good lead, but this is a later version of that engine: check it against this game.
