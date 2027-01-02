@@ -153,7 +153,9 @@ std::string PortFindFile(const char* path)
     }
     if (Follow(g_saveFolder, wanted.m_names, false, result) || Follow(g_gameFolder, wanted.m_names, false, result))
         return result.string();
-    return "";
+    // The CD has the files of the menu in a folder of their own; the game installs them next to the others.
+    wanted.m_names.insert(wanted.m_names.begin(), "MenuData");
+    return Follow(g_gameFolder, wanted.m_names, false, result) ? result.string() : "";
 }
 
 std::string PortPathToWrite(const char* path)

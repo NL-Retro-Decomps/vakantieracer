@@ -29,14 +29,52 @@ void PortSavePicture(const char* path, int width, int height, const unsigned cha
 // Plays on without being heard, as DirectSound does when another window is in front.
 void PortMuteSound(bool isMuted);
 
+// Opens the window, when that didn't happen yet. False when there can be no picture.
+bool PortOpenWindow();
+
 // Closes the window and the sound.
 void PortCloseWindow();
+
+// Whether the player wants to stop: the window has been closed.
+bool PortIsClosing();
+
+// What the player does in the menu. The race asks for the keys with PortGetKeys and as Windows has them.
+struct PortInput
+{
+    enum Kind
+    {
+        MOUSE_MOVE,
+        MOUSE_DOWN,
+        MOUSE_UP,
+        KEY,
+        TEXT
+    };
+
+    Kind m_kind;
+    int m_x, m_y;       // of the mouse, in a picture of 800 by 600
+    int m_key;          // its number in Windows
+    bool m_isShift;     // the shift key is down too
+    std::string m_text; // in UTF-8
+};
+
+// Gives the next thing. False when there is no more.
+bool PortTakeInput(PortInput& input);
+
+// Asks for text too, for a name.
+void PortWantText(bool isWanted);
 
 // The keys for DirectInput: 256 bytes, by DIK code, 0x80 for a key that is down.
 void PortGetKeys(unsigned char* keys);
 
 // Gives the random numbers this start instead of the time, so that a race goes the same again.
 void PortFixSeed(unsigned int seed);
+
+// The random numbers themselves, as the C library of Visual C++ 6.0 makes them.
+void PortSeedRandom(unsigned int seed);
+int PortRandom();
+
+// Tells the player about something that can't go on.
+void PortShowError(const std::string& text);
 
 // The time since the start, in millionths of a second.
 long long PortGetMicroseconds();

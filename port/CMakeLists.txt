@@ -154,10 +154,32 @@ target_include_directories(platform PUBLIC compat/linux)
 target_compile_options(platform PRIVATE -Wall)
 target_link_libraries(platform PUBLIC SDL3::SDL3)
 
+# FreeType draws the text of the menu. Without the libraries that it can use when they are there.
+include(FetchContent)
+foreach(library ZLIB BZIP2 PNG HARFBUZZ BROTLI)
+    set(FT_DISABLE_${library} ON CACHE BOOL "" FORCE)
+endforeach()
+FetchContent_Declare(freetype
+    URL https://download.savannah.gnu.org/releases/freetype/freetype-2.14.1.tar.xz
+        https://downloads.sourceforge.net/project/freetype/freetype2/2.14.1/freetype-2.14.1.tar.xz
+    URL_HASH SHA256=32427e8c471ac095853212a37aef816c60b42052d4d9e48230bab3bdf2936ccc
+    EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(freetype)
+
+# The menu: written again in C++, after the Delphi source in src/menu.
+add_library(menu STATIC menu/controls.cpp menu/data.cpp menu/films.cpp menu/forms.cpp menu/menu.cpp menu/picture.cpp
+    menu/popups.cpp menu/results.cpp menu/screen.cpp menu/screens.cpp menu/sounds.cpp menu/text.cpp)
+target_compile_options(menu PRIVATE -Wall)
+target_link_libraries(menu PUBLIC platform PRIVATE freetype)
+
 add_executable(vakantieracer main.cpp $<TARGET_OBJECTS:game>)
-target_link_libraries(vakantieracer PRIVATE platform)
+target_link_libraries(vakantieracer PRIVATE menu platform)
 
 enable_testing()
 add_executable(platform_tests tests/tests.cpp)
 target_link_libraries(platform_tests PRIVATE platform)
 add_test(NAME platform COMMAND platform_tests)
+add_executable(menu_tests tests/menu_tests.cpp)
+target_link_libraries(menu_tests PRIVATE menu)
+add_test(NAME menu COMMAND menu_tests)
