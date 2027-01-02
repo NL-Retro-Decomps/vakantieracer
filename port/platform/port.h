@@ -15,6 +15,10 @@ void PortSetFrameLimit(int count);
 // Saves the last of those pictures in this file, a BMP.
 void PortSetScreenshot(const std::string& path);
 
+// The size of the window in pixels. Gives false when there is none, unless a test has set a size.
+bool PortGetWindowSize(int& width, int& height);
+void PortSetWindowSize(int width, int height);
+
 // Draws without a window and plays without being heard, for tests.
 void PortHideWindow();
 

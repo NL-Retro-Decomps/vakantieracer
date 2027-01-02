@@ -36,6 +36,22 @@ The folder can be one where the game is installed, or a copy of the CD's files w
 
 `--only race` starts a race without the menu, on the stage that is in `game.ini`; `--only menu` is the menu alone. The options for tests below also start only a race.
 
+## Original or enhanced
+
+A race is drawn in the size of the window, and on a wide window it shows more at both sides, with the instruments at the right edge and the map at the left one. During a race **F5** goes to the look of 2000 and back. The choices are in the options of the menu, under "Weergave", "Gevorderd", on the page "Verbeterd":
+
+| Choice | What it does |
+|---|---|
+| Verbeterd beeld | the picture has the size of the window. Off, it has the size that is chosen in the same window (640 by 480 at first) and the shape of 4 by 3, and nothing below counts |
+| Breedbeeld | a wide window is filled |
+| Scherpe texturen | smaller versions of the textures, and 16 times anisotropic filtering: the road and the walls stay sharp, and quiet, in the distance |
+| Randen | as in the original, smooth (4 samples in each pixel), or extra smooth: that also smooths trees and fences, but draws the picture twice as wide and twice as high |
+| Zicht | how much of the road is drawn: as in the original, 2 times or 4 times as far. Other cars appear at the distance of the original |
+
+It starts with everything on, smooth edges and 2 times the view. Only the picture changes: with a clock that goes equally fast, a race was at the same place with each view. With "Verbeterd beeld" off the picture of a race was the same as before these choices were there, to the last pixel. The menu keeps its 4 by 3. The choices are in `window.ini`, in the folder with the settings.
+
+For tests, `--hidden --size 1920x1080` draws as in a window of that size. Without `--size` a hidden race has the look of the original.
+
 ## Windows
 
 The program for Windows is made on Linux, with MinGW-w64: the same compiler as for Linux, so that the game's code gets the same options and the maths of the x87 processor. On Ubuntu:
@@ -119,6 +135,7 @@ We went through the original under Wine and through the port with the same click
 What differs on purpose:
 
 - The help opens in front of the menu and has to be closed first, see [below](#the-help). In the original Windows shows it in a window of its own.
+- The display settings have a third page, for [the enhanced picture](#original-or-enhanced).
 - In the display settings there is one video card, "SDL", with all sizes. "3D kaart" in the options stays on, as the port doesn't draw in 256 colors.
 - Closing the window stops the whole game. The player is saved.
 - A damaged saved game is skipped; the original stops with an error.
@@ -189,7 +206,7 @@ The files in `src/` have to stay as they are for Visual C++ 6.0, so the port doe
 | `compat/linux/` | the part of Windows and DirectX that the game uses. We wrote these headers ourselves; nothing of Microsoft's is in them. The Windows version uses them too |
 | `menu/` | the menu, see [above](#the-menu). `forms.cpp` reads the screens from `Menu.exe`, `controls.cpp` has the buttons and the other parts, `screens.cpp` and `results.cpp` have what each screen does, `help_file.cpp` and `help.cpp` are the help |
 | `third_party/` | code of others: [what it is](third_party/README.md) |
-| `platform/` | what does the work of Windows and DirectX: files, settings, the window and the keys, the controllers (`controller.cpp`), and the picture: `direct3d.cpp` puts everything in its place on the screen, `renderer.cpp` has the graphics card draw it, with the programs in `shaders/`, or `renderer_web.cpp` in a browser; `commands.cpp` keeps for both what has to be drawn. `mixer.cpp` adds up the sounds; the game itself works out how loud each one is, from which side it comes and how high it sounds |
+| `platform/` | what does the work of Windows and DirectX: files, settings, the window and the keys, the controllers (`controller.cpp`), and the picture: `direct3d.cpp` puts everything in its place on the screen, `renderer.cpp` has the graphics card draw it, with the programs in `shaders/`, or `renderer_web.cpp` in a browser; `commands.cpp` keeps for both what has to be drawn, and `enhanced.cpp` has the choices for [the enhanced picture](#original-or-enhanced). `mixer.cpp` adds up the sounds; the game itself works out how loud each one is, from which side it comes and how high it sounds |
 | `web/` | the browser version around the program, see [above](#build-for-a-browser) |
 | `tests/` | tests of `platform/`, `menu/` and `web/`, without the game |
 | `cmake/` | the copying and changing of `src/spel`, and the compiler for Windows |

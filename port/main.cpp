@@ -42,7 +42,7 @@ int WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, int show)
 static int ShowUsage(int code)
 {
     printf("vakantieracer [--game FOLDER] [--cd FOLDER] [--save FOLDER] [--only PART] [--seed NUMBER]\n"
-           "              [--hidden] [--frames COUNT] [--screenshot FILE] [--hold KEY]\n"
+           "              [--hidden] [--frames COUNT] [--screenshot FILE] [--hold KEY] [--size SIZE]\n"
            "  --game    the folder of the installed game (normally the one of this program)\n"
            "  --cd      the contents of the CD, when it is not in this computer\n"
            "  --save    where the game writes (normally " SAVE_FOLDER ")\n"
@@ -53,6 +53,7 @@ static int ShowUsage(int code)
            "  --frames  stop after this many pictures\n"
            "  --screenshot  save the last picture of --frames as a BMP\n"
            "  --hold    hold this key the whole race, for example Up\n"
+           "  --size    with --hidden: draw as in a window of this size, for example 1920x1080\n"
            "\n"
            "Based on the Vakantie Racer decompilation by NL Retro Decomps\n"
            "https://github.com/NL-Retro-Decomps/vakantieracer\n"
@@ -192,7 +193,8 @@ static int Main(int count, char** arguments)
         if (i + 1 == count)
             return ShowUsage(2);
         std::string value = arguments[++i];
-        isTest = isTest || name == "--frames" || name == "--screenshot" || name == "--hold";
+        isTest = isTest || name == "--frames" || name == "--screenshot" || name == "--hold" ||
+            name == "--size";
         if (name == "--game")
             game = value;
         else if (name == "--cd")
@@ -207,6 +209,8 @@ static int Main(int count, char** arguments)
             PortSetScreenshot(value);
         else if (name == "--hold" && PortHoldKey(value))
             continue;
+        else if (name == "--size" && value.find('x') != std::string::npos)
+            PortSetWindowSize(atoi(value.c_str()), atoi(value.c_str() + value.find('x') + 1));
         else if (name == "--seed")
             PortFixSeed(strtoul(value.c_str(), NULL, 10));
         else

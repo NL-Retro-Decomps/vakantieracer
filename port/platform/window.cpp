@@ -11,6 +11,7 @@
 #include <windows.h>
 
 #include "mixer.h"
+#include "enhanced.h"
 #include "port.h"
 #include "renderer.h"
 
@@ -43,6 +44,21 @@ void PortSetFrameLimit(int count)
 void PortSetScreenshot(const std::string& path)
 {
     g_screenshot = path;
+}
+
+static int g_testWidth, g_testHeight;
+
+void PortSetWindowSize(int width, int height)
+{
+    g_testWidth = width;
+    g_testHeight = height;
+}
+
+bool PortGetWindowSize(int& width, int& height)
+{
+    width = g_testWidth;
+    height = g_testHeight;
+    return g_window ? SDL_GetWindowSizeInPixels(g_window, &width, &height) : width > 0 && height > 0;
 }
 
 void PortHideWindow()
@@ -434,6 +450,11 @@ static bool HandleWindowEvent(const SDL_Event& event)
     {
         if (!event.key.repeat)
             SDL_SetWindowFullscreen(g_window, !(SDL_GetWindowFlags(g_window) & SDL_WINDOW_FULLSCREEN));
+    }
+    else if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_F5 && g_handler)
+    {
+        if (!event.key.repeat)
+            PortSwitchEnhanced();
     }
     else
         return false;
