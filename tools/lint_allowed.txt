@@ -1,2 +1,4 @@
-# path: line    A maintainer adds a line here when the original really used assembly.
+# path: line    A maintainer adds a line here when the original really used assembly, or a number that only looks like an address.
 src/spel/engine/float_to_int.h: __asm
+# A colour: the three parts of a grey, each 0x40.
+src/spel/game/gfx_skid.cpp: left[1].color = right[0].color = right[1].color = left[0].color = alpha << 24 | 0x404040;

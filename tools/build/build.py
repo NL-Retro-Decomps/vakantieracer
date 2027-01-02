@@ -96,6 +96,8 @@ def original_place(cpp):
 
 def build(name):
     conf, src, out = TARGETS[name], ROOT / 'src' / name, BUILD / name
+    if extra := os.environ.get('EXTRA_INCLUDE'):  # for tools/fragile.py --measure
+        conf = {**conf, 'flags': [*conf['flags'], '/FI' + winpath(extra), f'/DEXTRA_{Path(extra).stat().st_size}']}
     sources = sorted(src.rglob('*.cpp'))
     if not sources:
         print(f'{name}: no sources yet')

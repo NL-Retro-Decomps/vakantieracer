@@ -108,6 +108,18 @@ def comment(found):
                       'you may be doing the same work.'])
 
 
+def say(repo, number, mark, body, gone):
+    """Keep one comment that starts with `mark` up to date. Without a body: none, or `gone` when there is one already."""
+    mine = next((c for c in pages(f'/repos/{repo}/issues/{number}/comments')
+                 if c['user']['login'] == 'github-actions[bot]' and c['body'].startswith(mark)), None)
+    if mine and not body:
+        body = f'{mark}\n{gone}'
+    if mine and mine['body'] != body:
+        github(f"/repos/{repo}/issues/comments/{mine['id']}", {'body': body}, 'PATCH')
+    elif body and not mine:
+        github(f'/repos/{repo}/issues/{number}/comments', {'body': body})
+
+
 def main():
     repo, number = os.environ['GITHUB_REPOSITORY'], int(os.environ['PR'])
     found = findings(repo, number)
@@ -115,14 +127,7 @@ def main():
     if '--print' in sys.argv[1:]:
         print(body or 'Nothing in this pull request is claimed by someone else.')
         return
-    mine = next((c for c in pages(f'/repos/{repo}/issues/{number}/comments')
-                 if c['user']['login'] == 'github-actions[bot]' and c['body'].startswith(MARK)), None)
-    if mine and not found:
-        body = f'{MARK}\nNothing in this pull request is claimed by someone else any more.'
-    if mine and mine['body'] != body:
-        github(f"/repos/{repo}/issues/comments/{mine['id']}", {'body': body}, 'PATCH')
-    elif body and not mine:
-        github(f'/repos/{repo}/issues/{number}/comments', {'body': body})
+    say(repo, number, MARK, body, 'Nothing in this pull request is claimed by someone else any more.')
     print(f'{len(found)} claimed by someone else.')
 
 

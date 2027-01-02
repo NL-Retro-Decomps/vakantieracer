@@ -9,6 +9,9 @@ Two "effective" matches count as equal: their percentage only says how many regi
 """
 import json
 import sys
+from pathlib import Path
+
+FRAGILE = Path(__file__).resolve().parents[1] / 'data/fragile.txt'
 
 
 def load(path):
@@ -25,6 +28,7 @@ def label(f):
 
 
 def main():
+    fragile = {line.split('|')[0] for line in FRAGILE.read_text().splitlines()} if FRAGILE.exists() else set()
     base, new = load(sys.argv[1]), load(sys.argv[2])
     worse = 0
     for key in sorted({*base, *new}):
@@ -36,7 +40,8 @@ def main():
         elif old is None:
             print(f'new        {where} {now["name"]}: {label(now)}')
         elif score(now) < score(old):
-            print(f'REGRESSED  {where} {now["name"]}: {label(old)} -> {label(now)}')
+            note = ' (fragile: a new declaration in a header can do this, see docs/MATCHING.md)' if where in fragile else ''
+            print(f'REGRESSED  {where} {now["name"]}: {label(old)} -> {label(now)}{note}')
             worse += 1
         elif score(now) > score(old):
             print(f'improved   {where} {now["name"]}: {label(old)} -> {label(now)}')

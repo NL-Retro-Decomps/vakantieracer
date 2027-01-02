@@ -36,7 +36,7 @@ A matching decompilation of the Windows game Vakantie Racer (Davilex, 2000, Dutc
 5. **Never present an inference as fact.** Label findings CONFIRMED, STRONGLY SUPPORTED, LIKELY or SPECULATIVE, and give the address, capture or experiment they rest on. Evidence from the programs and from running them comes before outside documentation.
 6. **A finding about A2 Racer II is not a finding about this game.** The engines share much code, but a carried-over fact is at most LIKELY until it is checked here.
 7. **Never change the originals** in `orig/`.
-8. **Generated files are never edited by hand:** `data/spel.csv`, `data/vracer.csv`, `data/menu.csv`, `data/matched.txt` and the README's status block.
+8. **Generated files are never edited by hand:** `data/spel.csv`, `data/vracer.csv`, `data/menu.csv`, `data/matched.txt`, `data/fragile.txt` and the README's status block.
 9. **Say which names are ours.** The original names of functions and variables are not known, except where a string in the program gives one.
 
 ## Before you start
@@ -75,6 +75,7 @@ tools/setup.sh                                  # what is missing on this comput
 tools/check.sh                                  # build, compare, progress
 tools/lint.sh                                   # what CI checks
 tools/reccmp.sh spel --verbose 0x4773c0         # how one function differs
+python3 -I tools/fragile.py                     # functions that your header changes can break
 .venv/bin/python -I tools/delphi/compare.py 0x47ae10    # the same for Menu.exe
 .venv/bin/python -I tools/delphi/disasm.py IniStuff      # a unit of Menu.exe, with names
 .venv/bin/python -I tools/analysis/disasm.py orig/spel.dat 0x4773c0

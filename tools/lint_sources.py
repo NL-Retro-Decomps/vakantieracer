@@ -17,6 +17,10 @@ The check reads the code the way the compiler does, so the words can't be hidden
 - an #include names a header of the library, or a C/C++ file in the same folder tree: another file
   would go unread.
 
+It also refuses a number that is an address in the game, such as `return (void*)0x54cb8e;`. That scores 100%, but it
+points at nothing in a program that is built from this source. Write the variable, function or class that is there.
+Comments and texts don't count, and round numbers (0x4f0000, 5000000) are left alone.
+
 If the original really needs one of these somewhere, a maintainer allows that
 line in tools/lint_allowed.txt. The list lives outside src/ on purpose: a marker in
 the source itself could be typed by anyone, and CODEOWNERS makes a maintainer
@@ -38,6 +42,26 @@ CHECKS = [
     (re.compile(r'#\s*pragma\s+comment\s*\(\s*linker\b'), 'a linker option'),
     (re.compile(r'__declspec\s*\(\s*allocate\b'), 'a section placement'),
 ]
+
+
+# From the code to the end of the last section with data of the original, per folder of src/.
+FIRST, LAST = 0x401000, {'spel': 0x59d168, 'vracer': 0x40947c}
+# A comment, a text or a character, or else a whole number.
+NUMBER = re.compile(r'''//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'''
+                    r'''|(?<![\w.])(0x[0-9a-f]+|\d+)[ul]*(?![\w.])''', re.S | re.I)
+
+
+def addresses(text, last):
+    """Yield (line number, line) for every number that is an address in the game."""
+    lines = text.splitlines()
+    for m in NUMBER.finditer(text):
+        if not m[1]:
+            continue
+        digits = m[1].lower()
+        value = int(digits, 16) if digits.startswith('0x') else int(digits)
+        if FIRST <= value < last and value % (0x10000 if digits.startswith('0x') else 1000):
+            n = text.count('\n', 0, m.start())
+            yield n + 1, lines[n]
 
 
 INCLUDE = re.compile(r'\s*#\s*include\s*(?:<([\w./]+)>|"([\w./]+)")\s*(?://.*)?$')
@@ -87,14 +111,18 @@ def load_allowed():
 def main():
     root = Path(sys.argv[1] if len(sys.argv) > 1 else 'src')
     allowed = load_allowed()
-    bad = []
+    bad, pointers = [], []
+    last = LAST.get(root.name, max(LAST.values()))
     for path in sorted(root.rglob('*')):
         if path.is_dir():
             continue
         if path.suffix.lower() not in SOURCE_SUFFIXES:
             bad.append(f'{path}: only C/C++ files ({", ".join(SOURCE_SUFFIXES)}) may be in {root}/')
             continue
-        for n, line in logical_lines(path.read_text(errors='replace')):
+        text = path.read_text(errors='replace')
+        pointers += [f'{path}:{n}: {line.strip()}' for n, line in addresses(text, last)
+                     if (path.as_posix(), line.strip()) not in allowed]
+        for n, line in logical_lines(text):
             if (path.as_posix(), line.strip()) in allowed:
                 continue
             if bad_include(line, path, root):
@@ -107,6 +135,10 @@ def main():
     if bad:
         print('Decompiled code may not copy machine code into the build (see tools/lint_sources.py):')
         print('\n'.join(bad))
+    if pointers:
+        print('An address of the game is written as a number. Name what is there instead (docs/MATCHING.md):')
+        print('\n'.join(pointers))
+    if bad or pointers:
         sys.exit(1)
     print('sources ok')
 
