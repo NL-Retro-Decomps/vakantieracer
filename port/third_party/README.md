@@ -1,6 +1,6 @@
 # Code of others
 
-`pl_mpeg.h` plays the film at the start, which is MPEG-1. It is by Dominic Szablewski, from <https://github.com/phoboslab/pl_mpeg>, commit `c871f2be022ece7ef4f64230b4fb8e1fb9eb6023`, unchanged. Its license is the MIT License:
+`pl_mpeg.h` plays the film at the start, which is MPEG-1. It is by Dominic Szablewski, from <https://github.com/phoboslab/pl_mpeg>, commit `c871f2be022ece7ef4f64230b4fb8e1fb9eb6023`, with one line changed: the sound was too soft where the film stores it roughly (see `plm_audio_read_samples`). Its license is the MIT License:
 
 > Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 >
