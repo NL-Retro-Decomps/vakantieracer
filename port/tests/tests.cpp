@@ -12,6 +12,7 @@
 #include <string>
 #include <windows.h>
 
+#include "../platform/controller.h"
 #include "../platform/files.h"
 #include "../platform/mixer.h"
 #include "../platform/port.h"
@@ -363,6 +364,101 @@ static void TestSound()
     SDL_ResetHint(SDL_HINT_AUDIO_DRIVER);
 }
 
+static SDL_Joystick* Attach(SDL_JoystickType type, int axisCount, SDL_JoystickID& id)
+{
+    SDL_VirtualJoystickDesc description;
+    SDL_INIT_INTERFACE(&description);
+    description.type = type;
+    description.naxes = axisCount;
+    description.nbuttons = type == SDL_JOYSTICK_TYPE_GAMEPAD ? SDL_GAMEPAD_BUTTON_COUNT : 8;
+    description.nhats = type == SDL_JOYSTICK_TYPE_GAMEPAD ? 0 : 1;
+    id = SDL_AttachVirtualJoystick(&description);
+    return SDL_OpenJoystick(id);
+}
+
+static void TestControllers()
+{
+    // Not the ones that are really there.
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI, "0");
+    SDL_SetHint(SDL_HINT_JOYSTICK_LINUX_CLASSIC, "0");
+    if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD))
+    {
+        printf("No controllers: %s\n", SDL_GetError());
+        return;
+    }
+    int count = 0;
+    SDL_free(SDL_GetJoysticks(&count));
+    if (count)
+    {
+        puts("The controllers are not tested: a real one is connected");
+        return;
+    }
+    StickState none = PortReadStick(false);
+    CHECK(none.m_x == 0 && none.m_y == 0 && !none.m_buttons[0]);
+
+    SDL_JoystickID id;
+    SDL_Joystick* pad = Attach(SDL_JOYSTICK_TYPE_GAMEPAD, SDL_GAMEPAD_AXIS_COUNT, id);
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, -32768); // not pressed
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, -32768);
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTX, 5000); // not quite in the middle
+    SDL_UpdateJoysticks();
+    StickState state = PortReadStick(false);
+    CHECK(state.m_x == 0 && state.m_y == 0 && !state.m_buttons[2]);
+    CHECK(!PortReadStick(true).m_buttons[2]);
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTX, -32768);
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, 32767);
+    SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, true);
+    SDL_UpdateJoysticks();
+    state = PortReadStick(true);
+    CHECK(state.m_x == -STICK_END && state.m_y == -STICK_END);
+    CHECK(state.m_buttons[2] && state.m_buttons[3] && !state.m_buttons[0] && !state.m_buttons[1]);
+    // As a joystick the third button is the handbrake, and no gas.
+    state = PortReadStick(false);
+    CHECK(state.m_y == -STICK_END && state.m_buttons[2] && !state.m_buttons[3]);
+    SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, false);
+    SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_WEST, true);
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, -32768);
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, 0);
+    SDL_UpdateJoysticks();
+    state = PortReadStick(false);
+    CHECK(state.m_buttons[0] && !state.m_buttons[2] && abs(state.m_y - STICK_END / 2) < 300);
+    SDL_CloseJoystick(pad);
+    SDL_DetachVirtualJoystick(id);
+    SDL_UpdateJoysticks();
+
+    // After that one went away, a wheel whose pedals have the highest number when they are up.
+    SDL_Joystick* wheel = Attach(SDL_JOYSTICK_TYPE_WHEEL, 4, id);
+    SDL_SetJoystickVirtualAxis(wheel, 2, 32767);
+    SDL_SetJoystickVirtualAxis(wheel, 3, 32767);
+    SDL_UpdateJoysticks();
+    state = PortReadStick(false);
+    CHECK(state.m_x == 0 && state.m_y == 0);
+    SDL_SetJoystickVirtualAxis(wheel, 0, 1000);
+    SDL_SetJoystickVirtualAxis(wheel, 2, -32768);
+    SDL_UpdateJoysticks();
+    state = PortReadStick(false);
+    CHECK(state.m_x == 1000 && state.m_y == -STICK_END);
+    SDL_CloseJoystick(wheel);
+    SDL_DetachVirtualJoystick(id);
+    SDL_UpdateJoysticks();
+
+    SDL_Joystick* stick = Attach(SDL_JOYSTICK_TYPE_FLIGHT_STICK, 2, id);
+    SDL_SetJoystickVirtualAxis(stick, 1, 32767);
+    SDL_SetJoystickVirtualButton(stick, 1, true);
+    SDL_UpdateJoysticks();
+    state = PortReadStick(false);
+    CHECK(state.m_x == 0 && state.m_y == STICK_END && state.m_buttons[1] && !state.m_buttons[0]);
+    SDL_SetJoystickVirtualAxis(stick, 1, 0);
+    SDL_SetJoystickVirtualHat(stick, 0, SDL_HAT_LEFT);
+    SDL_UpdateJoysticks();
+    state = PortReadStick(false);
+    CHECK(state.m_x == -STICK_END && state.m_y == 0);
+    SDL_CloseJoystick(stick);
+    SDL_DetachVirtualJoystick(id);
+    SDL_UpdateJoysticks();
+}
+
 int main()
 {
     fs::path folder = fs::temp_directory_path() / ("vakantieracer-test-" + std::to_string(time(NULL)));
@@ -378,6 +474,7 @@ int main()
     TestSurfaces();
     TestSound();
     TestPicture();
+    TestControllers();
     fs::remove_all(folder);
     puts(g_failures ? "FAILED" : "ok");
     return g_failures != 0;

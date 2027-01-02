@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2027 The vakantieracer contributors
 // Additional attribution term under GPL section 7(b): see NOTICE.md
-// DirectInput: the keyboard, and a mouse that nobody touches: the race doesn't need one.
+// DirectInput: the keyboard, one joystick, and a mouse that nobody touches: the race doesn't need one.
 #include <dinput.h>
 
+#include "controller.h"
 #include "object.h"
 #include "port.h"
 
@@ -26,12 +27,18 @@ static const KnownDevice g_devices[] = {
     {{0x6f1d2b61, 0xd5a0, 0x11cf, {0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}}, DIDEVTYPE_KEYBOARD, 0, 128,
      "Keyboard"},
     {{0x6f1d2b60, 0xd5a0, 0x11cf, {0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}}, DIDEVTYPE_MOUSE, 3, 3, "Mouse"},
+    // The number is ours. The game uses only the first joystick, and controller.cpp chooses which one that is.
+    {{0x7d1e5c20, 0x3b0a, 0x4c55, {0x9e, 0x51, 0x56, 0x52, 0x4a, 0x4f, 0x59, 0x30}}, DIDEVTYPE_JOYSTICK, 2, 4,
+     "Joystick"},
 };
 
 class InputDevice : public Object<IDirectInputDevice2>
 {
 public:
-    explicit InputDevice(const KnownDevice& device) : m_device(device) {}
+    explicit InputDevice(const KnownDevice& device)
+        : m_device(device), m_isPad(GetPrivateProfileIntA("INPUT", "DEVICE", 1, "game.ini") == 2)
+    {
+    }
     HRESULT QueryInterface(const GUID& id, void** object) override
     {
         if (id != IID_IDirectInputDevice2A)
@@ -46,6 +53,9 @@ public:
         *caps = {};
         caps->dwSize = sizeof(*caps);
         caps->dwDevType = m_device.m_type;
+        // With a gamepad the game steers as with the keys, step by step; with the others as far as the stick is.
+        if (m_device.m_type == DIDEVTYPE_JOYSTICK && m_isPad)
+            caps->dwDevType |= DIDEVTYPEJOYSTICK_GAMEPAD << 8;
         caps->dwAxes = m_device.m_axes;
         caps->dwButtons = m_device.m_buttons;
         return DI_OK;
@@ -55,9 +65,19 @@ public:
         memset(state, 0, size);
         if (m_device.m_type == DIDEVTYPE_KEYBOARD && size == 256)
             PortGetKeys((unsigned char*) state);
+        if (m_device.m_type == DIDEVTYPE_JOYSTICK && size == sizeof(DIJOYSTATE))
+            GetStick(*(DIJOYSTATE*) state);
         return DI_OK;
     }
-    HRESULT GetProperty(const GUID&, DIPROPHEADER*) override { return E_NOTIMPL; }
+    HRESULT GetProperty(const GUID&, DIPROPHEADER* value) override
+    {
+        // The game asks only for the range of an axis.
+        if (m_device.m_type != DIDEVTYPE_JOYSTICK || value->dwSize != sizeof(DIPROPRANGE))
+            return E_NOTIMPL;
+        ((DIPROPRANGE*) value)->lMin = 0;
+        ((DIPROPRANGE*) value)->lMax = 2 * STICK_END;
+        return DI_OK;
+    }
     HRESULT Poll() override { return DI_OK; }
     HRESULT SetCooperativeLevel(HWND, DWORD) override { return DI_OK; }
     HRESULT SetDataFormat(const DIDATAFORMAT*) override { return DI_OK; }
@@ -65,7 +85,17 @@ public:
     HRESULT Unacquire() override { return DI_OK; }
 
 private:
+    void GetStick(DIJOYSTATE& state)
+    {
+        StickState stick = PortReadStick(m_isPad);
+        state.lX = stick.m_x + STICK_END;
+        state.lY = stick.m_y + STICK_END;
+        for (int i = 0; i < 4; i++)
+            state.rgbButtons[i] = stick.m_buttons[i] ? 0x80 : 0;
+    }
+
     const KnownDevice& m_device;
+    bool m_isPad;
 };
 
 class DirectInput : public Object<IDirectInput>
