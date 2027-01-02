@@ -13,7 +13,8 @@
 //   const problem = await game.play(fullScreen);
 //
 // The page needs a <canvas id="canvas" width="1" height="1"> that no style gives a size: while the game runs it covers
-// the whole page. importFiles needs cd.js for CD images.
+// the whole page. importFiles needs cd.js for CD images, and the saved games as a file need
+// savedgames.js.
 //
 // The menu, the race and the menu after it are one program that starts anew for each, as in the other versions
 // (main.cpp). The files of the game stay in memory in between.
@@ -163,6 +164,31 @@ class VakantieRacer {
     async forget() {
         await this.storage.write('game', new Map());
         this.files = new Map();
+    }
+
+    // Whether there are players in this browser.
+    hasSavedGames() {
+        return Array.from(this.saves.keys()).some(VakantieSaves.isPlayer);
+    }
+
+    // The players, settings and records as one .zip file, a Blob.
+    exportSavedGames() {
+        return VakantieSaves.pack(this.saves);
+    }
+
+    // Puts back what exportSavedGames gave, or single files of a save folder. Reads and checks them first, and write()
+    // stores them. Not while the game runs.
+    async readSavedGames(chosen) {
+        const {files, isAll} = await VakantieSaves.open(chosen);
+        return {
+            write: async () => {
+                const names = new Set(Array.from(files.keys(), name => name.toLowerCase()));
+                const kept = isAll ? [] : Array.from(this.saves).filter(([name]) => !names.has(name.toLowerCase()));
+                const saves = new Map([...kept, ...files]);
+                await this.storage.write('saves', saves);
+                this.saves = saves;
+            },
+        };
     }
 
     // From a click or a key: a browser gives sound and full screen only then. Comes back when the player stops, with a
