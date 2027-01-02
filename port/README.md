@@ -2,19 +2,19 @@
 
 Vakantie Racer as a program for today's computers, built from the source in `src/`. The plan is in [docs/PLAN.md](../docs/PLAN.md#the-port).
 
-**You can drive, but not more than that yet.** The program shows a stage and you race on it with the keyboard. There is no sound and no menu, and nobody has driven a race to its end yet.
+**You can drive, but not more than that yet.** The program shows a stage and you race on it with the keyboard. There is no menu, and nobody has driven a race to its end yet.
 
 Please open an issue before you start on a part of it, so that two people don't make the same one.
 
 ## Build on Linux
 
-You need CMake 3.24 or newer, a compiler for 32-bit programs, and the 32-bit files for making windows. On Ubuntu:
+You need CMake 3.24 or newer, a compiler for 32-bit programs, and the 32-bit files for windows and sound. On Ubuntu:
 
 ```sh
 sudo dpkg --add-architecture i386
 sudo apt update
 sudo apt install cmake g++-multilib pkg-config libx11-dev:i386 libxext-dev:i386 libxcursor-dev:i386 \
-    libxi-dev:i386 libxfixes-dev:i386 libxrandr-dev:i386 libxss-dev:i386
+    libxi-dev:i386 libxfixes-dev:i386 libxrandr-dev:i386 libxss-dev:i386 libpulse-dev:i386 libasound2-dev:i386
 ```
 
 Look at what `apt` wants to remove before you say yes. Then, in this folder:
@@ -57,6 +57,14 @@ For the picture, `--hidden` draws without a window and `--screenshot` saves the 
 
 On the first stage we put such a picture next to one of the original under Wine, both at the start of the race. The colors of nine places differed by at most 5 of 255. The port draws with 8 bits for each color, the original with 5 or 6.
 
+The sound can be written to a file instead of played: 32-bit floats, left and right in turns, 48,000 a second.
+
+```sh
+SDL_AUDIO_DRIVER=disk SDL_AUDIO_DISK_OUTPUT_FILE=sound.raw ../build/port/vakantieracer --game /path/to/the/game --hidden --hold Up --frames 1500
+```
+
+In such a file the music starts with the race, and it is as loud as the game's setting says. We have not put it next to a recording of the original.
+
 ## How it is put together
 
 It is made like [the port of Grachten Racer](https://github.com/NL-Retro-Decomps/grachtenracer/tree/main/port), and some files come from there; they say so at the top.
@@ -68,7 +76,7 @@ The files in `src/` have to stay as they are for Visual C++ 6.0, so the port doe
 | `src/` | our versions of files of the game |
 | `compat/vc6.h` | what the code expects of its old compiler: the `vector` of Visual C++ 6.0. Every file of the game gets it |
 | `compat/linux/` | the part of Windows and DirectX that the game uses. We wrote these headers ourselves; nothing of Microsoft's is in them |
-| `platform/` | what does the work of Windows and DirectX: files, settings, the window and the keys, and the picture: `direct3d.cpp` puts everything in its place on the screen, `renderer.cpp` has the graphics card draw it, with the programs in `shaders/` |
+| `platform/` | what does the work of Windows and DirectX: files, settings, the window and the keys, and the picture: `direct3d.cpp` puts everything in its place on the screen, `renderer.cpp` has the graphics card draw it, with the programs in `shaders/`. `mixer.cpp` adds up the sounds; the game itself works out how loud each one is, from which side it comes and how high it sounds |
 | `tests/` | tests of `platform/`, without the game |
 | `cmake/` | the copying and changing of `src/spel` |
 

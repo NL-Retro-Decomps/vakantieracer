@@ -3,6 +3,7 @@
 // Additional attribution term under GPL section 7(b): see NOTICE.md
 // Tests of what stands in for Windows. They need nothing of the game.
 #include <SDL3/SDL.h>
+#include <dsound.h>
 #include <filesystem>
 #include <fstream>
 #include <io.h>
@@ -12,6 +13,7 @@
 #include <windows.h>
 
 #include "../platform/files.h"
+#include "../platform/mixer.h"
 #include "../platform/port.h"
 #include "../platform/surface.h"
 
@@ -275,6 +277,92 @@ static void TestPicture()
     PortCloseWindow();
 }
 
+static bool IsNear(float a, float b)
+{
+    return fabsf(a - b) < 0.01f;
+}
+
+// Most of it without a sound card and with the clock off, so that the test itself asks for every piece of sound.
+static void TestSound()
+{
+    WAVEFORMATEX format = {WAVE_FORMAT_PCM, 1, MIXER_RATE, MIXER_RATE, 1, 8, 0};
+    DSBUFFERDESC description = {sizeof(description), DSBCAPS_CTRLDEFAULT, 4800, 0, &format};
+    SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "none of them");
+    IDirectSound* directSound;
+    CHECK(DirectSoundCreate(NULL, &directSound, NULL) == DS_OK);
+    PortStopSound();
+    IDirectSoundBuffer* sound;
+    CHECK(directSound->CreateSoundBuffer(&description, &sound, NULL) == DS_OK);
+    void* data;
+    DWORD size;
+    CHECK(sound->Lock(0, 4800, &data, &size, NULL, NULL, 0) == DS_OK && size == 4800);
+    memset(data, 192, size); // half of the loudest
+    sound->Unlock(data, size, NULL, 0);
+
+    static float out[9600 * 2];
+    DWORD status;
+    PortMixSound(out, 100);
+    CHECK(out[0] == 0.0f);
+
+    // Once, to its end.
+    sound->Play(0, 0, 0);
+    PortMixSound(out, 4700);
+    CHECK(sound->GetStatus(&status) == DS_OK && status == DSBSTATUS_PLAYING);
+    CHECK(IsNear(out[0], 0.5f) && IsNear(out[1], 0.5f));
+    PortMixSound(out, 200);
+    CHECK(IsNear(out[0], 0.5f) && out[399] == 0.0f);
+    CHECK(sound->GetStatus(&status) == DS_OK && status == 0);
+
+    // Again and again, twice as slow, 6 dB softer, and 20 dB less on the left.
+    sound->SetVolume(-602);
+    sound->SetPan(2000);
+    sound->SetFrequency(MIXER_RATE / 2);
+    sound->Play(0, 0, DSBPLAY_LOOPING);
+    PortMixSound(out, 9600);
+    CHECK(IsNear(out[0], 0.025f) && IsNear(out[1], 0.25f));
+    PortMixSound(out, 9600);
+    CHECK(IsNear(out[9599 * 2 + 1], 0.25f));
+
+    // A second one of the same sound, together with the first. Too much is not cut off.
+    IDirectSoundBuffer* second;
+    CHECK(directSound->DuplicateSoundBuffer(sound, &second) == DS_OK);
+    CHECK(second->GetStatus(&status) == DS_OK && status == 0);
+    DWORD frequency;
+    second->SetFrequency(0);
+    CHECK(second->GetFrequency(&frequency) == DS_OK && frequency == MIXER_RATE);
+    for (IDirectSoundBuffer* buffer : {sound, second})
+    {
+        buffer->Stop();
+        buffer->SetPan(0);
+        buffer->SetVolume(-1);
+        buffer->Play(0, 0, DSBPLAY_LOOPING);
+    }
+    PortMixSound(out, 100);
+    CHECK(out[0] > 0.9f && out[0] < 1.0f);
+    PortMuteSound(true);
+    PortMixSound(out, 100);
+    CHECK(out[0] == 0.0f);
+    PortMuteSound(false);
+    sound->Release();
+    PortMixSound(out, 100);
+    CHECK(IsNear(out[0], 0.5f));
+    second->Release();
+    directSound->Release();
+
+    // Without a sound card the clock plays them.
+    PortStartSound();
+    CHECK(DirectSoundCreate(NULL, &directSound, NULL) == DS_OK);
+    directSound->CreateSoundBuffer(&description, &sound, NULL);
+    sound->Play(0, 0, 0);
+    CHECK(sound->GetStatus(&status) == DS_OK && status == DSBSTATUS_PLAYING);
+    SDL_Delay(150);
+    CHECK(sound->GetStatus(&status) == DS_OK && status == 0);
+    sound->Release();
+    directSound->Release();
+    PortStopSound();
+    SDL_ResetHint(SDL_HINT_AUDIO_DRIVER);
+}
+
 int main()
 {
     fs::path folder = fs::temp_directory_path() / ("vakantieracer-test-" + std::to_string(time(NULL)));
@@ -288,6 +376,7 @@ int main()
     TestSettings(folder);
     TestLibrary();
     TestSurfaces();
+    TestSound();
     TestPicture();
     fs::remove_all(folder);
     puts(g_failures ? "FAILED" : "ok");

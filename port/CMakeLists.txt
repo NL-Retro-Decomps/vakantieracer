@@ -143,12 +143,17 @@ else()
         URL https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz
         URL_HASH SHA256=60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427
     )
+    # Else pkg-config finds only the 64-bit libraries, and SDL goes without PulseAudio.
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT DEFINED ENV{PKG_CONFIG_LIBDIR})
+        set(ENV{PKG_CONFIG_LIBDIR}
+            "/usr/lib/i386-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/lib32/pkgconfig:/usr/share/pkgconfig")
+    endif()
     FetchContent_MakeAvailable(SDL3)
 endif()
 
 # What stands in for Windows and DirectX.
 add_library(platform STATIC platform/direct3d.cpp platform/directdraw.cpp platform/directinput.cpp
-    platform/directsound.cpp platform/files.cpp platform/renderer.cpp platform/settings.cpp platform/window.cpp
+    platform/directsound.cpp platform/files.cpp platform/mixer.cpp platform/renderer.cpp platform/settings.cpp platform/window.cpp
     platform/windows.cpp)
 target_include_directories(platform PUBLIC compat/linux)
 target_compile_options(platform PRIVATE -Wall)
