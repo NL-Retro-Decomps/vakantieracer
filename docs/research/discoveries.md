@@ -409,6 +409,13 @@ docs/reference/cops.md; data/captures/cops.
   etappe0 pushes the parked cop ahead of it along, where the original gets
   free after about 27 s (cops.md "The port").
 
+## A car that gets stuck
+
+- CONFIRMED (matched): `CollideWithObject` (0x47a6c0) turns the speed between two objects around without looking whether they are already moving apart. `CollideWithRail` (0x47af10) does look. And a step in which a corner starts and ends inside the other box is not made at all (`ClipLine`, 0x47dfb0). So when two boxes overlap by more than one step, a car that backs away is thrown back in every step.
+- CONFIRMED (runtime, the original under Wine): on stage 1 the player's car was put with its front in a bend sign (object 990) by writing its place to memory, and then the brake was held for 6.4 seconds. 0.02, 0.3 and 1.5 units deep it did not move at all. 0.0005 deep it got free, and so did a car that stood 3 units from the sign.
+- CONFIRMED (the port): it also happens by itself. A test driver got stuck on that sign 0.0005 deep, with 40 ms for each picture, and did not get free any more. Not seen: the original getting stuck by itself.
+- The port keeps this. In a test, the same look as for rails freed the car.
+
 ## Compilers and the start of the matching decompilation (session 12)
 
 - CONFIRMED: `spel.dat` and `VRacer.exe` were built with Visual C++ 6.0 SP3, `Menu.exe` with the first release of Delphi 5 and Borland's debug units. Evidence and options: [COMPILER.md](../COMPILER.md).
