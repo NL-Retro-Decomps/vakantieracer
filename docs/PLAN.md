@@ -11,7 +11,7 @@ Where the project stands and what is next. History is in git.
 - **`Menu.exe`:** 708 functions, in 69 units.
 - **CI:** our own server builds and compares every pull request ([CI.md](CI.md)).
 - **The site:** progress, scoreboard and claims at [vakantieracer.retrodecomps.nl](https://vakantieracer.retrodecomps.nl), updated by every build of `main`.
-- **Port:** you can drive on every stage, without sound or a menu yet ([port/README.md](../port/README.md)).
+- **Port:** the menu and the races work on Linux ([port/README.md](../port/README.md)).
 - **Research:** the driving, the race, the AI racers, the police, the traffic, the trailers and the file formats are described in `docs/reference/`, which helps to name what is in `src/`.
 
 A match says that our source compiles to the same code. It does not say that the original source looked like ours: most names are ours, and where the form is a guess a comment says so. The programs that we build are not compared as a whole. They link with nothing missing. Our `spel.dat` runs the race under Wine, and our `VRacer.exe` starts the menu. Our `Menu.exe` was not tried: the forms are not in it, and DelphiX's `DIB` has only its declarations.
@@ -33,6 +33,7 @@ It is made like [Grachten Racer's](https://github.com/NL-Retro-Decomps/grachtenr
 | Build | CMake, with GCC on Linux first |
 | Libraries | SDL3 for the window, the input and the sound; SDL_GPU for the picture |
 | Where the game ends | The game draws through DirectDraw and Direct3D 5, and reads keys and plays sounds through DirectInput and DirectSound. The port has its own classes behind those interfaces, with only the methods that the game calls |
+| Menu | `Menu.exe` is Delphi. The port has its menu written again in C++, after `src/menu`, which also suits a browser. What the screens look like comes from the player's own `Menu.exe` |
 | Program type | 32-bit with the maths of the x87 processor first |
 | Game files | The player's own. Nothing of the game is distributed |
 
@@ -42,7 +43,7 @@ The steps:
 2. **Done:** it starts, reads the game's files and settings, and writes the same log as the original until the race begins, without a picture ([how that was compared](../port/README.md#compare-with-the-original)).
 3. **Done:** the picture and the keys. Every stage can be driven on.
 4. **Done:** the sound, and a whole race on every stage ([what was compared with the original](../port/README.md#compare-with-the-original)).
-5. The menu. `Menu.exe` is Delphi. To decide when the race works: write it again in C++, which also suits a browser, or build `src/menu` with Free Pascal.
+5. **Done:** the menu ([what was compared with the original](../port/README.md#the-menu)). Without the help file and without joysticks.
 6. Windows and the browser.
 
 ## Menu.exe

@@ -2,7 +2,7 @@
 
 Vakantie Racer as a program for today's computers, built from the source in `src/`. The plan is in [docs/PLAN.md](../docs/PLAN.md#the-port).
 
-**You can drive a race, but there is no menu yet.** The program shows a stage and you race on it with the keyboard. After the finish you see the results, and then it stops.
+**The whole game works on Linux, with the keyboard:** the menu, the players, the quick race and the vacation race with its prizes. Not yet: joysticks, gamepads and steering wheels (the menu lets you choose them, but the race doesn't see them), the help, and the versions for Windows and the browser.
 
 Please open an issue before you start on a part of it, so that two people don't make the same one.
 
@@ -26,13 +26,30 @@ cmake --build --preset linux -j 8
 ctest --preset linux
 ```
 
-The first command downloads SDL 3.4.22 and checks that it is the right file. You don't need the game for this. To start it you do: an installed copy of Vakantie Racer. You also need a graphics card with Vulkan and its 32-bit driver (on Ubuntu `mesa-vulkan-drivers:i386`, or the one of NVIDIA).
+The first command downloads SDL 3.4.22 and FreeType 2.14.1 and checks that they are the right files. You don't need the game for this. To start it you do: an installed copy of Vakantie Racer. You also need a graphics card with Vulkan and its 32-bit driver (on Ubuntu `mesa-vulkan-drivers:i386`, or the one of NVIDIA).
 
 ```sh
 ../build/port/vakantieracer --game /path/to/the/game
 ```
 
-It starts on the stage that is in the game's `game.ini`. The keys are those of the game's settings. P pauses, Esc asks whether you want to stop, and Alt+Enter changes between the window and the whole screen. `--help` shows the options. The game's own folder is never written to. Settings, records and the log go to `~/.local/share/vakantieracer/save`, and a file that is there comes before the one of the game.
+The folder can be one where the game is installed, or a copy of the CD's files with a folder `MenuData` in it. `Menu.exe` has to be there: the port takes the looks of the menu and its letters from it. The film at the start and the music of the races are on the CD; `--cd` says where its files are. P pauses a race, Esc asks whether you want to stop it, and Alt+Enter changes between the window and the whole screen. `--help` shows the options. The game's own folder is never written to. Settings, players, records and the log go to `~/.local/share/vakantieracer/save`, and a file that is there comes before the one of the game. The first time, the port copies the players of the original (`SaveGame0.rcr` and so on) from the game's folder. The files are the same, so you can also copy them back.
+
+`--only race` starts a race without the menu, on the stage that is in `game.ini`; `--only menu` is the menu alone. The options for tests below also start only a race.
+
+## The menu
+
+`menu/` is `Menu.exe` written again in C++, after the Delphi source in `src/menu`. Nothing of the game is in it: the places of the buttons, their pictures, the two fonts and the small sounds are read from the player's own `Menu.exe`, and the texts from `menu.ini`, `static.ini` and `MenuCaps.ini`.
+
+In the original, `VRacer.exe` starts the menu, then the race, then the menu again. The port does the same with itself: it starts once more for each part. They talk through the same files as in the original.
+
+We went through the original under Wine and through the port with the same clicks, and compared 53 pictures of the screens. Apart from the edges of the letters they differ in what moves (the light bulbs, the pictures of the stages, the film, the wheel), the blue of selected text, and the window with the display settings, which has the colors of Windows itself. After four vacation races with made-up results the port had written the same `menu.ini`, `game.ini`, `raser.ini` and saved game as the original, apart from the prize of the wheel, which is a matter of luck. The five films of the winners were the same as what ffmpeg makes of them, in every picture. We have not compared the sound with a recording.
+
+What differs on purpose:
+
+- The button Help on the screens is gray, as there is no help.
+- In the display settings there is one video card, "SDL", with all sizes. "3D kaart" in the options stays on, as the port doesn't draw in 256 colors.
+- Closing the window stops the whole game. The player is saved.
+- A damaged saved game is skipped; the original stops with an error.
 
 ## Compare with the original
 
@@ -79,8 +96,10 @@ The files in `src/` have to stay as they are for Visual C++ 6.0, so the port doe
 | `src/` | our versions of files of the game |
 | `compat/vc6.h` | what the code expects of its old compiler: the `vector` of Visual C++ 6.0. Every file of the game gets it |
 | `compat/linux/` | the part of Windows and DirectX that the game uses. We wrote these headers ourselves; nothing of Microsoft's is in them |
+| `menu/` | the menu, see [above](#the-menu). `forms.cpp` reads the screens from `Menu.exe`, `controls.cpp` has the buttons and the other parts, `screens.cpp` and `results.cpp` have what each screen does |
+| `third_party/` | code of others: [what it is](third_party/README.md) |
 | `platform/` | what does the work of Windows and DirectX: files, settings, the window and the keys, and the picture: `direct3d.cpp` puts everything in its place on the screen, `renderer.cpp` has the graphics card draw it, with the programs in `shaders/`. `mixer.cpp` adds up the sounds; the game itself works out how loud each one is, from which side it comes and how high it sounds |
-| `tests/` | tests of `platform/`, without the game |
+| `tests/` | tests of `platform/` and `menu/`, without the game |
 | `cmake/` | the copying and changing of `src/spel` |
 
 Files with a version of their own, and why:

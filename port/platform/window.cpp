@@ -27,6 +27,9 @@ static SDL_Window* g_window;
 static SDL_Scancode g_heldKey = SDL_SCANCODE_UNKNOWN;
 static bool g_isClosing; // the player wants to stop
 
+// The window is made again for each race, so its place is kept in a file.
+static const char WINDOW_INI[] = "window.ini";
+
 void PortSetFrameLimit(int count)
 {
     g_frameLimit = count;
@@ -108,13 +111,46 @@ static void OpenWindow()
         return;
     }
     if (!g_isHidden)
-        g_window = SDL_CreateWindow("Vakantie Racer", 960, 720, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    {
+        auto get = [](const char* key, int value) {
+            return (int) GetPrivateProfileIntA("WINDOW", key, value, WINDOW_INI);
+        };
+        SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+        if (get("FULLSCREEN", 0))
+            flags |= SDL_WINDOW_FULLSCREEN;
+        int width = SDL_max(320, get("WIDTH", 960));
+        int height = SDL_max(240, get("HEIGHT", 720));
+        g_window = SDL_CreateWindow("Vakantie Racer", width, height, flags);
+        if (get("X", -1) >= 0 && get("Y", -1) >= 0)
+            SDL_SetWindowPosition(g_window, get("X", 0), get("Y", 0));
+    }
     if ((!g_window && !g_isHidden) || !PortStartRenderer(g_window))
         fprintf(stderr, "No picture: %s\n", SDL_GetError());
 }
 
+bool PortOpenWindow()
+{
+    if (!SDL_WasInit(SDL_INIT_VIDEO))
+        OpenWindow();
+    return PortHasRenderer();
+}
+
+static void RememberWindow()
+{
+    bool isFull = SDL_GetWindowFlags(g_window) & SDL_WINDOW_FULLSCREEN;
+    int width, height, x, y;
+    WritePrivateProfileStringA("WINDOW", "FULLSCREEN", isFull ? "1" : "0", WINDOW_INI);
+    if (isFull || !SDL_GetWindowSize(g_window, &width, &height) || !SDL_GetWindowPosition(g_window, &x, &y))
+        return;
+    const std::pair<const char*, int> values[] = {{"WIDTH", width}, {"HEIGHT", height}, {"X", x}, {"Y", y}};
+    for (const auto& value : values)
+        WritePrivateProfileStringA("WINDOW", value.first, std::to_string(value.second).c_str(), WINDOW_INI);
+}
+
 void PortCloseWindow()
 {
+    if (g_window)
+        RememberWindow();
     PortStopSound();
     PortStopRenderer();
     SDL_DestroyWindow(g_window);
@@ -124,8 +160,7 @@ void PortCloseWindow()
 
 HWND CreateWindowEx(DWORD, LPCSTR, LPCSTR, DWORD, int, int, int width, int height, HWND, HMENU, HINSTANCE, LPVOID)
 {
-    if (!SDL_WasInit(SDL_INIT_VIDEO))
-        OpenWindow();
+    PortOpenWindow();
     g_windowWidth = width;
     g_windowHeight = height;
     return THE_WINDOW;
@@ -198,8 +233,8 @@ static const Key g_keys[] = {
     {SDL_SCANCODE_8, DIK_8, '8'},
     {SDL_SCANCODE_9, DIK_9, '9'},
     {SDL_SCANCODE_0, DIK_0, '0'},
-    {SDL_SCANCODE_MINUS, DIK_MINUS, 0},
-    {SDL_SCANCODE_EQUALS, DIK_EQUALS, 0},
+    {SDL_SCANCODE_MINUS, DIK_MINUS, 0xbd},
+    {SDL_SCANCODE_EQUALS, DIK_EQUALS, 0xbb},
     {SDL_SCANCODE_BACKSPACE, DIK_BACK, VK_BACK},
     {SDL_SCANCODE_TAB, DIK_TAB, VK_TAB},
     {SDL_SCANCODE_Q, DIK_Q, 'Q'},
@@ -212,8 +247,8 @@ static const Key g_keys[] = {
     {SDL_SCANCODE_I, DIK_I, 'I'},
     {SDL_SCANCODE_O, DIK_O, 'O'},
     {SDL_SCANCODE_P, DIK_P, 'P'},
-    {SDL_SCANCODE_LEFTBRACKET, DIK_LBRACKET, 0},
-    {SDL_SCANCODE_RIGHTBRACKET, DIK_RBRACKET, 0},
+    {SDL_SCANCODE_LEFTBRACKET, DIK_LBRACKET, 0xdb},
+    {SDL_SCANCODE_RIGHTBRACKET, DIK_RBRACKET, 0xdd},
     {SDL_SCANCODE_RETURN, DIK_RETURN, VK_RETURN},
     {SDL_SCANCODE_LCTRL, DIK_LCONTROL, VK_CONTROL},
     {SDL_SCANCODE_A, DIK_A, 'A'},
@@ -225,11 +260,11 @@ static const Key g_keys[] = {
     {SDL_SCANCODE_J, DIK_J, 'J'},
     {SDL_SCANCODE_K, DIK_K, 'K'},
     {SDL_SCANCODE_L, DIK_L, 'L'},
-    {SDL_SCANCODE_SEMICOLON, DIK_SEMICOLON, 0},
-    {SDL_SCANCODE_APOSTROPHE, DIK_APOSTROPHE, 0},
-    {SDL_SCANCODE_GRAVE, DIK_GRAVE, 0},
+    {SDL_SCANCODE_SEMICOLON, DIK_SEMICOLON, 0xba},
+    {SDL_SCANCODE_APOSTROPHE, DIK_APOSTROPHE, 0xde},
+    {SDL_SCANCODE_GRAVE, DIK_GRAVE, 0xc0},
     {SDL_SCANCODE_LSHIFT, DIK_LSHIFT, VK_SHIFT},
-    {SDL_SCANCODE_BACKSLASH, DIK_BACKSLASH, 0},
+    {SDL_SCANCODE_BACKSLASH, DIK_BACKSLASH, 0xdc},
     {SDL_SCANCODE_Z, DIK_Z, 'Z'},
     {SDL_SCANCODE_X, DIK_X, 'X'},
     {SDL_SCANCODE_C, DIK_C, 'C'},
@@ -237,9 +272,9 @@ static const Key g_keys[] = {
     {SDL_SCANCODE_B, DIK_B, 'B'},
     {SDL_SCANCODE_N, DIK_N, 'N'},
     {SDL_SCANCODE_M, DIK_M, 'M'},
-    {SDL_SCANCODE_COMMA, DIK_COMMA, 0},
-    {SDL_SCANCODE_PERIOD, DIK_PERIOD, 0},
-    {SDL_SCANCODE_SLASH, DIK_SLASH, 0},
+    {SDL_SCANCODE_COMMA, DIK_COMMA, 0xbc},
+    {SDL_SCANCODE_PERIOD, DIK_PERIOD, 0xbe},
+    {SDL_SCANCODE_SLASH, DIK_SLASH, 0xbf},
     {SDL_SCANCODE_RSHIFT, DIK_RSHIFT, VK_SHIFT},
     {SDL_SCANCODE_KP_MULTIPLY, DIK_MULTIPLY, VK_MULTIPLY},
     {SDL_SCANCODE_LALT, DIK_LMENU, VK_MENU},
@@ -307,27 +342,113 @@ bool PortHoldKey(const std::string& name)
     return g_heldKey != SDL_SCANCODE_UNKNOWN;
 }
 
-// Takes what happened to the window from SDL. Alt and Enter change between the window and the whole screen.
+// What happens to the window itself, in the menu and the race. Alt and Enter change between the window and the whole
+// screen.
+static bool HandleWindowEvent(const SDL_Event& event)
+{
+    if (event.type == SDL_EVENT_QUIT)
+    {
+        if (!g_isClosing && g_handler)
+            PostMessage(THE_WINDOW, WM_CLOSE, 0, 0);
+        g_isClosing = true;
+    }
+    else if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST || event.type == SDL_EVENT_WINDOW_FOCUS_GAINED)
+        PortMuteSound(event.type == SDL_EVENT_WINDOW_FOCUS_LOST);
+    else if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_RETURN &&
+             event.key.mod & SDL_KMOD_ALT)
+    {
+        if (!event.key.repeat)
+            SDL_SetWindowFullscreen(g_window, !(SDL_GetWindowFlags(g_window) & SDL_WINDOW_FULLSCREEN));
+    }
+    else
+        return false;
+    return true;
+}
+
 static void HandleEvents()
 {
-    if (!SDL_WasInit(SDL_INIT_VIDEO))
-        return;
     SDL_Event event;
-    while (SDL_PollEvent(&event))
+    while (SDL_WasInit(SDL_INIT_VIDEO) && SDL_PollEvent(&event))
+        HandleWindowEvent(event);
+}
+
+bool PortIsClosing()
+{
+    return g_isClosing;
+}
+
+// By its place on the keyboard, as in the race: a key that was chosen in the menu is the same one there.
+static int GetVirtualKey(SDL_Scancode place)
+{
+    for (const Key& known : g_keys)
+        if (known.m_place == place)
+            return known.m_virtual;
+    return 0;
+}
+
+// PortShowTarget puts a picture of 4 by 3 in the middle of the window.
+static void PlaceMouse(float x, float y, PortInput& input)
+{
+    int width = 800, height = 600;
+    SDL_GetWindowSize(g_window, &width, &height);
+    float scale = SDL_min(width / 800.0f, height / 600.0f);
+    input.m_x = (int) SDL_floorf((x - (width - 800 * scale) / 2) / scale);
+    input.m_y = (int) SDL_floorf((y - (height - 600 * scale) / 2) / scale);
+}
+
+bool PortTakeInput(PortInput& input)
+{
+    input = PortInput();
+    SDL_Event event;
+    while (SDL_WasInit(SDL_INIT_VIDEO) && SDL_PollEvent(&event))
     {
-        if (event.type == SDL_EVENT_QUIT && !g_isClosing)
+        if (HandleWindowEvent(event))
+            continue;
+        switch (event.type)
         {
-            g_isClosing = true;
-            PostMessage(THE_WINDOW, WM_CLOSE, 0, 0);
-        }
-        else if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST || event.type == SDL_EVENT_WINDOW_FOCUS_GAINED)
-            PortMuteSound(event.type == SDL_EVENT_WINDOW_FOCUS_LOST);
-        else if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat)
-        {
-            if (event.key.scancode == SDL_SCANCODE_RETURN && event.key.mod & SDL_KMOD_ALT)
-                SDL_SetWindowFullscreen(g_window, !(SDL_GetWindowFlags(g_window) & SDL_WINDOW_FULLSCREEN));
+        case SDL_EVENT_MOUSE_MOTION:
+            input.m_kind = PortInput::MOUSE_MOVE;
+            PlaceMouse(event.motion.x, event.motion.y, input);
+            return true;
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+        case SDL_EVENT_MOUSE_BUTTON_UP:
+            if (event.button.button != SDL_BUTTON_LEFT)
+                break;
+            input.m_kind = event.button.down ? PortInput::MOUSE_DOWN : PortInput::MOUSE_UP;
+            PlaceMouse(event.button.x, event.button.y, input);
+            return true;
+        case SDL_EVENT_KEY_DOWN:
+            input.m_kind = PortInput::KEY;
+            input.m_key = GetVirtualKey(event.key.scancode);
+            input.m_isShift = event.key.mod & SDL_KMOD_SHIFT;
+            // Who holds Enter at the end of a race shouldn't rush through the results.
+            if (event.key.repeat && (input.m_key == VK_RETURN || input.m_key == VK_SPACE || input.m_key == VK_ESCAPE))
+                break;
+            if (input.m_key)
+                return true;
+            break;
+        case SDL_EVENT_TEXT_INPUT:
+            input.m_kind = PortInput::TEXT;
+            input.m_text = event.text.text;
+            return true;
         }
     }
+    return false;
+}
+
+void PortWantText(bool isWanted)
+{
+    if (!g_window || SDL_TextInputActive(g_window) == isWanted)
+        return;
+    if (isWanted)
+        SDL_StartTextInput(g_window);
+    else
+        SDL_StopTextInput(g_window);
+}
+
+void PortShowError(const std::string& text)
+{
+    MessageBox(THE_WINDOW, text.c_str(), "Vakantie Racer", 0);
 }
 
 void PortGetKeys(unsigned char* keys)
