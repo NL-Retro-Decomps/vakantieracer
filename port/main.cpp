@@ -16,11 +16,15 @@ int WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, int show)
 static int ShowUsage(int code)
 {
     printf("vakantieracer --game FOLDER [--cd FOLDER] [--save FOLDER] [--frames COUNT] [--seed NUMBER]\n"
+           "              [--screenshot FILE] [--hold KEY] [--hidden]\n"
            "  --game    the folder of the installed game\n"
            "  --cd      the contents of the CD, when it is not in this computer\n"
            "  --save    where the game writes (normally ~/.local/share/vakantieracer/save)\n"
            "  --frames  stop after this many pictures\n"
            "  --seed    the start of the random numbers, instead of the time\n"
+           "  --screenshot  save the last picture of --frames as a BMP\n"
+           "  --hold    hold this key the whole race, for example Up\n"
+           "  --hidden  draw without a window\n"
            "\n"
            "Based on the Vakantie Racer decompilation by NL Retro Decomps\n"
            "https://github.com/NL-Retro-Decomps/vakantieracer\n"
@@ -45,6 +49,11 @@ int main(int count, char** arguments)
         std::string name = arguments[i];
         if (name == "--help")
             return ShowUsage(0);
+        if (name == "--hidden")
+        {
+            PortHideWindow();
+            continue;
+        }
         if (i + 1 == count)
             return ShowUsage(2);
         std::string value = arguments[++i];
@@ -56,6 +65,10 @@ int main(int count, char** arguments)
             save = value;
         else if (name == "--frames")
             PortSetFrameLimit(atoi(value.c_str()));
+        else if (name == "--screenshot")
+            PortSetScreenshot(value);
+        else if (name == "--hold" && PortHoldKey(value))
+            continue;
         else if (name == "--seed")
             PortFixSeed(strtoul(value.c_str(), NULL, 10));
         else
@@ -78,5 +91,7 @@ int main(int count, char** arguments)
     PortSetGameFolder(game);
     PortSetSaveFolder(save);
     char commandLine[] = "";
-    return WinMain(NULL, NULL, commandLine, 1);
+    int code = WinMain(NULL, NULL, commandLine, 1);
+    PortCloseWindow();
+    return code;
 }

@@ -33,7 +33,7 @@ It consists of three programs, and all three count:
 
 ## Play
 
-There is no port to play yet. It is being made from the decompiled source, for Linux, Windows and the browser: see [the plan](docs/PLAN.md#the-port).
+The port can't replace the game yet: you can drive, but there is no sound and no menu. It is being made from the decompiled source, for Linux, Windows and the browser: see [the plan](docs/PLAN.md#the-port).
 
 The original runs under Wine: [docs/reference/runtime-wine.md](docs/reference/runtime-wine.md).
 
@@ -86,7 +86,7 @@ Run `tools/setup.sh` again when a `git pull` changed `requirements.txt`: it says
 | `docs/` | [The plan](docs/PLAN.md), [a worked example](docs/EXAMPLE.md), [matching](docs/MATCHING.md), [the compilers](docs/COMPILER.md) |
 | `docs/research/` | [What has been established](docs/research/README.md) about the game, and what is open |
 | `docs/reference/` | File formats, physics, AI, police, traffic, the menu, running the original |
-| `port/` | [The port](port/README.md): it starts and runs the race, without a picture or sound yet |
+| `port/` | [The port](port/README.md): you can drive, without sound or a menu yet |
 
 ## Contributing
 

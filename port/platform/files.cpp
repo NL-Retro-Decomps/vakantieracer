@@ -162,6 +162,10 @@ std::string PortPathToWrite(const char* path)
     fs::path result;
     if (wanted.m_isOnCd || !Follow(g_saveFolder, wanted.m_names, true, result))
         return "";
+    // The game can write a settings file as any other file too.
+    std::string name = wanted.m_names.back();
+    if (name.size() > 4 && SameName(name.substr(name.size() - 4), ".ini"))
+        PortForgetSettings();
     return result.string();
 }
 

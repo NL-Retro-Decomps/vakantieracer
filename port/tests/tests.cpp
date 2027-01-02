@@ -2,6 +2,7 @@
 // Copyright (C) 2027 The vakantieracer contributors
 // Additional attribution term under GPL section 7(b): see NOTICE.md
 // Tests of what stands in for Windows. They need nothing of the game.
+#include <SDL3/SDL.h>
 #include <filesystem>
 #include <fstream>
 #include <io.h>
@@ -11,6 +12,7 @@
 #include <windows.h>
 
 #include "../platform/files.h"
+#include "../platform/port.h"
 #include "../platform/surface.h"
 
 namespace fs = std::filesystem;
@@ -78,6 +80,11 @@ static void TestSettings(const fs::path& folder)
           "; text\r\n[ONE]\r\nkey=14\r\n;key=13\r\nname=\"a b\"\r\nnew=15\r\n\r\n[Two]\r\nkey=-5x\r\n[one]\r\nlast=1\r\n"
           "[three]\r\nkey=16\r\n");
     CHECK(GetPrivateProfileIntA("one", "key", 0, "C:\\test.ini") == 14);
+    // Written by the game as an ordinary file.
+    FILE* file = PortOpenFile("C:\\test.ini", "wb");
+    fputs("[one]\nkey=17\n", file);
+    fclose(file);
+    CHECK(GetPrivateProfileIntA("one", "key", 0, "C:\\test.ini") == 17);
 }
 
 static void TestLibrary()
@@ -148,6 +155,126 @@ static void TestSurfaces()
     directDraw->Release();
 }
 
+static const WORD RED = 0xf800;
+static const WORD GREEN = 0x07e0;
+static const WORD BLUE = 0x001f;
+
+static D3DLVERTEX MakeCorner(float x, float y, float z, DWORD color, float u, float v)
+{
+    D3DLVERTEX corner;
+    memset(&corner, 0, sizeof(corner));
+    corner.x = x;
+    corner.y = y;
+    corner.z = z;
+    corner.color = color;
+    corner.tu = u;
+    corner.tv = v;
+    return corner;
+}
+
+// Draws on a screen of 8 by 8. Needs a graphics card, or a program that stands in for one.
+static void TestPicture()
+{
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    if (!SDL_Init(SDL_INIT_VIDEO) || !PortStartRenderer(NULL))
+    {
+        printf("no graphics card: the picture is not tested\n");
+        return;
+    }
+    IDirectDraw* directDraw;
+    IDirectDraw2* directDraw2;
+    IDirectDrawSurface* screen;
+    IDirectDrawSurface* copy;
+    IDirectDrawSurface* picture;
+    DirectDrawCreate(NULL, &directDraw, NULL);
+    directDraw->QueryInterface(IID_IDirectDraw2, (void**) &directDraw2);
+    DDSURFACEDESC description = {};
+    description.dwFlags = DDSD_WIDTH | DDSD_HEIGHT;
+    description.dwWidth = description.dwHeight = 8;
+    directDraw->CreateSurface(&description, &screen, NULL);
+    directDraw->CreateSurface(&description, &copy, NULL);
+    description.dwWidth = description.dwHeight = 2;
+    directDraw->CreateSurface(&description, &picture, NULL);
+
+    IDirect3D2* direct3D;
+    IDirect3DDevice2* device;
+    IDirect3DViewport2* viewport;
+    IDirect3DMaterial2* material;
+    directDraw2->QueryInterface(IID_IDirect3D2, (void**) &direct3D);
+    direct3D->CreateDevice(IID_IDirect3DHALDevice, screen, &device);
+    direct3D->CreateViewport(&viewport, NULL);
+    direct3D->CreateMaterial(&material, NULL);
+    device->AddViewport(viewport);
+    D3DVIEWPORT2 place = {sizeof(place), 0, 0, 8, 8, -1.0f, 1.0f, 2.0f, 2.0f, 0.0f, 1.0f};
+    viewport->SetViewport2(&place);
+    device->SetCurrentViewport(viewport);
+    D3DMATERIAL blue = {};
+    blue.diffuse.b = 1.0f;
+    material->SetMaterial(&blue);
+    D3DMATERIALHANDLE handle;
+    material->GetHandle(device, &handle);
+    viewport->SetBackground(handle);
+    D3DRECT all = {{0}, {0}, {8}, {8}};
+    viewport->Clear(1, &all, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER);
+    CHECK(GetPixel(screen, 0, 0) == BLUE && GetPixel(screen, 7, 7) == BLUE);
+
+    // The left half, red; then all of it behind that, green; then the same from the back, which is not drawn.
+    D3DLVERTEX half[] = {MakeCorner(-1, -1, 0.2f, 0xffff0000, 0, 1), MakeCorner(-1, 1, 0.2f, 0xffff0000, 0, 0),
+                         MakeCorner(0, -1, 0.2f, 0xffff0000, 1, 1), MakeCorner(0, 1, 0.2f, 0xffff0000, 1, 0)};
+    CHECK(device->DrawPrimitive(D3DPT_TRIANGLESTRIP, D3DVT_LVERTEX, half, 4, 0) == D3D_OK);
+    D3DLVERTEX whole[] = {MakeCorner(-1, -1, 0.5f, 0xff00ff00, 0, 1), MakeCorner(-1, 1, 0.5f, 0xff00ff00, 0, 0),
+                          MakeCorner(1, 1, 0.5f, 0xff00ff00, 1, 0), MakeCorner(1, -1, 0.5f, 0xff00ff00, 1, 1)};
+    CHECK(device->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DVT_LVERTEX, whole, 4, 0) == D3D_OK);
+    WORD back[] = {0, 2, 1, 0, 3, 2};
+    for (D3DLVERTEX& corner : whole)
+        corner.z = 0.1f;
+    CHECK(device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DVT_LVERTEX, whole, 4, back, 6, 0) == D3D_OK);
+    CHECK(GetPixel(screen, 1, 1) == RED && GetPixel(screen, 2, 6) == RED);
+    CHECK(GetPixel(screen, 6, 1) == GREEN && GetPixel(screen, 5, 6) == GREEN);
+
+    // A picture of which one pixel is not drawn.
+    DDBLTFX effects = {};
+    effects.dwFillColor = BLUE;
+    picture->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &effects);
+    RECT corner = {0, 0, 1, 1};
+    effects.dwFillColor = 0;
+    picture->Blt(&corner, NULL, NULL, DDBLT_COLORFILL, &effects);
+    DDCOLORKEY key = {0, 0};
+    picture->SetColorKey(DDCKEY_SRCBLT, &key);
+    IDirect3DTexture2* texture;
+    picture->QueryInterface(IID_IDirect3DTexture2, (void**) &texture);
+    texture->GetHandle(device, &handle);
+    device->SetRenderState(D3DRENDERSTATE_TEXTUREHANDLE, handle);
+    device->SetRenderState(D3DRENDERSTATE_COLORKEYENABLE, TRUE);
+    for (D3DLVERTEX& vertex : whole)
+        vertex.color = 0xffffffff;
+    device->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DVT_LVERTEX, whole, 4, 0);
+    CHECK(GetPixel(screen, 1, 1) == RED && GetPixel(screen, 6, 1) == BLUE && GetPixel(screen, 1, 6) == BLUE);
+
+    // Half of it over what is there, and the copy of a screen that is only on the card.
+    device->SetRenderState(D3DRENDERSTATE_TEXTUREHANDLE, 0);
+    device->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
+    device->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_ONE);
+    device->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE);
+    for (D3DLVERTEX& vertex : whole)
+        vertex.color = 0xff00ff00;
+    device->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DVT_LVERTEX, whole, 4, 0);
+    CHECK(copy->Blt(NULL, screen, NULL, 0, NULL) == DD_OK);
+    CHECK(GetPixel(copy, 1, 1) == (RED | GREEN) && GetPixel(copy, 6, 6) == (GREEN | BLUE));
+    CHECK(GetPixel(screen, 1, 1) == (RED | GREEN));
+
+    texture->Release();
+    device->Release();
+    viewport->Release();
+    material->Release();
+    direct3D->Release();
+    for (IDirectDrawSurface* surface : {screen, copy, picture})
+        CHECK(surface->Release() == 0);
+    directDraw2->Release();
+    directDraw->Release();
+    PortCloseWindow();
+}
+
 int main()
 {
     fs::path folder = fs::temp_directory_path() / ("vakantieracer-test-" + std::to_string(time(NULL)));
@@ -161,6 +288,7 @@ int main()
     TestSettings(folder);
     TestLibrary();
     TestSurfaces();
+    TestPicture();
     fs::remove_all(folder);
     puts(g_failures ? "FAILED" : "ok");
     return g_failures != 0;

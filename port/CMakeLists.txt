@@ -4,7 +4,7 @@
 # Additional attribution term under GPL section 7(b): see NOTICE.md
 # The port of Vakantie Racer to modern systems, made like that of Grachten Racer. README.md says how to build it.
 cmake_minimum_required(VERSION 3.24)
-project(vakantieracer_port CXX)
+project(vakantieracer_port C CXX)
 
 # The original code counts on 4-byte pointers and longs: it writes its structures to files as they are in memory.
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
@@ -86,6 +86,10 @@ patch_source(davi_script/log.cpp "throw \"Fatal error: \" + FormatArguments(&for
 patch_source(davi_script/warning.cpp "    return s_hidesWarnings" "    ${TAKE_ARGUMENTS}
     return s_hidesWarnings")
 patch_source(davi_script/warning.cpp "FormatArguments(&format) +" "text +")
+# The original crashes when it stops before it has loaded its script.
+patch_source(davi_script/program.cpp "    m_unit->Execute(\"OnUnLoad\");" "    if (!m_unit)
+        return;
+    m_unit->Execute(\"OnUnLoad\");")
 # Streams that open a file of the game.
 patch_source(davi_script/program.cpp "stream(file.c_str()," "stream(PortFindFile(file.c_str()),")
 patch_source(davi_script/script_log.cpp "std::ofstream(path)" "std::ofstream(PortPathToWrite(path))")
@@ -123,11 +127,32 @@ target_compile_options(game PRIVATE -mfpmath=387 -fno-strict-aliasing -fno-delet
 set_source_files_properties(${GAME_TREE}/davi_script/builtins.cpp ${GAME_TREE}/game/script.cpp
     PROPERTIES COMPILE_OPTIONS "-fpermissive;-w")
 
+# SDL3: the installed one if there is one for 32-bit programs, else its source.
+option(PORT_SYSTEM_SDL "Use the SDL3 of the system" OFF)
+if(PORT_SYSTEM_SDL)
+    find_package(SDL3 REQUIRED CONFIG)
+else()
+    include(FetchContent)
+    set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+    set(SDL_STATIC ON CACHE BOOL "" FORCE)
+    set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+    # Only for programs that send fake key presses.
+    set(SDL_X11_XTEST OFF CACHE BOOL "" FORCE)
+    set(SDL_INSTALL OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(SDL3
+        URL https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz
+        URL_HASH SHA256=60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427
+    )
+    FetchContent_MakeAvailable(SDL3)
+endif()
+
 # What stands in for Windows and DirectX.
 add_library(platform STATIC platform/direct3d.cpp platform/directdraw.cpp platform/directinput.cpp
-    platform/directsound.cpp platform/files.cpp platform/settings.cpp platform/window.cpp platform/windows.cpp)
+    platform/directsound.cpp platform/files.cpp platform/renderer.cpp platform/settings.cpp platform/window.cpp
+    platform/windows.cpp)
 target_include_directories(platform PUBLIC compat/linux)
 target_compile_options(platform PRIVATE -Wall)
+target_link_libraries(platform PUBLIC SDL3::SDL3)
 
 add_executable(vakantieracer main.cpp $<TARGET_OBJECTS:game>)
 target_link_libraries(vakantieracer PRIVATE platform)
