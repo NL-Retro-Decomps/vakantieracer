@@ -42,22 +42,33 @@ static std::string Read(const fs::path& path)
     return std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
 }
 
+static bool SameFile(const fs::path& path, const fs::path& wanted)
+{
+#ifdef _WIN32
+    // There it doesn't matter how a name is spelled.
+    std::error_code error;
+    return fs::equivalent(path, wanted, error) || (!fs::exists(path) && path == wanted);
+#else
+    return path == wanted;
+#endif
+}
+
 static void TestFiles(const fs::path& folder)
 {
     Write(folder / "game/Raser.INI", "x");
     Write(folder / "game/rcs.IND", "x");
     CHECK(PortHasGame((folder / "game").string()));
     CHECK(!PortHasGame((folder / "save").string()));
-    CHECK(PortFindFile("raser.ini") == (folder / "game/Raser.INI").string());
-    CHECK(PortFindFile("C:\\RASER.ini") == (folder / "game/Raser.INI").string());
+    CHECK(SameFile(PortFindFile("raser.ini"), folder / "game/Raser.INI"));
+    CHECK(SameFile(PortFindFile("C:\\RASER.ini"), folder / "game/Raser.INI"));
     CHECK(PortFindFile("nothing").empty());
     CHECK(PortFindFile("..\\game\\raser.ini").empty());
     // From the CD, or else from the folder of the game.
-    CHECK(PortFindFile("D:\\DATA\\rcs.ind") == (folder / "game/rcs.IND").string());
+    CHECK(SameFile(PortFindFile("D:\\DATA\\rcs.ind"), folder / "game/rcs.IND"));
     Write(folder / "cd/Data/RCS.ind", "cd");
-    CHECK(PortFindFile("D:\\DATA\\rcs.ind") == (folder / "cd/Data/RCS.ind").string());
+    CHECK(SameFile(PortFindFile("D:\\DATA\\rcs.ind"), folder / "cd/Data/RCS.ind"));
     // What is written never goes to the folder of the game.
-    CHECK(PortPathToWrite("raser.ini") == (folder / "save/raser.ini").string());
+    CHECK(SameFile(PortPathToWrite("raser.ini"), folder / "save/raser.ini"));
     CHECK(PortPathToWrite("D:\\raser.ini").empty());
     _finddata_t file;
     CHECK(_findfirst("rcs.ind", &file) != -1 && file.size == 1);

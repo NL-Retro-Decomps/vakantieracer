@@ -28,5 +28,8 @@ long _findfirst(const char* pattern, _finddata_t* file);
 int _findnext(long search, _finddata_t* file);
 int _findclose(long search);
 long filelength(int file);
+#ifdef _WIN32
+extern "C" int _chsize(int file, long size); // for <unistd.h>
+#endif
 
 #endif

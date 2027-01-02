@@ -30,7 +30,7 @@ int Menu::Random(int count)
 
 Bytes Menu::ReadFile(const std::string& name)
 {
-    std::string path = PortFindFile(name.c_str());
+    std::filesystem::path path = PortFindFile(name.c_str());
     if (path.empty())
         return Bytes();
     std::ifstream file(path, std::ios::binary);

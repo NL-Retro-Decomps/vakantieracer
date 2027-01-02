@@ -4,7 +4,9 @@
 // Starts the game: the menu, then the race that the player chose, then the menu again with the results, as VRacer.exe
 // does. Each of them is a program of its own in the original. Here they are the same program, started once for each:
 // the race counts on everything being new.
+#define SDL_MAIN_HANDLED
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
 #include <filesystem>
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,15 +18,30 @@
 #include "platform/files.h"
 #include "platform/port.h"
 
+#ifdef _WIN32
+// Of the real Windows. Its header has the same names as compat/linux, which the port uses on Windows too.
+extern "C" __attribute__((stdcall, dllimport)) int AttachConsole(unsigned long process);
+extern "C" __attribute__((stdcall, dllimport)) unsigned long GetFileType(void* file);
+extern "C" __attribute__((stdcall, dllimport)) unsigned long GetModuleFileNameW(void* module, wchar_t* name,
+                                                                                unsigned long size);
+extern "C" __attribute__((stdcall, dllimport)) void* GetStdHandle(unsigned long which);
+#endif
+
 int WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, int show);
+
+#ifdef _WIN32
+#define SAVE_FOLDER "%%APPDATA%%\\vakantieracer\\save"
+#else
+#define SAVE_FOLDER "~/.local/share/vakantieracer/save"
+#endif
 
 static int ShowUsage(int code)
 {
-    printf("vakantieracer --game FOLDER [--cd FOLDER] [--save FOLDER] [--only PART] [--seed NUMBER]\n"
+    printf("vakantieracer [--game FOLDER] [--cd FOLDER] [--save FOLDER] [--only PART] [--seed NUMBER]\n"
            "              [--hidden] [--frames COUNT] [--screenshot FILE] [--hold KEY]\n"
-           "  --game    the folder of the installed game\n"
+           "  --game    the folder of the installed game (normally the one of this program)\n"
            "  --cd      the contents of the CD, when it is not in this computer\n"
-           "  --save    where the game writes (normally ~/.local/share/vakantieracer/save)\n"
+           "  --save    where the game writes (normally " SAVE_FOLDER ")\n"
            "  --only    one part of the game: menu, results (the menu after a race) or race\n"
            "  --seed    the start of the random numbers, instead of the time\n"
            "The others are for tests, and start only a race:\n"
@@ -41,11 +58,44 @@ static int ShowUsage(int code)
 
 static std::string GetSaveFolder()
 {
+#ifdef _WIN32
+    const char* data = SDL_GetEnvironmentVariable(SDL_GetEnvironment(), "APPDATA");
+    return std::string(data && *data ? data : ".") + "\\vakantieracer\\save";
+#else
     const char* data = getenv("XDG_DATA_HOME");
     const char* home = getenv("HOME");
     std::string folder = data && *data ? data : std::string(home ? home : ".") + "/.local/share";
     return folder + "/vakantieracer/save";
+#endif
 }
+
+// Where this program is, with its name. All names of files are in UTF-8, as those of SDL are.
+static std::string GetProgram()
+{
+#ifdef _WIN32
+    const unsigned long SIZE = 4096;
+    static wchar_t name[SIZE];
+    unsigned long length = GetModuleFileNameW(NULL, name, SIZE);
+    return length < SIZE ? std::filesystem::path(name).u8string() : "";
+#else
+    std::error_code error;
+    return std::filesystem::read_symlink("/proc/self/exe", error).string();
+#endif
+}
+
+#ifdef _WIN32
+// Windows gives a program without a console window nowhere to print. Started from a console, without its output going
+// to a file, it prints there.
+static void UseConsoleOfCaller()
+{
+    const unsigned long OUTPUT = -11, PARENT = -1, UNKNOWN = 0;
+    if (GetFileType(GetStdHandle(OUTPUT)) == UNKNOWN && AttachConsole(PARENT))
+    {
+        freopen("CONOUT$", "w", stdout);
+        freopen("CONOUT$", "w", stderr);
+    }
+}
+#endif
 
 // How a part of the game ends, for the program that started it.
 enum
@@ -72,10 +122,9 @@ static int RunPart(const std::string& part)
 // Starts this program again for one part, and waits until it is over.
 static int StartPart(int count, char** arguments, const char* part)
 {
-    std::error_code error;
-    std::string program = std::filesystem::read_symlink("/proc/self/exe", error).string();
+    std::string program = GetProgram();
     std::vector<const char*> list(arguments, arguments + count);
-    if (!error)
+    if (!program.empty())
         list[0] = program.c_str();
     list.insert(list.end(), {"--only", part, NULL});
     SDL_Process* process = SDL_CreateProcess(list.data(), false);
@@ -102,7 +151,7 @@ static int RunAll(int count, char** arguments)
     }
 }
 
-int main(int count, char** arguments)
+static int Main(int count, char** arguments)
 {
     std::string part;
     bool isTest = false;
@@ -143,14 +192,21 @@ int main(int count, char** arguments)
             return ShowUsage(2);
     }
     if (game.empty())
-        return ShowUsage(2);
+        game = std::filesystem::u8path(GetProgram()).parent_path().u8string();
     if (!PortHasGame(game))
     {
-        fprintf(stderr, "Vakantie Racer is not in %s\n", game.c_str());
+        std::string text = "Vakantie Racer is not in this folder:\n" + game +
+                           "\n\nPut this program in the folder where the game is installed, or name that folder: "
+                           "--game FOLDER";
+        fprintf(stderr, "%s\n", text.c_str());
+#ifdef _WIN32
+        // Who opens the program from its folder doesn't see that line.
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Vakantie Racer", text.c_str(), NULL);
+#endif
         return 1;
     }
     std::error_code error;
-    std::filesystem::create_directories(save, error);
+    std::filesystem::create_directories(std::filesystem::u8path(save), error);
     if (error)
     {
         fprintf(stderr, "Can't make the folder %s: %s\n", save.c_str(), error.message().c_str());
@@ -161,4 +217,15 @@ int main(int count, char** arguments)
     if (part.empty() && !isTest)
         return RunAll(count, arguments);
     return RunPart(part.empty() ? "race" : part);
+}
+
+int main(int count, char** arguments)
+{
+#ifdef _WIN32
+    UseConsoleOfCaller();
+    // The ones that main gets are in the old character set. SDL asks Windows for them again.
+    count = 0;
+    arguments = NULL;
+#endif
+    return SDL_RunApp(count, arguments, Main, NULL);
 }

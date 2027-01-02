@@ -7,9 +7,14 @@
 
 #include <ctype.h>
 #include <filesystem>
+#include <string.h>
 #include <vector>
 
-#ifdef __linux__
+#if defined(_WIN32)
+// Of the real Windows. Its header has the same names as compat/linux, which the port uses on Windows too.
+extern "C" __attribute__((stdcall, dllimport)) unsigned long GetLogicalDrives();
+extern "C" __attribute__((stdcall, dllimport)) unsigned int GetDriveTypeA(const char* root);
+#elif defined(__linux__)
 #include <mntent.h>
 #endif
 
@@ -22,17 +27,17 @@ static fs::path& g_saveFolder = *new fs::path;
 
 void PortSetGameFolder(const std::string& folder)
 {
-    g_gameFolder = folder;
+    g_gameFolder = fs::u8path(folder);
 }
 
 void PortSetCdFolder(const std::string& folder)
 {
-    g_cdFolder = folder;
+    g_cdFolder = fs::u8path(folder);
 }
 
 void PortSetSaveFolder(const std::string& folder)
 {
-    g_saveFolder = folder;
+    g_saveFolder = fs::u8path(folder);
 }
 
 static bool SameName(const std::string& a, const std::string& b)
@@ -56,7 +61,7 @@ static bool FindEntry(fs::path& folder, const std::string& name)
     }
     for (fs::directory_iterator it(folder, error), end; !error && it != end; it.increment(error))
     {
-        if (SameName(it->path().filename().string(), name))
+        if (SameName(it->path().filename().u8string(), name))
         {
             folder = it->path();
             return true;
@@ -124,7 +129,16 @@ static std::vector<fs::path> GetCds()
         folders.push_back(g_cdFolder);
         return folders;
     }
-#ifdef __linux__
+#if defined(_WIN32)
+    const unsigned int CD_DRIVE = 5;
+    unsigned long drives = GetLogicalDrives();
+    for (int i = 0; i < 26; i++)
+    {
+        std::string root = std::string(1, 'A' + i) + ":\\";
+        if (drives >> i & 1 && GetDriveTypeA(root.c_str()) == CD_DRIVE)
+            folders.push_back(root);
+    }
+#elif defined(__linux__)
     if (FILE* mounts = setmntent("/proc/self/mounts", "r"))
     {
         while (mntent* mount = getmntent(mounts))
@@ -139,7 +153,7 @@ static std::vector<fs::path> GetCds()
     return folders;
 }
 
-std::string PortFindFile(const char* path)
+fs::path PortFindFile(const char* path)
 {
     GamePath wanted = SplitPath(path);
     fs::path result;
@@ -147,39 +161,45 @@ std::string PortFindFile(const char* path)
     {
         for (const fs::path& folder : GetCds())
             if (Follow(folder, wanted.m_names, false, result))
-                return result.string();
+                return result;
         if (wanted.m_names.size() > 1)
             wanted.m_names = {wanted.m_names.back()};
     }
     if (Follow(g_saveFolder, wanted.m_names, false, result) || Follow(g_gameFolder, wanted.m_names, false, result))
-        return result.string();
+        return result;
     // The CD has the files of the menu in a folder of their own; the game installs them next to the others.
     wanted.m_names.insert(wanted.m_names.begin(), "MenuData");
-    return Follow(g_gameFolder, wanted.m_names, false, result) ? result.string() : "";
+    return Follow(g_gameFolder, wanted.m_names, false, result) ? result : fs::path();
 }
 
-std::string PortPathToWrite(const char* path)
+fs::path PortPathToWrite(const char* path)
 {
     GamePath wanted = SplitPath(path);
     fs::path result;
     if (wanted.m_isOnCd || !Follow(g_saveFolder, wanted.m_names, true, result))
-        return "";
+        return {};
     // The game can write a settings file as any other file too.
     std::string name = wanted.m_names.back();
     if (name.size() > 4 && SameName(name.substr(name.size() - 4), ".ini"))
         PortForgetSettings();
-    return result.string();
+    return result;
 }
 
 FILE* PortOpenFile(const char* path, const char* mode)
 {
-    std::string real = mode[0] == 'r' ? PortFindFile(path) : PortPathToWrite(path);
-    return real.empty() ? NULL : fopen(real.c_str(), mode);
+    fs::path real = mode[0] == 'r' ? PortFindFile(path) : PortPathToWrite(path);
+    if (real.empty())
+        return NULL;
+#ifdef _WIN32
+    return _wfopen(real.c_str(), std::wstring(mode, mode + strlen(mode)).c_str());
+#else
+    return fopen(real.c_str(), mode);
+#endif
 }
 
 bool PortHasGame(const std::string& folder)
 {
-    fs::path settings = folder;
-    fs::path pictures = folder;
+    fs::path settings = fs::u8path(folder);
+    fs::path pictures = settings;
     return FindEntry(settings, "raser.ini") && FindEntry(pictures, "rcs.ind");
 }

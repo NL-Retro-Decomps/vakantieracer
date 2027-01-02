@@ -633,7 +633,9 @@ void PortShowTarget(RenderTarget* target)
         return;
     if (!g_window)
     {
+        // No screen sets the pace here. Without waiting, the pictures pile up until the memory is full.
         Flush();
+        SDL_WaitForGPUIdle(g_device);
         return;
     }
     SDL_GPUCommandBuffer* commands = SDL_AcquireGPUCommandBuffer(g_device);

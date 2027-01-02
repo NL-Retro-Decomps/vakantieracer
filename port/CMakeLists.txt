@@ -176,6 +176,10 @@ target_link_libraries(menu PUBLIC platform PRIVATE freetype)
 
 add_executable(vakantieracer main.cpp $<TARGET_OBJECTS:game>)
 target_link_libraries(vakantieracer PRIVATE menu platform)
+if(WIN32)
+    # No black console window beside the game.
+    set_target_properties(vakantieracer PROPERTIES WIN32_EXECUTABLE ON)
+endif()
 
 enable_testing()
 add_executable(platform_tests tests/tests.cpp)

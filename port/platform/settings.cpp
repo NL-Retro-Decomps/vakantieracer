@@ -19,7 +19,7 @@ static std::string Trim(const std::string& text)
     return text.substr(first, text.find_last_not_of(" \t\r") - first + 1);
 }
 
-static std::string ReadWhole(const std::string& path)
+static std::string ReadWhole(const std::filesystem::path& path)
 {
     std::ifstream file(path, std::ios::binary);
     return std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
@@ -129,7 +129,7 @@ BOOL WritePrivateProfileStringA(LPCSTR section, LPCSTR key, LPCSTR value, LPCSTR
             line = "\r\n" + line;
         text.insert(at, line);
     }
-    std::string real = PortPathToWrite(path);
+    std::filesystem::path real = PortPathToWrite(path);
     if (real.empty())
         return FALSE;
     std::ofstream file(real, std::ios::binary);
