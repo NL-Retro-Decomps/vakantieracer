@@ -57,7 +57,7 @@ jobs:
     runs-on: ${{ github.event_name == 'pull_request_target' && fromJSON('["self-hosted", "linux", "vakantieracer"]') || fromJSON('["self-hosted", "linux", "vakantieracer-main"]') }}
     timeout-minutes: 30
     steps:
-      - uses: NL-Retro-Decomps/.github/actions/build@e3390d7d56db6a8b7d3abce63934cda3315b9f7b
+      - uses: NL-Retro-Decomps/.github/actions/build@08f281966bcfeecfcb524a1c8b9660dabede400c
         with:
           toolchain: ${{ vars.VAKANTIE_TOOLCHAIN }}
           orig: ${{ vars.VAKANTIE_ORIG }}
