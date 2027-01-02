@@ -14,7 +14,8 @@ You need CMake 3.24 or newer, a compiler for 32-bit programs, and the 32-bit fil
 sudo dpkg --add-architecture i386
 sudo apt update
 sudo apt install cmake g++-multilib pkg-config libx11-dev:i386 libxext-dev:i386 libxcursor-dev:i386 \
-    libxi-dev:i386 libxfixes-dev:i386 libxrandr-dev:i386 libxss-dev:i386 libpulse-dev:i386 libasound2-dev:i386
+    libxi-dev:i386 libxfixes-dev:i386 libxrandr-dev:i386 libxss-dev:i386 libasound2-dev:i386 \
+    libpulse-dev libpulse0:i386
 ```
 
 Look at what `apt` wants to remove before you say yes. Then, in this folder:
